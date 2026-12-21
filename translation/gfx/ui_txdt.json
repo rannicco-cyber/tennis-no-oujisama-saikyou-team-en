@@ -1,0 +1,3412 @@
+[
+  {
+    "fid": 733,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "クラブハウスコート",
+    "en": "Clubhouse Court",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 1,
+    "w": 256,
+    "h": 64,
+    "jp": "ストリートコート",
+    "en": "Street Court",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 2,
+    "w": 256,
+    "h": 64,
+    "jp": "室内コート",
+    "en": "Indoor Court",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 3,
+    "w": 256,
+    "h": 64,
+    "jp": "河川敷コート",
+    "en": "Riverside Court",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 4,
+    "w": 256,
+    "h": 64,
+    "jp": "公園",
+    "en": "Park",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 5,
+    "w": 256,
+    "h": 64,
+    "jp": "市街地",
+    "en": "Downtown",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 6,
+    "w": 256,
+    "h": 64,
+    "jp": "バス停",
+    "en": "Bus Stop",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 7,
+    "w": 256,
+    "h": 64,
+    "jp": "ボウリング場",
+    "en": "Bowling Alley",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 8,
+    "w": 256,
+    "h": 64,
+    "jp": "カラオケ屋",
+    "en": "Karaoke",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 9,
+    "w": 256,
+    "h": 64,
+    "jp": "ファーストフード店",
+    "en": "Fast Food Shop",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 10,
+    "w": 256,
+    "h": 64,
+    "jp": "ネットカフェ",
+    "en": "Internet Cafe",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 11,
+    "w": 256,
+    "h": 64,
+    "jp": "かわむらすし",
+    "en": "Kawamura Sushi",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 12,
+    "w": 256,
+    "h": 64,
+    "jp": "海",
+    "en": "Beach",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 13,
+    "w": 256,
+    "h": 64,
+    "jp": "河原",
+    "en": "Riverbank",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 14,
+    "w": 256,
+    "h": 64,
+    "jp": "住宅街",
+    "en": "Residential Area",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 15,
+    "w": 256,
+    "h": 64,
+    "jp": "ゲームセンター",
+    "en": "Arcade",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 16,
+    "w": 256,
+    "h": 64,
+    "jp": "夜景の見える丘",
+    "en": "Night View Hill",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 17,
+    "w": 256,
+    "h": 64,
+    "jp": "占い屋前",
+    "en": "Fortune Teller's",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 18,
+    "w": 256,
+    "h": 64,
+    "jp": "ミーティング室",
+    "en": "Meeting Room",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 19,
+    "w": 256,
+    "h": 64,
+    "jp": "コンテナ前",
+    "en": "By the Containers",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 20,
+    "w": 256,
+    "h": 64,
+    "jp": "コンサートホール",
+    "en": "Concert Hall",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 21,
+    "w": 256,
+    "h": 64,
+    "jp": "大会会場",
+    "en": "Tournament Venue",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 22,
+    "w": 256,
+    "h": 64,
+    "jp": "青春学園中",
+    "en": "Seigaku Jr. High",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 23,
+    "w": 256,
+    "h": 64,
+    "jp": "不動峰中",
+    "en": "Fudomine Jr. High",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 24,
+    "w": 256,
+    "h": 64,
+    "jp": "聖ルドルフ学院中",
+    "en": "St. Rudolph Jr. High",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 25,
+    "w": 256,
+    "h": 64,
+    "jp": "山吹中",
+    "en": "Yamabuki Jr. High",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 26,
+    "w": 256,
+    "h": 64,
+    "jp": "氷帝学園中",
+    "en": "Hyotei Jr. High",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 27,
+    "w": 256,
+    "h": 64,
+    "jp": "六角中",
+    "en": "Rokkaku Jr. High",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 733,
+    "sub": 28,
+    "w": 256,
+    "h": 64,
+    "jp": "立海大附属中",
+    "en": "Rikkai Jr. High",
+    "kind": "button",
+    "note": "blue button bar"
+  },
+  {
+    "fid": 793,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "名前",
+    "en": "Name",
+    "kind": "tab",
+    "note": "light blue highlighted column header tab"
+  },
+  {
+    "fid": 793,
+    "sub": 1,
+    "w": 64,
+    "h": 64,
+    "jp": "学校",
+    "en": "School",
+    "kind": "tab",
+    "note": "light blue highlighted column header tab"
+  },
+  {
+    "fid": 793,
+    "sub": 2,
+    "w": 64,
+    "h": 64,
+    "jp": "学年",
+    "en": "Year",
+    "kind": "tab",
+    "note": "light blue highlighted column header tab"
+  },
+  {
+    "fid": 793,
+    "sub": 8,
+    "w": 256,
+    "h": 32,
+    "jp": "名前",
+    "en": "Name",
+    "kind": "tab",
+    "note": "dark blue unselected column header tab"
+  },
+  {
+    "fid": 793,
+    "sub": 9,
+    "w": 64,
+    "h": 64,
+    "jp": "学校",
+    "en": "School",
+    "kind": "tab",
+    "note": "dark blue unselected column header tab"
+  },
+  {
+    "fid": 793,
+    "sub": 10,
+    "w": 64,
+    "h": 64,
+    "jp": "学年",
+    "en": "Year",
+    "kind": "tab",
+    "note": "dark blue unselected column header tab"
+  },
+  {
+    "fid": 851,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "走り込み",
+    "en": "Running",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "筋トレ",
+    "en": "Weights",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "ダッシュ",
+    "en": "Dash",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "スマッシュ",
+    "en": "Smash",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "サーブ",
+    "en": "Serve",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "ラリー",
+    "en": "Rally",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "リターン",
+    "en": "Return",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 7,
+    "w": 128,
+    "h": 32,
+    "jp": "ボレー",
+    "en": "Volley",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 8,
+    "w": 128,
+    "h": 32,
+    "jp": "ダブルス",
+    "en": "Doubles",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 9,
+    "w": 128,
+    "h": 32,
+    "jp": "ロブ",
+    "en": "Lob",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 851,
+    "sub": 10,
+    "w": 128,
+    "h": 32,
+    "jp": "技修得",
+    "en": "Learn Skill",
+    "kind": "button",
+    "note": "dark blue training menu button"
+  },
+  {
+    "fid": 854,
+    "sub": 0,
+    "w": 128,
+    "h": 64,
+    "jp": "月曜日",
+    "en": "Monday",
+    "kind": "transparent_text",
+    "note": "greenish outlined day-of-week text"
+  },
+  {
+    "fid": 854,
+    "sub": 1,
+    "w": 128,
+    "h": 64,
+    "jp": "火曜日",
+    "en": "Tuesday",
+    "kind": "transparent_text",
+    "note": "greenish outlined day-of-week text"
+  },
+  {
+    "fid": 854,
+    "sub": 2,
+    "w": 128,
+    "h": 64,
+    "jp": "水曜日",
+    "en": "Wednesday",
+    "kind": "transparent_text",
+    "note": "greenish outlined day-of-week text"
+  },
+  {
+    "fid": 854,
+    "sub": 3,
+    "w": 128,
+    "h": 64,
+    "jp": "木曜日",
+    "en": "Thursday",
+    "kind": "transparent_text",
+    "note": "greenish outlined day-of-week text"
+  },
+  {
+    "fid": 854,
+    "sub": 4,
+    "w": 128,
+    "h": 64,
+    "jp": "金曜日",
+    "en": "Friday",
+    "kind": "transparent_text",
+    "note": "greenish outlined day-of-week text"
+  },
+  {
+    "fid": 854,
+    "sub": 5,
+    "w": 128,
+    "h": 64,
+    "jp": "土曜日",
+    "en": "Saturday",
+    "kind": "transparent_text",
+    "note": "greenish outlined day-of-week text"
+  },
+  {
+    "fid": 854,
+    "sub": 6,
+    "w": 128,
+    "h": 64,
+    "jp": "日曜日",
+    "en": "Sunday",
+    "kind": "transparent_text",
+    "note": "greenish outlined day-of-week text"
+  },
+  {
+    "fid": 855,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "特別練習",
+    "en": "Special Practice",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 1,
+    "w": 256,
+    "h": 32,
+    "jp": "自主練習",
+    "en": "Solo Practice",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 2,
+    "w": 256,
+    "h": 32,
+    "jp": "ミーティング",
+    "en": "Meeting",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 3,
+    "w": 256,
+    "h": 32,
+    "jp": "遊びに行く",
+    "en": "Hang Out",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 4,
+    "w": 256,
+    "h": 32,
+    "jp": "練習試合",
+    "en": "Practice Match",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 5,
+    "w": 256,
+    "h": 32,
+    "jp": "選手視察",
+    "en": "Scout Players",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 6,
+    "w": 256,
+    "h": 32,
+    "jp": "ステータス",
+    "en": "Status",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 7,
+    "w": 256,
+    "h": 32,
+    "jp": "システム",
+    "en": "System",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 8,
+    "w": 256,
+    "h": 32,
+    "jp": "大会を進める",
+    "en": "Advance Tournament",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 9,
+    "w": 256,
+    "h": 32,
+    "jp": "秘密特訓",
+    "en": "Secret Training",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 10,
+    "w": 256,
+    "h": 32,
+    "jp": "セーブ",
+    "en": "Save",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 11,
+    "w": 256,
+    "h": 32,
+    "jp": "ロード",
+    "en": "Load",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 12,
+    "w": 256,
+    "h": 32,
+    "jp": "終了",
+    "en": "Exit",
+    "kind": "button",
+    "note": "selected blue slanted button with glowing cyan orb"
+  },
+  {
+    "fid": 855,
+    "sub": 13,
+    "w": 256,
+    "h": 32,
+    "jp": "特別練習",
+    "en": "Special Practice",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 14,
+    "w": 256,
+    "h": 32,
+    "jp": "自主練習",
+    "en": "Solo Practice",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 15,
+    "w": 256,
+    "h": 32,
+    "jp": "ミーティング",
+    "en": "Meeting",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 16,
+    "w": 256,
+    "h": 32,
+    "jp": "遊びに行く",
+    "en": "Hang Out",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 17,
+    "w": 256,
+    "h": 32,
+    "jp": "練習試合",
+    "en": "Practice Match",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 18,
+    "w": 256,
+    "h": 32,
+    "jp": "選手視察",
+    "en": "Scout Players",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 19,
+    "w": 256,
+    "h": 32,
+    "jp": "ステータス",
+    "en": "Status",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 20,
+    "w": 256,
+    "h": 32,
+    "jp": "システム",
+    "en": "System",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 21,
+    "w": 256,
+    "h": 32,
+    "jp": "大会を進める",
+    "en": "Advance Tournament",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 22,
+    "w": 256,
+    "h": 32,
+    "jp": "秘密特訓",
+    "en": "Secret Training",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 23,
+    "w": 256,
+    "h": 32,
+    "jp": "セーブ",
+    "en": "Save",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 24,
+    "w": 256,
+    "h": 32,
+    "jp": "ロード",
+    "en": "Load",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 855,
+    "sub": 25,
+    "w": 256,
+    "h": 32,
+    "jp": "終了",
+    "en": "Exit",
+    "kind": "button",
+    "note": "unselected dark blue slanted button with dim orb"
+  },
+  {
+    "fid": 951,
+    "sub": 0,
+    "w": 64,
+    "h": 64,
+    "jp": "青学",
+    "en": "Seigaku",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 951,
+    "sub": 1,
+    "w": 64,
+    "h": 64,
+    "jp": "不動峰",
+    "en": "Fudomine",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 951,
+    "sub": 2,
+    "w": 64,
+    "h": 64,
+    "jp": "ルドルフ",
+    "en": "St. Rudolph",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 951,
+    "sub": 3,
+    "w": 64,
+    "h": 64,
+    "jp": "山吹",
+    "en": "Yamabuki",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 951,
+    "sub": 4,
+    "w": 64,
+    "h": 64,
+    "jp": "氷帝",
+    "en": "Hyotei",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 951,
+    "sub": 5,
+    "w": 64,
+    "h": 64,
+    "jp": "六角",
+    "en": "Rokkaku",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 951,
+    "sub": 6,
+    "w": 64,
+    "h": 64,
+    "jp": "立海",
+    "en": "Rikkai",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 951,
+    "sub": 7,
+    "w": 64,
+    "h": 64,
+    "jp": "銀華",
+    "en": "Ginka",
+    "kind": "transparent_text",
+    "note": "white school name label"
+  },
+  {
+    "fid": 952,
+    "sub": 0,
+    "w": 64,
+    "h": 64,
+    "jp": "1年",
+    "en": "1st Yr",
+    "kind": "transparent_text",
+    "note": "white grade label"
+  },
+  {
+    "fid": 952,
+    "sub": 1,
+    "w": 64,
+    "h": 64,
+    "jp": "2年",
+    "en": "2nd Yr",
+    "kind": "transparent_text",
+    "note": "white grade label"
+  },
+  {
+    "fid": 952,
+    "sub": 2,
+    "w": 64,
+    "h": 64,
+    "jp": "3年",
+    "en": "3rd Yr",
+    "kind": "transparent_text",
+    "note": "white grade label"
+  },
+  {
+    "fid": 954,
+    "sub": 0,
+    "w": 640,
+    "h": 448,
+    "jp": "立海大附属中 2年 仁王雅治 / 立海大附属中 2年 丸井ブン太 / 青春学園中 2年 乾貞治 / 青春学園中 1年 越前リョーマ / 試合状況",
+    "en": "Rikkai 2nd Yr Masaharu Niou / Rikkai 2nd Yr Bunta Marui / Seigaku 2nd Yr Sadaharu Inui / Seigaku 1st Yr Ryoma Echizen / Match Status",
+    "kind": "banner",
+    "note": "640x448 Smooth or Rough VS matchup screen with player names, schools, years, and bottom Match Status label"
+  },
+  {
+    "fid": 1134,
+    "sub": 0,
+    "w": 640,
+    "h": 448,
+    "jp": "戻る / 決定",
+    "en": "Back / Confirm",
+    "kind": "bar_overlay",
+    "note": "bottom-right of 640x448 footer bar: blue Cross icon before 'Back', red Circle icon before 'Confirm'"
+  },
+  {
+    "fid": 1134,
+    "sub": 2,
+    "w": 640,
+    "h": 448,
+    "jp": "決定終了",
+    "en": "Done",
+    "kind": "bar_overlay",
+    "note": "bottom-right of 640x448 footer bar: gray START triangle icon before 'Done'"
+  },
+  {
+    "fid": 1134,
+    "sub": 3,
+    "w": 640,
+    "h": 448,
+    "jp": "決定",
+    "en": "Confirm",
+    "kind": "bar_overlay",
+    "note": "bottom-right of 640x448 footer bar: red Circle icon before 'Confirm'"
+  },
+  {
+    "fid": 1359,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "自分で動かす",
+    "en": "Manual Control",
+    "kind": "button",
+    "note": "unselected dark gray button"
+  },
+  {
+    "fid": 1359,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "自分で動かす",
+    "en": "Manual Control",
+    "kind": "button",
+    "note": "selected bright blue button"
+  },
+  {
+    "fid": 1359,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "COMに任せる",
+    "en": "COM Control",
+    "kind": "button",
+    "note": "unselected dark gray button"
+  },
+  {
+    "fid": 1359,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "COMに任せる",
+    "en": "COM Control",
+    "kind": "button",
+    "note": "selected bright blue button"
+  },
+  {
+    "fid": 1481,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "サーブ系",
+    "en": "Serve Type",
+    "kind": "transparent_text",
+    "note": "orange outlined skill category text"
+  },
+  {
+    "fid": 1481,
+    "sub": 1,
+    "w": 256,
+    "h": 32,
+    "jp": "リターン系",
+    "en": "Return Type",
+    "kind": "transparent_text",
+    "note": "orange outlined skill category text"
+  },
+  {
+    "fid": 1481,
+    "sub": 2,
+    "w": 256,
+    "h": 32,
+    "jp": "ショット系",
+    "en": "Shot Type",
+    "kind": "transparent_text",
+    "note": "orange outlined skill category text"
+  },
+  {
+    "fid": 1481,
+    "sub": 3,
+    "w": 256,
+    "h": 32,
+    "jp": "スマッシュ系",
+    "en": "Smash Type",
+    "kind": "transparent_text",
+    "note": "orange outlined skill category text"
+  },
+  {
+    "fid": 1481,
+    "sub": 4,
+    "w": 256,
+    "h": 32,
+    "jp": "ディフェンス系",
+    "en": "Defense Type",
+    "kind": "transparent_text",
+    "note": "orange outlined skill category text"
+  },
+  {
+    "fid": 1481,
+    "sub": 5,
+    "w": 256,
+    "h": 32,
+    "jp": "インターバル系",
+    "en": "Interval Type",
+    "kind": "transparent_text",
+    "note": "orange outlined skill category text"
+  },
+  {
+    "fid": 1536,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "サーブ",
+    "en": "Serve",
+    "kind": "badge",
+    "note": "blue rounded badge with yellow-orange text"
+  },
+  {
+    "fid": 1536,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "リターン",
+    "en": "Return",
+    "kind": "badge",
+    "note": "blue rounded badge with yellow-orange text"
+  },
+  {
+    "fid": 1536,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "ショット",
+    "en": "Shot",
+    "kind": "badge",
+    "note": "blue rounded badge with yellow-orange text"
+  },
+  {
+    "fid": 1536,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "ディフェンス",
+    "en": "Defense",
+    "kind": "badge",
+    "note": "blue rounded badge with pale blue/white text"
+  },
+  {
+    "fid": 1536,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "スマッシュ",
+    "en": "Smash",
+    "kind": "badge",
+    "note": "blue rounded badge with yellow-orange text"
+  },
+  {
+    "fid": 1536,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "インターバル",
+    "en": "Interval",
+    "kind": "badge",
+    "note": "blue rounded badge with yellow-orange text"
+  },
+  {
+    "fid": 1556,
+    "sub": 0,
+    "w": 256,
+    "h": 128,
+    "jp": "関東ジュニアオープンテニス\n1回戦",
+    "en": "Kanto Junior Open Tennis\nRound 1",
+    "kind": "banner",
+    "note": "glowing white two-line tournament round banner"
+  },
+  {
+    "fid": 1556,
+    "sub": 1,
+    "w": 256,
+    "h": 128,
+    "jp": "関東ジュニアオープンテニス\n2回戦",
+    "en": "Kanto Junior Open Tennis\nRound 2",
+    "kind": "banner",
+    "note": "glowing white two-line tournament round banner"
+  },
+  {
+    "fid": 1556,
+    "sub": 2,
+    "w": 256,
+    "h": 128,
+    "jp": "関東ジュニアオープンテニス\n準決勝",
+    "en": "Kanto Junior Open Tennis\nSemifinals",
+    "kind": "banner",
+    "note": "glowing white two-line tournament round banner"
+  },
+  {
+    "fid": 1556,
+    "sub": 3,
+    "w": 256,
+    "h": 128,
+    "jp": "関東ジュニアオープンテニス\n決勝",
+    "en": "Kanto Junior Open Tennis\nFinals",
+    "kind": "banner",
+    "note": "glowing white two-line tournament round banner"
+  },
+  {
+    "fid": 1556,
+    "sub": 4,
+    "w": 256,
+    "h": 128,
+    "jp": "練習試合",
+    "en": "Practice Match",
+    "kind": "banner",
+    "note": "glowing white match banner"
+  },
+  {
+    "fid": 1696,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "試合再開",
+    "en": "Resume Match",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "作戦指示",
+    "en": "Strategy",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "ステータス",
+    "en": "Status",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "オプション",
+    "en": "Options",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "試合短縮",
+    "en": "Shorten Match",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "棄権申込",
+    "en": "Forfeit",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "中止",
+    "en": "Cancel",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 7,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム戦中止",
+    "en": "Cancel Team Match",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 8,
+    "w": 128,
+    "h": 32,
+    "jp": "次へ",
+    "en": "Next",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 9,
+    "w": 128,
+    "h": 32,
+    "jp": "リトライ",
+    "en": "Retry",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 10,
+    "w": 128,
+    "h": 32,
+    "jp": "終了",
+    "en": "Exit",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 11,
+    "w": 128,
+    "h": 32,
+    "jp": "メニューに戻る",
+    "en": "Back to Menu",
+    "kind": "transparent_text",
+    "note": "white glowing pause menu option (selected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 12,
+    "w": 128,
+    "h": 32,
+    "jp": "試合再開",
+    "en": "Resume Match",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 13,
+    "w": 128,
+    "h": 32,
+    "jp": "作戦指示",
+    "en": "Strategy",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 14,
+    "w": 128,
+    "h": 32,
+    "jp": "ステータス",
+    "en": "Status",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 15,
+    "w": 128,
+    "h": 32,
+    "jp": "オプション",
+    "en": "Options",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 16,
+    "w": 128,
+    "h": 32,
+    "jp": "試合短縮",
+    "en": "Shorten Match",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 17,
+    "w": 128,
+    "h": 32,
+    "jp": "棄権申込",
+    "en": "Forfeit",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 18,
+    "w": 128,
+    "h": 32,
+    "jp": "中止",
+    "en": "Cancel",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 19,
+    "w": 127,
+    "h": 27,
+    "jp": "チーム戦中止",
+    "en": "Cancel Team Match",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 20,
+    "w": 128,
+    "h": 32,
+    "jp": "次へ",
+    "en": "Next",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 21,
+    "w": 128,
+    "h": 32,
+    "jp": "リトライ",
+    "en": "Retry",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 22,
+    "w": 128,
+    "h": 32,
+    "jp": "終了",
+    "en": "Exit",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1696,
+    "sub": 23,
+    "w": 128,
+    "h": 32,
+    "jp": "メニューに戻る",
+    "en": "Back to Menu",
+    "kind": "transparent_text",
+    "note": "dark gray pause menu option (unselected)"
+  },
+  {
+    "fid": 1714,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "1回戦",
+    "en": "Round 1",
+    "kind": "transparent_text",
+    "note": "italicized glowing blue tournament round label"
+  },
+  {
+    "fid": 1714,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "2回戦",
+    "en": "Round 2",
+    "kind": "transparent_text",
+    "note": "italicized glowing blue tournament round label"
+  },
+  {
+    "fid": 1714,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "準決勝",
+    "en": "Semifinals",
+    "kind": "transparent_text",
+    "note": "italicized glowing blue tournament round label"
+  },
+  {
+    "fid": 1714,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "決勝",
+    "en": "Finals",
+    "kind": "transparent_text",
+    "note": "italicized glowing blue tournament round label"
+  },
+  {
+    "fid": 2061,
+    "sub": 0,
+    "w": 64,
+    "h": 32,
+    "jp": "説明",
+    "en": "Info",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 1,
+    "w": 104,
+    "h": 32,
+    "jp": "ステータス",
+    "en": "Status",
+    "kind": "bar_overlay",
+    "note": "green Triangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 2,
+    "w": 89,
+    "h": 32,
+    "jp": "並び替え",
+    "en": "Sort",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 3,
+    "w": 74,
+    "h": 32,
+    "jp": "技選択",
+    "en": "Pick Skill",
+    "kind": "bar_overlay",
+    "note": "red Circle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 4,
+    "w": 88,
+    "h": 32,
+    "jp": "決定終了",
+    "en": "Done",
+    "kind": "bar_overlay",
+    "note": "gray START triangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 5,
+    "w": 73,
+    "h": 32,
+    "jp": "技設定",
+    "en": "Set Skill",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 6,
+    "w": 104,
+    "h": 32,
+    "jp": "詳しい説明",
+    "en": "Details",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 7,
+    "w": 89,
+    "h": 32,
+    "jp": "結果切替",
+    "en": "Result View",
+    "kind": "bar_overlay",
+    "note": "green Triangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 8,
+    "w": 58,
+    "h": 32,
+    "jp": "次へ",
+    "en": "Next",
+    "kind": "bar_overlay",
+    "note": "red Circle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 9,
+    "w": 89,
+    "h": 32,
+    "jp": "一字削除",
+    "en": "Delete",
+    "kind": "bar_overlay",
+    "note": "blue Cross icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 10,
+    "w": 104,
+    "h": 32,
+    "jp": "スコア表示",
+    "en": "Show Score",
+    "kind": "bar_overlay",
+    "note": "green Triangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 11,
+    "w": 89,
+    "h": 32,
+    "jp": "投球開始",
+    "en": "Bowl",
+    "kind": "bar_overlay",
+    "note": "red Circle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 12,
+    "w": 104,
+    "h": 32,
+    "jp": "データ消去",
+    "en": "Erase Data",
+    "kind": "bar_overlay",
+    "note": "gray SELECT rectangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 13,
+    "w": 128,
+    "h": 32,
+    "jp": "ページ送り",
+    "en": "Turn Page",
+    "kind": "bar_overlay",
+    "note": "L1 and R1 shoulder button icons on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 14,
+    "w": 104,
+    "h": 32,
+    "jp": "設定初期化",
+    "en": "Defaults",
+    "kind": "bar_overlay",
+    "note": "gray START triangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 15,
+    "w": 114,
+    "h": 32,
+    "jp": "サブメニュー",
+    "en": "Submenu",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 16,
+    "w": 99,
+    "h": 32,
+    "jp": "観戦モード",
+    "en": "Spectate",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 18,
+    "w": 99,
+    "h": 32,
+    "jp": "全画面表示",
+    "en": "Fullscreen",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 19,
+    "w": 89,
+    "h": 32,
+    "jp": "ランダム",
+    "en": "Random",
+    "kind": "bar_overlay",
+    "note": "gray SELECT rectangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 20,
+    "w": 84,
+    "h": 32,
+    "jp": "入力完了",
+    "en": "Done",
+    "kind": "bar_overlay",
+    "note": "gray START triangle icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 21,
+    "w": 128,
+    "h": 32,
+    "jp": "カーソル移動",
+    "en": "Move Cursor",
+    "kind": "bar_overlay",
+    "note": "L1 and R1 shoulder button icons on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 22,
+    "w": 100,
+    "h": 32,
+    "jp": "データ呼出",
+    "en": "Load Data",
+    "kind": "bar_overlay",
+    "note": "pink Square icon on left before text"
+  },
+  {
+    "fid": 2061,
+    "sub": 23,
+    "w": 56,
+    "h": 32,
+    "jp": "戻る",
+    "en": "Back",
+    "kind": "bar_overlay",
+    "note": "blue Cross icon on left before text"
+  },
+  {
+    "fid": 2072,
+    "sub": 0,
+    "w": 128,
+    "h": 64,
+    "jp": "かな",
+    "en": "Hiragana",
+    "kind": "tab",
+    "note": "light blue highlighted input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 1,
+    "w": 256,
+    "h": 64,
+    "jp": "カナ",
+    "en": "Katakana",
+    "kind": "tab",
+    "note": "light blue highlighted input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 2,
+    "w": 256,
+    "h": 64,
+    "jp": "漢字",
+    "en": "Kanji",
+    "kind": "tab",
+    "note": "light blue highlighted input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 3,
+    "w": 256,
+    "h": 64,
+    "jp": "英数",
+    "en": "Alphanum",
+    "kind": "tab",
+    "note": "light blue highlighted input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 4,
+    "w": 256,
+    "h": 64,
+    "jp": "記号",
+    "en": "Symbols",
+    "kind": "tab",
+    "note": "light blue highlighted input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 5,
+    "w": 256,
+    "h": 64,
+    "jp": "決定",
+    "en": "Confirm",
+    "kind": "button",
+    "note": "light blue highlighted confirm button"
+  },
+  {
+    "fid": 2072,
+    "sub": 6,
+    "w": 128,
+    "h": 64,
+    "jp": "前画面へ",
+    "en": "Back",
+    "kind": "button",
+    "note": "light blue highlighted back button"
+  },
+  {
+    "fid": 2072,
+    "sub": 7,
+    "w": 128,
+    "h": 64,
+    "jp": "かな",
+    "en": "Hiragana",
+    "kind": "tab",
+    "note": "dark blue unselected input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 8,
+    "w": 256,
+    "h": 64,
+    "jp": "カナ",
+    "en": "Katakana",
+    "kind": "tab",
+    "note": "dark blue unselected input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 9,
+    "w": 256,
+    "h": 64,
+    "jp": "漢字",
+    "en": "Kanji",
+    "kind": "tab",
+    "note": "dark blue unselected input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 10,
+    "w": 256,
+    "h": 64,
+    "jp": "英数",
+    "en": "Alphanum",
+    "kind": "tab",
+    "note": "dark blue unselected input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 11,
+    "w": 256,
+    "h": 64,
+    "jp": "記号",
+    "en": "Symbols",
+    "kind": "tab",
+    "note": "dark blue unselected input mode tab"
+  },
+  {
+    "fid": 2072,
+    "sub": 12,
+    "w": 256,
+    "h": 64,
+    "jp": "決定",
+    "en": "Confirm",
+    "kind": "button",
+    "note": "dark blue unselected confirm button"
+  },
+  {
+    "fid": 2072,
+    "sub": 13,
+    "w": 128,
+    "h": 64,
+    "jp": "前画面へ",
+    "en": "Back",
+    "kind": "button",
+    "note": "dark blue unselected back button"
+  },
+  {
+    "fid": 2145,
+    "sub": 0,
+    "w": 64,
+    "h": 64,
+    "jp": "軽",
+    "en": "Light",
+    "kind": "badge",
+    "note": "blue circular badge"
+  },
+  {
+    "fid": 2145,
+    "sub": 1,
+    "w": 64,
+    "h": 64,
+    "jp": "中",
+    "en": "Med",
+    "kind": "badge",
+    "note": "green circular badge"
+  },
+  {
+    "fid": 2145,
+    "sub": 2,
+    "w": 64,
+    "h": 64,
+    "jp": "重",
+    "en": "Heavy",
+    "kind": "badge",
+    "note": "purple circular badge"
+  },
+  {
+    "fid": 2145,
+    "sub": 18,
+    "w": 256,
+    "h": 64,
+    "jp": "勝利確定",
+    "en": "Win Confirmed",
+    "kind": "transparent_text",
+    "note": "Bowling match result banner (orange)"
+  },
+  {
+    "fid": 2145,
+    "sub": 19,
+    "w": 256,
+    "h": 64,
+    "jp": "負け確定",
+    "en": "Loss Confirmed",
+    "kind": "transparent_text",
+    "note": "Bowling match result banner (blue)"
+  },
+  {
+    "fid": 2145,
+    "sub": 20,
+    "w": 256,
+    "h": 64,
+    "jp": "引き分け",
+    "en": "Draw",
+    "kind": "transparent_text",
+    "note": "Bowling match result banner (green)"
+  },
+  {
+    "fid": 2145,
+    "sub": 21,
+    "w": 512,
+    "h": 64,
+    "jp": "ストライク",
+    "en": "Strike",
+    "kind": "transparent_text",
+    "note": "Bowling callout (1 strike)"
+  },
+  {
+    "fid": 2145,
+    "sub": 22,
+    "w": 512,
+    "h": 64,
+    "jp": "ダブル",
+    "en": "Double",
+    "kind": "transparent_text",
+    "note": "Bowling callout (2 strikes in a row)"
+  },
+  {
+    "fid": 2145,
+    "sub": 23,
+    "w": 512,
+    "h": 64,
+    "jp": "ターキー",
+    "en": "Turkey",
+    "kind": "transparent_text",
+    "note": "Bowling callout (3 strikes in a row)"
+  },
+  {
+    "fid": 2145,
+    "sub": 24,
+    "w": 512,
+    "h": 64,
+    "jp": "フォース",
+    "en": "Fourth",
+    "kind": "transparent_text",
+    "note": "Bowling callout (4 strikes in a row)"
+  },
+  {
+    "fid": 2145,
+    "sub": 25,
+    "w": 512,
+    "h": 64,
+    "jp": "フィフス",
+    "en": "Fifth",
+    "kind": "transparent_text",
+    "note": "Bowling callout (5 strikes in a row)"
+  },
+  {
+    "fid": 2145,
+    "sub": 26,
+    "w": 512,
+    "h": 64,
+    "jp": "シックスパック",
+    "en": "Six-Pack",
+    "kind": "transparent_text",
+    "note": "Bowling callout (6 strikes in a row)"
+  },
+  {
+    "fid": 2145,
+    "sub": 27,
+    "w": 512,
+    "h": 64,
+    "jp": "セブンパック",
+    "en": "Seven-Pack",
+    "kind": "transparent_text",
+    "note": "Bowling callout (7 strikes in a row)"
+  },
+  {
+    "fid": 2145,
+    "sub": 28,
+    "w": 512,
+    "h": 64,
+    "jp": "インナロー",
+    "en": "In a Row",
+    "kind": "transparent_text",
+    "note": "Bowling callout (8+ strikes in a row)"
+  },
+  {
+    "fid": 2145,
+    "sub": 29,
+    "w": 512,
+    "h": 64,
+    "jp": "パーフェクト！",
+    "en": "Perfect!",
+    "kind": "transparent_text",
+    "note": "Bowling callout (perfect 300 game)"
+  },
+  {
+    "fid": 2145,
+    "sub": 31,
+    "w": 512,
+    "h": 32,
+    "jp": "ストライクをとれば勝ち！",
+    "en": "Get a strike to win!",
+    "kind": "bar_overlay",
+    "note": "Red slanted bar overlay for bowling win condition"
+  },
+  {
+    "fid": 2145,
+    "sub": 32,
+    "w": 512,
+    "h": 32,
+    "jp": "スペアをとれば勝ち！",
+    "en": "Get a spare to win!",
+    "kind": "bar_overlay",
+    "note": "Red slanted bar overlay for bowling win condition"
+  },
+  {
+    "fid": 2145,
+    "sub": 33,
+    "w": 512,
+    "h": 32,
+    "jp": "本以上倒せば勝ち！",
+    "en": "pins or more to win!",
+    "kind": "bar_overlay",
+    "note": "Red slanted bar overlay; space on left holds digit 1-9 (e.g. '5 pins or more to win!')"
+  },
+  {
+    "fid": 2145,
+    "sub": 34,
+    "w": 512,
+    "h": 32,
+    "jp": "ストライクをとらないと負け！",
+    "en": "Get a strike or you lose!",
+    "kind": "bar_overlay",
+    "note": "Blue slanted bar overlay for bowling lose condition"
+  },
+  {
+    "fid": 2145,
+    "sub": 35,
+    "w": 512,
+    "h": 32,
+    "jp": "スペアをとらないと負け！",
+    "en": "Get a spare or you lose!",
+    "kind": "bar_overlay",
+    "note": "Blue slanted bar overlay for bowling lose condition"
+  },
+  {
+    "fid": 2145,
+    "sub": 36,
+    "w": 512,
+    "h": 32,
+    "jp": "本以上倒さないと負け！",
+    "en": "pins needed or you lose!",
+    "kind": "bar_overlay",
+    "note": "Blue slanted bar overlay; space on left holds digit 1-9 (e.g. '5 pins needed or you lose!')"
+  },
+  {
+    "fid": 2159,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "多用",
+    "en": "Frequent",
+    "kind": "transparent_text",
+    "note": "Skill usage frequency option (selected/bright)"
+  },
+  {
+    "fid": 2159,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "任意",
+    "en": "Auto",
+    "kind": "transparent_text",
+    "note": "Skill usage frequency option (selected/bright)"
+  },
+  {
+    "fid": 2159,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "不使用",
+    "en": "Never",
+    "kind": "transparent_text",
+    "note": "Skill usage frequency option (selected/bright)"
+  },
+  {
+    "fid": 2159,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "積極的",
+    "en": "Aggressive",
+    "kind": "transparent_text",
+    "note": "Playstyle/tactic option (selected/bright)"
+  },
+  {
+    "fid": 2159,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "ふつう",
+    "en": "Normal",
+    "kind": "transparent_text",
+    "note": "Playstyle/tactic option (selected/bright)"
+  },
+  {
+    "fid": 2159,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "様子見",
+    "en": "Cautious",
+    "kind": "transparent_text",
+    "note": "Playstyle/tactic option (selected/bright)"
+  },
+  {
+    "fid": 2159,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "多用",
+    "en": "Frequent",
+    "kind": "transparent_text",
+    "note": "Skill usage frequency option (unselected/dim)"
+  },
+  {
+    "fid": 2159,
+    "sub": 7,
+    "w": 128,
+    "h": 32,
+    "jp": "任意",
+    "en": "Auto",
+    "kind": "transparent_text",
+    "note": "Skill usage frequency option (unselected/dim)"
+  },
+  {
+    "fid": 2159,
+    "sub": 8,
+    "w": 128,
+    "h": 32,
+    "jp": "不使用",
+    "en": "Never",
+    "kind": "transparent_text",
+    "note": "Skill usage frequency option (unselected/dim)"
+  },
+  {
+    "fid": 2159,
+    "sub": 9,
+    "w": 128,
+    "h": 32,
+    "jp": "積極的",
+    "en": "Aggressive",
+    "kind": "transparent_text",
+    "note": "Playstyle/tactic option (unselected/dim)"
+  },
+  {
+    "fid": 2159,
+    "sub": 10,
+    "w": 128,
+    "h": 32,
+    "jp": "ふつう",
+    "en": "Normal",
+    "kind": "transparent_text",
+    "note": "Playstyle/tactic option (unselected/dim)"
+  },
+  {
+    "fid": 2159,
+    "sub": 11,
+    "w": 128,
+    "h": 32,
+    "jp": "様子見",
+    "en": "Cautious",
+    "kind": "transparent_text",
+    "note": "Playstyle/tactic option (unselected/dim)"
+  },
+  {
+    "fid": 2168,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "プロフィール",
+    "en": "Profile",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2168,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "能力",
+    "en": "Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2168,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "友情度",
+    "en": "Friendship",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2168,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "練習状況",
+    "en": "Training",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2168,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "プロフィール",
+    "en": "Profile",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2168,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "能力",
+    "en": "Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2168,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "友情度",
+    "en": "Friendship",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2168,
+    "sub": 7,
+    "w": 128,
+    "h": 32,
+    "jp": "練習状況",
+    "en": "Training",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2169,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム力",
+    "en": "Team Power",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2169,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "パラメータ比較",
+    "en": "Compare Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2169,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "育成ログ",
+    "en": "Training Log",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2169,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム名変更",
+    "en": "Rename Team",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2169,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム力",
+    "en": "Team Power",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2169,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "パラメータ比較",
+    "en": "Compare Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2169,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "育成ログ",
+    "en": "Training Log",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2169,
+    "sub": 7,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム名変更",
+    "en": "Rename Team",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2278,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "かんたん",
+    "en": "Easy",
+    "kind": "transparent_text",
+    "note": "Option screen difficulty (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "普通",
+    "en": "Normal",
+    "kind": "transparent_text",
+    "note": "Option screen difficulty (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "難しい",
+    "en": "Hard",
+    "kind": "transparent_text",
+    "note": "Option screen difficulty (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "あり",
+    "en": "On",
+    "kind": "transparent_text",
+    "note": "Option screen toggle (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "なし",
+    "en": "Off",
+    "kind": "transparent_text",
+    "note": "Option screen toggle (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "ステレオ",
+    "en": "Stereo",
+    "kind": "transparent_text",
+    "note": "Option screen audio mode (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "モノラル",
+    "en": "Mono",
+    "kind": "transparent_text",
+    "note": "Option screen audio mode (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 8,
+    "w": 128,
+    "h": 32,
+    "jp": "固定",
+    "en": "Fixed",
+    "kind": "transparent_text",
+    "note": "Option screen camera mode (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 9,
+    "w": 128,
+    "h": 32,
+    "jp": "常に背後",
+    "en": "Always Behind",
+    "kind": "transparent_text",
+    "note": "Option screen camera mode (selected/bright)"
+  },
+  {
+    "fid": 2278,
+    "sub": 10,
+    "w": 128,
+    "h": 32,
+    "jp": "かんたん",
+    "en": "Easy",
+    "kind": "transparent_text",
+    "note": "Option screen difficulty (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 11,
+    "w": 128,
+    "h": 32,
+    "jp": "普通",
+    "en": "Normal",
+    "kind": "transparent_text",
+    "note": "Option screen difficulty (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 12,
+    "w": 128,
+    "h": 32,
+    "jp": "難しい",
+    "en": "Hard",
+    "kind": "transparent_text",
+    "note": "Option screen difficulty (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 13,
+    "w": 128,
+    "h": 32,
+    "jp": "あり",
+    "en": "On",
+    "kind": "transparent_text",
+    "note": "Option screen toggle (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 14,
+    "w": 128,
+    "h": 32,
+    "jp": "なし",
+    "en": "Off",
+    "kind": "transparent_text",
+    "note": "Option screen toggle (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 15,
+    "w": 128,
+    "h": 32,
+    "jp": "ステレオ",
+    "en": "Stereo",
+    "kind": "transparent_text",
+    "note": "Option screen audio mode (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 16,
+    "w": 128,
+    "h": 32,
+    "jp": "モノラル",
+    "en": "Mono",
+    "kind": "transparent_text",
+    "note": "Option screen audio mode (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 18,
+    "w": 128,
+    "h": 32,
+    "jp": "固定",
+    "en": "Fixed",
+    "kind": "transparent_text",
+    "note": "Option screen camera mode (unselected/dim)"
+  },
+  {
+    "fid": 2278,
+    "sub": 19,
+    "w": 128,
+    "h": 32,
+    "jp": "常に背後",
+    "en": "Always Behind",
+    "kind": "transparent_text",
+    "note": "Option screen camera mode (unselected/dim)"
+  },
+  {
+    "fid": 2350,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム力",
+    "en": "Team Power",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "パラメータ比較",
+    "en": "Compare Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "育成ログ",
+    "en": "Training Log",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム名変更",
+    "en": "Rename Team",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 4,
+    "w": 128,
+    "h": 32,
+    "jp": "プロフィール",
+    "en": "Profile",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 5,
+    "w": 128,
+    "h": 32,
+    "jp": "パラメータ",
+    "en": "Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "技",
+    "en": "Moves",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 7,
+    "w": 128,
+    "h": 32,
+    "jp": "アビリティ",
+    "en": "Abilities",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 8,
+    "w": 128,
+    "h": 32,
+    "jp": "友情度",
+    "en": "Friendship",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 9,
+    "w": 128,
+    "h": 32,
+    "jp": "練習状況",
+    "en": "Training",
+    "kind": "tab",
+    "note": "Blue menu tab (active/bright)"
+  },
+  {
+    "fid": 2350,
+    "sub": 10,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム力",
+    "en": "Team Power",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 11,
+    "w": 128,
+    "h": 32,
+    "jp": "パラメータ比較",
+    "en": "Compare Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 12,
+    "w": 128,
+    "h": 32,
+    "jp": "育成ログ",
+    "en": "Training Log",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 13,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム名変更",
+    "en": "Rename Team",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 14,
+    "w": 128,
+    "h": 32,
+    "jp": "プロフィール",
+    "en": "Profile",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 15,
+    "w": 128,
+    "h": 32,
+    "jp": "パラメータ",
+    "en": "Stats",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 16,
+    "w": 128,
+    "h": 32,
+    "jp": "技",
+    "en": "Moves",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 17,
+    "w": 128,
+    "h": 32,
+    "jp": "アビリティ",
+    "en": "Abilities",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 18,
+    "w": 128,
+    "h": 32,
+    "jp": "友情度",
+    "en": "Friendship",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2350,
+    "sub": 19,
+    "w": 128,
+    "h": 32,
+    "jp": "練習状況",
+    "en": "Training",
+    "kind": "tab",
+    "note": "Blue menu tab (inactive/dark)"
+  },
+  {
+    "fid": 2383,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "原作\nオリジナルキャラクターデザイン\n許斐 剛",
+    "en": "Original Story /\nOriginal Character Design\nTakeshi Konomi",
+    "kind": "credits",
+    "note": "Ending credits block 0"
+  },
+  {
+    "fid": 2383,
+    "sub": 1,
+    "w": 256,
+    "h": 384,
+    "jp": "～声の出演～\n青春学園中\n越前 リョーマ 皆川 純子\n手塚 国光 置鮎 龍太郎\n大石 秀一郎 近藤 孝行\n不二 周助 甲斐田 ゆき\n乾 貞治 津田 健次郎\n菊丸 英二 高橋 広樹\n河村 隆 川本 成\n桃城 武 小野坂 昌也\n海堂 薫 喜安 浩平\n竜崎 桜乃 高橋 美佳子",
+    "en": "~Voice Cast~\nSeigaku\nRyoma Echizen - Junko Minagawa\nKunimitsu Tezuka - Ryotaro Okiayu\nShuichiro Oishi - Takayuki Kondo\nShusuke Fuji - Yuki Kaida\nSadaharu Inui - Kenjiro Tsuda\nEiji Kikumaru - Hiroki Takahashi\nTakashi Kawamura - Naru Kawamoto\nTakeshi Momoshiro - Masaya Onosaka\nKaoru Kaido - Kohei Kiyasu\nSakuno Ryuzaki - Mikako Takahashi",
+    "kind": "credits",
+    "note": "Ending credits block 1 (Seigaku voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 2,
+    "w": 256,
+    "h": 256,
+    "jp": "立海大付属中\n幸村 精市 永井 幸子\n真田 弦一郎 楠 大典\n柳 蓮二 竹本 英史\n切原 赤也 森久保 祥太郎\nジャッカル桑原 檜山 修之\n丸井 ブン太 高橋 直純\n仁王 雅治 増田 裕生\n柳生 比呂士 津田 英佑",
+    "en": "Rikkai\nSeiichi Yukimura - Sachiko Nagai\nGenichiro Sanada - Taiten Kusunoki\nRenji Yanagi - Eiji Takemoto\nAkaya Kirihara - Showtaro Morikubo\nJackal Kuwahara - Nobuyuki Hiyama\nBunta Marui - Naozumi Takahashi\nMasaharu Niou - Yuki Masuda\nHiroshi Yagyu - Eisuke Tsuda",
+    "kind": "credits",
+    "note": "Ending credits block 2 (Rikkai voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 3,
+    "w": 256,
+    "h": 288,
+    "jp": "氷帝学園中\n跡部 景吾 諏訪部 順一\n忍足 侑士 木内 秀信\n宍戸 亮 楠田 敏之\n向日 岳人 保志 総一朗\n芥川 慈郎 上田 祐司\n鳳 長太郎 浪川 大輔\n樺地 崇弘 鶴岡 聡\n日吉 若 岩崎 征実\n滝 萩之介 喜安 浩平\n榊 太郎 小杉 十郎太",
+    "en": "Hyotei\nKeigo Atobe - Junichi Suwabe\nYuushi Oshitari - Hidenobu Kiuchi\nRyo Shishido - Toshiyuki Kusuda\nGakuto Mukahi - Soichiro Hoshi\nJirou Akutagawa - Yuji Ueda\nChotaro Ohtori - Daisuke Namikawa\nMunehiro Kabaji - Satoshi Tsuruoka\nWakashi Hiyoshi - Masami Iwasaki\nHaginosuke Taki - Kohei Kiyasu\nTaro Sakaki - Jurota Kosugi",
+    "kind": "credits",
+    "note": "Ending credits block 3 (Hyotei voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 4,
+    "w": 256,
+    "h": 160,
+    "jp": "六角中\n葵 剣太郎 豊永 利行\n天根 ヒカル 竹内 幸輔\n黒羽 春風 大黒 和広\n佐伯 虎次郎 有馬 克明\n樹 希彦 蓮 岳大\n木更津 亮 高橋 広樹",
+    "en": "Rokkaku\nKentaro Aoi - Toshiyuki Toyonaga\nHikaru Amane - Kosuke Takeuchi\nHarukaze Kurobane - Kazuhiro Oguro\nKojiro Saeki - Katsuaki Arima\nMarehiko Itsuki - Takehiro Hasu\nRyo Kisarazu - Hiroki Takahashi",
+    "kind": "credits",
+    "note": "Ending credits block 4 (Rokkaku voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 5,
+    "w": 256,
+    "h": 160,
+    "jp": "不動峰中\n橘 桔平 川原 慶久\n伊武 深司 森山 栄治\n神尾 アキラ 鈴木 千尋\n石田 鉄 前田 剛\n橘 杏 木村 亜希子",
+    "en": "Fudomine\nKippei Tachibana - Yoshihisa Kawahara\nShinji Ibu - Eiji Moriyama\nAkira Kamio - Chihiro Suzuki\nTetsu Ishida - Takeshi Maeda\nAn Tachibana - Akiko Kimura",
+    "kind": "credits",
+    "note": "Ending credits block 5 (Fudomine voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 6,
+    "w": 256,
+    "h": 160,
+    "jp": "山吹中\n南 健太郎 石川 正明\n千石 清純 鳥海 浩輔\n亜久津 仁 佐々木 望\n東方 雅美 永野 善一\n室町 十次 平野 貴裕\n壇 太一 小林 由美子",
+    "en": "Yamabuki\nKentaro Minami - Masaaki Ishikawa\nKiyosumi Sengoku - Kosuke Toriumi\nJin Akutsu - Nozomu Sasaki\nMasami Higashikata - Yoshikazu Nagano\nToji Muromachi - Takahiro Hirano\nTaichi Dan - Yumiko Kobayashi",
+    "kind": "credits",
+    "note": "Ending credits block 6 (Yamabuki voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 7,
+    "w": 256,
+    "h": 160,
+    "jp": "聖ルドルフ学院中\n赤澤 吉朗 岩崎 征実\n観月 はじめ 石田 彰\n柳沢 慎也 森 訓久\n木更津 淳 鶴岡 聡\n不二 裕太 冨田 真\n金田 一郎 川原 慶久",
+    "en": "St. Rudolph\nYoshirou Akazawa - Masami Iwasaki\nHajime Mizuki - Akira Ishida\nShinya Yanagisawa - Norihisa Mori\nAtsushi Kisarazu - Satoshi Tsuruoka\nYuta Fuji - Makoto Tomita\nIchirou Kaneda - Yoshihisa Kawahara",
+    "kind": "credits",
+    "note": "Ending credits block 7 (St. Rudolph voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 8,
+    "w": 256,
+    "h": 128,
+    "jp": "銀華中\n福士 ミチル 岸尾 大輔\n越前 南次郎 松山 鷹志",
+    "en": "Ginka\nMichiru Fukushi - Daisuke Kishio\nNanjiro Echizen - Takashi Matsuyama",
+    "kind": "credits",
+    "note": "Ending credits block 8 (Ginka & Nanjiro voice cast)"
+  },
+  {
+    "fid": 2383,
+    "sub": 9,
+    "w": 256,
+    "h": 128,
+    "jp": "～制作スタッフ～\nプロデューサー\n下村 聡",
+    "en": "~Production Staff~\nProducer\nSatoshi Shimomura",
+    "kind": "credits",
+    "note": "Ending credits block 9"
+  },
+  {
+    "fid": 2383,
+    "sub": 10,
+    "w": 256,
+    "h": 64,
+    "jp": "プロデューサー/制作総指揮\n片岡 健一",
+    "en": "Producer / Executive Director\nKenichi Kataoka",
+    "kind": "credits",
+    "note": "Ending credits block 10"
+  },
+  {
+    "fid": 2383,
+    "sub": 11,
+    "w": 256,
+    "h": 64,
+    "jp": "ディレクター\n森 博信",
+    "en": "Director\nHironobu Mori",
+    "kind": "credits",
+    "note": "Ending credits block 11"
+  },
+  {
+    "fid": 2383,
+    "sub": 12,
+    "w": 256,
+    "h": 384,
+    "jp": "～プログラミングセクション～\nチーフプログラマー\nゲームシステムプログラム\n野口 邦彦\nプログラミングマネージメント\nプレイヤープログラム\n中山 宝\nシナリオシステムプログラム\n寺嶋 秋津\nシナリオスクリプト\n森 博信",
+    "en": "~Programming Section~\nChief Programmer\nGame System Program\nKunihiko Noguchi\nProgramming Management\nPlayer Program\nTakara Nakayama\nScenario System Program\nAkitsu Terashima\nScenario Script\nHironobu Mori",
+    "kind": "credits",
+    "note": "Ending credits block 12"
+  },
+  {
+    "fid": 2383,
+    "sub": 13,
+    "w": 256,
+    "h": 384,
+    "jp": "メニュープログラム\n内田 英人\nデモ/演出プログラム\n吉武 裕将\nAI/エフェクト/背景表示プログラム\n川原 満\nサウンドインタフェースプログラム\n渡辺 勉\nサウンドドライバ\n志茂 諭",
+    "en": "Menu Program\nHideto Uchida\nDemo / Cutscene Program\nHiromasa Yoshitake\nAI / Effects / BG Display Program\nMitsuru Kawahara\nSound Interface Program\nTsutomu Watanabe\nSound Driver\nSatoshi Shimo",
+    "kind": "credits",
+    "note": "Ending credits block 13"
+  },
+  {
+    "fid": 2383,
+    "sub": 14,
+    "w": 256,
+    "h": 256,
+    "jp": "～デザインセクション～\nゲーム画面\n松岡 美和\n2Dキャラクター/背景\n速井 香奈子\n佐藤 みずほ\n加藤 亮\n加藤 朋美",
+    "en": "~Design Section~\nGame UI\nMiwa Matsuoka\n2D Characters / Backgrounds\nKanako Hayai\nMizuho Sato\nRyo Kato\nTomomi Kato",
+    "kind": "credits",
+    "note": "Ending credits block 14"
+  },
+  {
+    "fid": 2383,
+    "sub": 15,
+    "w": 256,
+    "h": 256,
+    "jp": "3Dキャラクターモデリング\n那須 久美子\n三宅 亮子\n加藤 真生\n3Dステージモデリング\n栗原 聖子\n田中 奈都代",
+    "en": "3D Character Modeling\nKumiko Nasu\nRyoko Miyake\nMao Kato\n3D Stage Modeling\nSeiko Kurihara\nNatsuyo Tanaka",
+    "kind": "credits",
+    "note": "Ending credits block 15"
+  },
+  {
+    "fid": 2383,
+    "sub": 16,
+    "w": 256,
+    "h": 128,
+    "jp": "モーションエディター\n引地 誠\n井上 奈保子",
+    "en": "Motion Editor\nMakoto Hikichi\nNaoko Inoue",
+    "kind": "credits",
+    "note": "Ending credits block 16"
+  },
+  {
+    "fid": 2383,
+    "sub": 17,
+    "w": 256,
+    "h": 256,
+    "jp": "～プランニングセクション～\nゲーム仕様\n森 博信\n松岡 美和\n片岡 健一\nシナリオ\n栗原 聖子\n森 博信",
+    "en": "~Planning Section~\nGame Design\nHironobu Mori\nMiwa Matsuoka\nKenichi Kataoka\nScenario\nSeiko Kurihara\nHironobu Mori",
+    "kind": "credits",
+    "note": "Ending credits block 17"
+  },
+  {
+    "fid": 2383,
+    "sub": 18,
+    "w": 256,
+    "h": 128,
+    "jp": "～サウンドセクション～\nサウンドセッションマネージメント\n有山 尚光",
+    "en": "~Sound Section~\nSound Session Management\nNaomitsu Ariyama",
+    "kind": "credits",
+    "note": "Ending credits block 18"
+  },
+  {
+    "fid": 2383,
+    "sub": 19,
+    "w": 256,
+    "h": 256,
+    "jp": "楽曲/BGM\n安慶名 伸行\nSE\n伊藤 泰久\n熊坂 希代子\n音声\n山谷 理恵\n古澤 利久",
+    "en": "Music / BGM\nNobuyuki Akena\nSE\nYasuhisa Ito\nKiyoko Kumasaka\nVoice\nRie Yamaya\nToshihisa Furusawa",
+    "kind": "credits",
+    "note": "Ending credits block 19"
+  },
+  {
+    "fid": 2383,
+    "sub": 20,
+    "w": 256,
+    "h": 288,
+    "jp": "～エンディング曲～\nAlways\n(UP Beat Limix Version)\n作詞/作曲/編曲: 安慶名 伸行\n歌: 手塚 国光\n跡部 景吾\n橘 桔平\n南 健太郎\n赤澤 吉朗\n葵 剣太郎",
+    "en": "~Ending Theme~\nAlways\n(UP Beat Limix Version)\nLyrics / Music / Arr.: Nobuyuki Akena\nVocals: Kunimitsu Tezuka\nKeigo Atobe\nKippei Tachibana\nKentaro Minami\nYoshirou Akazawa\nKentaro Aoi",
+    "kind": "credits",
+    "note": "Ending credits block 20"
+  },
+  {
+    "fid": 2383,
+    "sub": 21,
+    "w": 256,
+    "h": 128,
+    "jp": "～プロダクトデザイン～\n増田 明雄\n杉山 真由\n田中 盛介",
+    "en": "~Product Design~\nAkio Masuda\nMayu Sugiyama\nSeisuke Tanaka",
+    "kind": "credits",
+    "note": "Ending credits block 21"
+  },
+  {
+    "fid": 2383,
+    "sub": 22,
+    "w": 256,
+    "h": 64,
+    "jp": "～Webサポート～\n高橋 宏明",
+    "en": "~Web Support~\nHiroaki Takahashi",
+    "kind": "credits",
+    "note": "Ending credits block 22"
+  },
+  {
+    "fid": 2383,
+    "sub": 23,
+    "w": 256,
+    "h": 128,
+    "jp": "～開発サポート～\n矢木 一匡\n田上 康二",
+    "en": "~Development Support~\nKazumasa Yagi\nKoji Tagami",
+    "kind": "credits",
+    "note": "Ending credits block 23"
+  },
+  {
+    "fid": 2383,
+    "sub": 24,
+    "w": 256,
+    "h": 384,
+    "jp": "～スペシャルサンクス～\n集英社\n鳥嶋 和彦\n茨木 政彦\n高橋 雅奈\n東 秀人\n島田 久央\n近藤 裕\n嶋 智之\n寺師 大輔",
+    "en": "~Special Thanks~\nShueisha\nKazuhiko Torishima\nMasahiko Ibaraki\nMasana Takahashi\nHideto Higashi\nHisao Shimada\nYutaka Kondo\nTomoyuki Shima\nDaisuke Terashi",
+    "kind": "credits",
+    "note": "Ending credits block 24"
+  },
+  {
+    "fid": 2383,
+    "sub": 25,
+    "w": 256,
+    "h": 128,
+    "jp": "ネルケプランニング\n野上 祥子\n大場 理恵",
+    "en": "Nelke Planning\nShoko Nogami\nRie Oba",
+    "kind": "credits",
+    "note": "Ending credits block 25"
+  },
+  {
+    "fid": 2383,
+    "sub": 26,
+    "w": 256,
+    "h": 256,
+    "jp": "コナミ株式会社\n北上 一三\n中山 克洋\n玉田 裕子\nコナミマーケティング株式会社\n石垣 誠一\n山田 政樹\n江田 篤紀",
+    "en": "Konami Corporation\nKazumi Kitakami\nKatsuhiro Nakayama\nYuko Tamada\nKonami Marketing, Inc.\nSeiichi Ishigaki\nMasaki Yamada\nAtsunori Eda",
+    "kind": "credits",
+    "note": "Ending credits block 26"
+  },
+  {
+    "fid": 2383,
+    "sub": 27,
+    "w": 256,
+    "h": 64,
+    "jp": "総監督\n下村 聡",
+    "en": "General Director\nSatoshi Shimomura",
+    "kind": "credits",
+    "note": "Ending credits block 27"
+  },
+  {
+    "fid": 2383,
+    "sub": 28,
+    "w": 256,
+    "h": 64,
+    "jp": "エグゼクティブプロデューサー\n吉岡 基行",
+    "en": "Executive Producer\nMotoyuki Yoshioka",
+    "kind": "credits",
+    "note": "Ending credits block 28"
+  },
+  {
+    "fid": 2383,
+    "sub": 29,
+    "w": 640,
+    "h": 64,
+    "jp": "制作\n株式会社コナミコンピュータエンタテインメントジャパン",
+    "en": "Production\nKonami Computer Entertainment Japan, Inc.",
+    "kind": "credits",
+    "note": "Ending credits block 29"
+  },
+  {
+    "fid": 2388,
+    "sub": 0,
+    "w": 256,
+    "h": 128,
+    "jp": "エキシビション\nマッチ",
+    "en": "Exhibition\nMatch",
+    "kind": "banner",
+    "note": "Bonus mode selection item (active/orange)"
+  },
+  {
+    "fid": 2388,
+    "sub": 1,
+    "w": 256,
+    "h": 128,
+    "jp": "ボウリング",
+    "en": "Bowling",
+    "kind": "banner",
+    "note": "Bonus mode selection item (active/orange)"
+  },
+  {
+    "fid": 2388,
+    "sub": 2,
+    "w": 256,
+    "h": 128,
+    "jp": "ギャラリー",
+    "en": "Gallery",
+    "kind": "banner",
+    "note": "Bonus mode selection item (active/orange)"
+  },
+  {
+    "fid": 2388,
+    "sub": 4,
+    "w": 256,
+    "h": 64,
+    "jp": "エキシビション\nマッチ",
+    "en": "Exhibition\nMatch",
+    "kind": "banner",
+    "note": "Bonus mode selection item (inactive/gray)"
+  },
+  {
+    "fid": 2388,
+    "sub": 5,
+    "w": 256,
+    "h": 64,
+    "jp": "ボウリング",
+    "en": "Bowling",
+    "kind": "banner",
+    "note": "Bonus mode selection item (inactive/gray)"
+  },
+  {
+    "fid": 2388,
+    "sub": 6,
+    "w": 256,
+    "h": 64,
+    "jp": "ギャラリー",
+    "en": "Gallery",
+    "kind": "banner",
+    "note": "Bonus mode selection item (inactive/gray)"
+  },
+  {
+    "fid": 2679,
+    "sub": 0,
+    "w": 64,
+    "h": 64,
+    "jp": "Aブロック",
+    "en": "Block A",
+    "kind": "badge",
+    "note": "Tournament bracket vertical badge (A + vertical katakana)"
+  },
+  {
+    "fid": 2679,
+    "sub": 1,
+    "w": 64,
+    "h": 64,
+    "jp": "Bブロック",
+    "en": "Block B",
+    "kind": "badge",
+    "note": "Tournament bracket vertical badge (B + vertical katakana)"
+  },
+  {
+    "fid": 2679,
+    "sub": 2,
+    "w": 64,
+    "h": 64,
+    "jp": "Cブロック",
+    "en": "Block C",
+    "kind": "badge",
+    "note": "Tournament bracket vertical badge (C + vertical katakana)"
+  },
+  {
+    "fid": 2679,
+    "sub": 3,
+    "w": 64,
+    "h": 64,
+    "jp": "Dブロック",
+    "en": "Block D",
+    "kind": "badge",
+    "note": "Tournament bracket vertical badge (D + vertical katakana)"
+  },
+  {
+    "fid": 2679,
+    "sub": 4,
+    "w": 64,
+    "h": 64,
+    "jp": "Eブロック",
+    "en": "Block E",
+    "kind": "badge",
+    "note": "Tournament bracket vertical badge (E + vertical katakana)"
+  },
+  {
+    "fid": 2691,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "ストリートコートA",
+    "en": "Street Court A",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 1,
+    "w": 256,
+    "h": 32,
+    "jp": "ストリートコートB",
+    "en": "Street Court B",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 2,
+    "w": 256,
+    "h": 32,
+    "jp": "クラブハウスコートA",
+    "en": "Clubhouse Court A",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 3,
+    "w": 256,
+    "h": 32,
+    "jp": "クラブハウスコートB",
+    "en": "Clubhouse Court B",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 4,
+    "w": 256,
+    "h": 32,
+    "jp": "室内コートA",
+    "en": "Indoor Court A",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 5,
+    "w": 256,
+    "h": 32,
+    "jp": "室内コートB",
+    "en": "Indoor Court B",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 6,
+    "w": 256,
+    "h": 32,
+    "jp": "河川敷コートA",
+    "en": "Riverbank Court A",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 7,
+    "w": 256,
+    "h": 32,
+    "jp": "河川敷コートB",
+    "en": "Riverbank Court B",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 8,
+    "w": 256,
+    "h": 32,
+    "jp": "大会コート",
+    "en": "Tournament Court",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 9,
+    "w": 256,
+    "h": 32,
+    "jp": "青学テニス部コート",
+    "en": "Seigaku Tennis Club Court",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2691,
+    "sub": 10,
+    "w": 256,
+    "h": 32,
+    "jp": "氷帝テニス部コート",
+    "en": "Hyotei Tennis Club Court",
+    "kind": "transparent_text",
+    "note": "Court selection name"
+  },
+  {
+    "fid": 2707,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "チームデータのロード",
+    "en": "Load Team Data",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (selected/bright)"
+  },
+  {
+    "fid": 2707,
+    "sub": 1,
+    "w": 256,
+    "h": 32,
+    "jp": "チームデータのセーブ",
+    "en": "Save Team Data",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (selected/bright)"
+  },
+  {
+    "fid": 2707,
+    "sub": 2,
+    "w": 256,
+    "h": 32,
+    "jp": "パスワード入力",
+    "en": "Input Password",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (selected/bright)"
+  },
+  {
+    "fid": 2707,
+    "sub": 3,
+    "w": 256,
+    "h": 32,
+    "jp": "パスワード出力",
+    "en": "Output Password",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (selected/bright)"
+  },
+  {
+    "fid": 2707,
+    "sub": 4,
+    "w": 256,
+    "h": 32,
+    "jp": "技設定",
+    "en": "Skill Setting",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (selected/bright)"
+  },
+  {
+    "fid": 2707,
+    "sub": 5,
+    "w": 256,
+    "h": 32,
+    "jp": "チームデータのロード",
+    "en": "Load Team Data",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (unselected/dim)"
+  },
+  {
+    "fid": 2707,
+    "sub": 6,
+    "w": 256,
+    "h": 32,
+    "jp": "チームデータのセーブ",
+    "en": "Save Team Data",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (unselected/dim)"
+  },
+  {
+    "fid": 2707,
+    "sub": 7,
+    "w": 256,
+    "h": 32,
+    "jp": "パスワード入力",
+    "en": "Input Password",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (unselected/dim)"
+  },
+  {
+    "fid": 2707,
+    "sub": 8,
+    "w": 256,
+    "h": 32,
+    "jp": "パスワード出力",
+    "en": "Output Password",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (unselected/dim)"
+  },
+  {
+    "fid": 2707,
+    "sub": 9,
+    "w": 256,
+    "h": 32,
+    "jp": "技設定",
+    "en": "Skill Setting",
+    "kind": "transparent_text",
+    "note": "Team Data menu option (unselected/dim)"
+  },
+  {
+    "fid": 2712,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "１人で遊ぶ",
+    "en": "1 Player",
+    "kind": "button",
+    "note": "Bowling player count button (active/blue)"
+  },
+  {
+    "fid": 2712,
+    "sub": 1,
+    "w": 256,
+    "h": 64,
+    "jp": "２人で遊ぶ",
+    "en": "2 Players",
+    "kind": "button",
+    "note": "Bowling player count button (active/blue)"
+  },
+  {
+    "fid": 2712,
+    "sub": 2,
+    "w": 256,
+    "h": 64,
+    "jp": "３人で遊ぶ",
+    "en": "3 Players",
+    "kind": "button",
+    "note": "Bowling player count button (active/blue)"
+  },
+  {
+    "fid": 2712,
+    "sub": 3,
+    "w": 256,
+    "h": 64,
+    "jp": "４人で遊ぶ",
+    "en": "4 Players",
+    "kind": "button",
+    "note": "Bowling player count button (active/blue)"
+  },
+  {
+    "fid": 2712,
+    "sub": 4,
+    "w": 256,
+    "h": 64,
+    "jp": "１人で遊ぶ",
+    "en": "1 Player",
+    "kind": "button",
+    "note": "Bowling player count button (inactive/gray)"
+  },
+  {
+    "fid": 2712,
+    "sub": 5,
+    "w": 256,
+    "h": 64,
+    "jp": "２人で遊ぶ",
+    "en": "2 Players",
+    "kind": "button",
+    "note": "Bowling player count button (inactive/gray)"
+  },
+  {
+    "fid": 2712,
+    "sub": 6,
+    "w": 256,
+    "h": 64,
+    "jp": "３人で遊ぶ",
+    "en": "3 Players",
+    "kind": "button",
+    "note": "Bowling player count button (inactive/gray)"
+  },
+  {
+    "fid": 2712,
+    "sub": 7,
+    "w": 256,
+    "h": 64,
+    "jp": "４人で遊ぶ",
+    "en": "4 Players",
+    "kind": "button",
+    "note": "Bowling player count button (inactive/gray)"
+  },
+  {
+    "fid": 2715,
+    "sub": 0,
+    "w": 64,
+    "h": 64,
+    "jp": "１投目",
+    "en": "1st Roll",
+    "kind": "transparent_text",
+    "note": "Bowling throw indicator"
+  },
+  {
+    "fid": 2715,
+    "sub": 1,
+    "w": 64,
+    "h": 64,
+    "jp": "２投目",
+    "en": "2nd Roll",
+    "kind": "transparent_text",
+    "note": "Bowling throw indicator"
+  },
+  {
+    "fid": 2715,
+    "sub": 2,
+    "w": 64,
+    "h": 64,
+    "jp": "３投目",
+    "en": "3rd Roll",
+    "kind": "transparent_text",
+    "note": "Bowling throw indicator"
+  },
+  {
+    "fid": 2715,
+    "sub": 3,
+    "w": 64,
+    "h": 64,
+    "jp": "４投目",
+    "en": "4th Roll",
+    "kind": "transparent_text",
+    "note": "Bowling throw indicator"
+  }
+]

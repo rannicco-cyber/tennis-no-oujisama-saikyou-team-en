@@ -1,0 +1,1657 @@
+{
+  "1615": {
+    "jp": "D.A.E",
+    "en": "D.A.E",
+    "skip": true
+  },
+  "1616": {
+    "jp": "エアウォークドロップ",
+    "en": "Air Walk Drop",
+    "skip": false
+  },
+  "1617": {
+    "jp": "エアウォークロブ",
+    "en": "Air Walk Lob",
+    "skip": false
+  },
+  "1618": {
+    "jp": "アプリコットリターン",
+    "en": "Apricot Return",
+    "skip": false
+  },
+  "1619": {
+    "jp": "爆裂砕",
+    "en": "Explosive Crush",
+    "skip": false
+  },
+  "1620": {
+    "jp": "ビギナーズラック",
+    "en": "Beginner's Luck",
+    "skip": false
+  },
+  "1621": {
+    "jp": "ぶれ球",
+    "en": "Wobble Shot",
+    "skip": false
+  },
+  "1622": {
+    "jp": "バーニング波動球",
+    "en": "Burning Hadokyu",
+    "skip": false
+  },
+  "1623": {
+    "jp": "コーナーショット",
+    "en": "Corner Shot",
+    "skip": false
+  },
+  "1624": {
+    "jp": "ディープライジング",
+    "en": "Deep Rising",
+    "skip": false
+  },
+  "1625": {
+    "jp": "ドライブB",
+    "en": "Drive B",
+    "skip": false
+  },
+  "1626": {
+    "jp": "ドロップボレー",
+    "en": "Drop Volley",
+    "skip": false
+  },
+  "1627": {
+    "jp": "ダックステップクロス",
+    "en": "Duck Step Cross",
+    "skip": false
+  },
+  "1628": {
+    "jp": "ダンクスマッシュ",
+    "en": "Dunk Smash",
+    "skip": false
+  },
+  "1629": {
+    "jp": "ダッシュボレー",
+    "en": "Dash Volley",
+    "skip": false
+  },
+  "1630": {
+    "jp": "エクリプス",
+    "en": "Eclipse",
+    "skip": false
+  },
+  "1631": {
+    "jp": "フェザードロップ",
+    "en": "Feather Drop",
+    "skip": false
+  },
+  "1632": {
+    "jp": "不屈ダイブ",
+    "en": "Indomitable Dive",
+    "skip": false
+  },
+  "1633": {
+    "jp": "ゲイロード",
+    "en": "Gaylord",
+    "skip": false
+  },
+  "1634": {
+    "jp": "激烈なトップスピン",
+    "en": "Fierce Topspin",
+    "skip": false
+  },
+  "1635": {
+    "jp": "ギンガーボレー",
+    "en": "Gienger Volley",
+    "skip": false
+  },
+  "1636": {
+    "jp": "波動球",
+    "en": "Hadokyu",
+    "skip": false
+  },
+  "1637": {
+    "jp": "白鯨",
+    "en": "Hakugei",
+    "skip": false
+  },
+  "1638": {
+    "jp": "ヘルアンドヘブン",
+    "en": "Hell and Heaven",
+    "skip": false
+  },
+  "1639": {
+    "jp": "雲雀返し",
+    "en": "Hibari Gaeshi",
+    "skip": false
+  },
+  "1640": {
+    "jp": "羆落とし",
+    "en": "Higuma Otoshi",
+    "skip": false
+  },
+  "1641": {
+    "jp": "イリュージョンドロップ",
+    "en": "Illusion Drop",
+    "skip": false
+  },
+  "1642": {
+    "jp": "インテリジェントショット",
+    "en": "Intelligent Shot",
+    "skip": false
+  },
+  "1643": {
+    "jp": "ジャックナイフ",
+    "en": "Jack Knife",
+    "skip": false
+  },
+  "1644": {
+    "jp": "ジャックナイフポーチ",
+    "en": "Jack Knife Poach",
+    "skip": false
+  },
+  "1645": {
+    "jp": "ジャックナイフリターン",
+    "en": "Jack Knife Return",
+    "skip": false
+  },
+  "1646": {
+    "jp": "かまいたち",
+    "en": "Kamaitachi",
+    "skip": false
+  },
+  "1647": {
+    "jp": "菊丸バズーカ",
+    "en": "Kikumaru Bazooka",
+    "skip": false
+  },
+  "1648": {
+    "jp": "菊丸ビーム",
+    "en": "Kikumaru Beam",
+    "skip": false
+  },
+  "1649": {
+    "jp": "禁伝・牙突",
+    "en": "Forbidden: Fang",
+    "skip": false
+  },
+  "1650": {
+    "jp": "皇帝のバラード",
+    "en": "Emperor's Ballad",
+    "skip": false
+  },
+  "1651": {
+    "jp": "黒薔薇のエチュード",
+    "en": "Black Rose Etude",
+    "skip": false
+  },
+  "1652": {
+    "jp": "黒鯱",
+    "en": "Black Orca",
+    "skip": false
+  },
+  "1653": {
+    "jp": "強烈なトップスピン",
+    "en": "Intense Topspin",
+    "skip": false
+  },
+  "1654": {
+    "jp": "強者との経験",
+    "en": "Tough Rival Exp.",
+    "skip": false
+  },
+  "1655": {
+    "jp": "レーザービーム",
+    "en": "Laser Beam",
+    "skip": false
+  },
+  "1656": {
+    "jp": "レーザーショット",
+    "en": "Laser Shot",
+    "skip": false
+  },
+  "1657": {
+    "jp": "ループドライブドロップ",
+    "en": "Loop Drive Drop",
+    "skip": false
+  },
+  "1658": {
+    "jp": "擬態レーザー",
+    "en": "Mimic Laser",
+    "skip": false
+  },
+  "1659": {
+    "jp": "ミラージュショット",
+    "en": "Mirage Shot",
+    "skip": false
+  },
+  "1660": {
+    "jp": "模倣",
+    "en": "Mimicry",
+    "skip": false
+  },
+  "1661": {
+    "jp": "ムーンボレー",
+    "en": "Moon Volley",
+    "skip": false
+  },
+  "1662": {
+    "jp": "ムーンサルト",
+    "en": "Moonsault",
+    "skip": false
+  },
+  "1663": {
+    "jp": "鉛ドロップ",
+    "en": "Lead Drop",
+    "skip": false
+  },
+  "1664": {
+    "jp": "二刀流",
+    "en": "Dual Wield",
+    "skip": false
+  },
+  "1665": {
+    "jp": "ニトロアクセル",
+    "en": "Nitro Accel",
+    "skip": false
+  },
+  "1666": {
+    "jp": "大石直伝ムーンボレー",
+    "en": "Oishi's Moon Volley",
+    "skip": false
+  },
+  "1667": {
+    "jp": "奥伝・壁添",
+    "en": "Secret: Wall Hug",
+    "skip": false
+  },
+  "1668": {
+    "jp": "奥伝・信夫",
+    "en": "Secret: Stealth",
+    "skip": false
+  },
+  "1669": {
+    "jp": "奥伝・受流",
+    "en": "Secret: Parry",
+    "skip": false
+  },
+  "1670": {
+    "jp": "パトリオットリターン",
+    "en": "Patriot Return",
+    "skip": false
+  },
+  "1671": {
+    "jp": "リーピングトップスピン",
+    "en": "Leaping Topspin",
+    "skip": false
+  },
+  "1672": {
+    "jp": "リターン",
+    "en": "Return",
+    "skip": false
+  },
+  "1673": {
+    "jp": "ルナランダー",
+    "en": "Luna Lander",
+    "skip": false
+  },
+  "1674": {
+    "jp": "シャドウムーン",
+    "en": "Shadow Moon",
+    "skip": false
+  },
+  "1675": {
+    "jp": "ショートクロス",
+    "en": "Short Cross",
+    "skip": false
+  },
+  "1676": {
+    "jp": "シュタルダー",
+    "en": "Stalder",
+    "skip": false
+  },
+  "1677": {
+    "jp": "サイレントドロップ",
+    "en": "Silent Drop",
+    "skip": false
+  },
+  "1678": {
+    "jp": "蒼天球",
+    "en": "Azure Sky Shot",
+    "skip": false
+  },
+  "1679": {
+    "jp": "ソルスティンガー",
+    "en": "Sol Stinger",
+    "skip": false
+  },
+  "1680": {
+    "jp": "音速弾",
+    "en": "Sonic Bullet",
+    "skip": false
+  },
+  "1681": {
+    "jp": "その程度か小僧",
+    "en": "Is That All, Kid?",
+    "skip": false
+  },
+  "1682": {
+    "jp": "素質ねーな",
+    "en": "No Talent, Huh",
+    "skip": false
+  },
+  "1683": {
+    "jp": "超ダンクスマッシュ",
+    "en": "Super Dunk Smash",
+    "skip": false
+  },
+  "1684": {
+    "jp": "超ライジング",
+    "en": "Super Rising",
+    "skip": false
+  },
+  "1685": {
+    "jp": "スイッチブレード",
+    "en": "Switchblade",
+    "skip": false
+  },
+  "1686": {
+    "jp": "スイッチブレードリターン",
+    "en": "Switchblade Return",
+    "skip": false
+  },
+  "1687": {
+    "jp": "タンブルショット",
+    "en": "Tumble Shot",
+    "skip": false
+  },
+  "1688": {
+    "jp": "テレポートダイビング",
+    "en": "Teleport Diving",
+    "skip": false
+  },
+  "1689": {
+    "jp": "飛び火",
+    "en": "Flying Sparks",
+    "skip": false
+  },
+  "1690": {
+    "jp": "月の輪落とし",
+    "en": "Moon Ring Drop",
+    "skip": false
+  },
+  "1691": {
+    "jp": "ツイストスマッシュ",
+    "en": "Twist Smash",
+    "skip": false
+  },
+  "1692": {
+    "jp": "ツイストスピンショット",
+    "en": "Twist Spin Shot",
+    "skip": false
+  },
+  "1693": {
+    "jp": "笑わせるなよ",
+    "en": "Don't Make Me Laugh",
+    "skip": false
+  },
+  "1694": {
+    "jp": "零式ドロップ",
+    "en": "Zero-Shiki Drop",
+    "skip": false
+  },
+  "1825": {
+    "jp": "D. A. A.",
+    "en": "D. A. A.",
+    "skip": true
+  },
+  "1826": {
+    "jp": "D. A. S.",
+    "en": "D. A. S.",
+    "skip": true
+  },
+  "1827": {
+    "jp": "D. R. S.",
+    "en": "D. R. S.",
+    "skip": true
+  },
+  "1828": {
+    "jp": "S. S. S.",
+    "en": "S. S. S.",
+    "skip": true
+  },
+  "1829": {
+    "jp": "アクセラレーションロブ",
+    "en": "Acceleration Lob",
+    "skip": false
+  },
+  "1830": {
+    "jp": "アクロバティックボレー",
+    "en": "Acrobatic Volley",
+    "skip": false
+  },
+  "1831": {
+    "jp": "アドバイス",
+    "en": "Advice",
+    "skip": false
+  },
+  "1832": {
+    "jp": "エアドライブロブ",
+    "en": "Air Drive Lob",
+    "skip": false
+  },
+  "1833": {
+    "jp": "エアポケット",
+    "en": "Air Pocket",
+    "skip": false
+  },
+  "1834": {
+    "jp": "網渡り",
+    "en": "Net Crossing",
+    "skip": false
+  },
+  "1835": {
+    "jp": "後の先",
+    "en": "Counter-Initiative",
+    "skip": false
+  },
+  "1836": {
+    "jp": "オーストラリアンF",
+    "en": "Australian F",
+    "skip": false
+  },
+  "1837": {
+    "jp": "バックスネイク",
+    "en": "Back Snake",
+    "skip": false
+  },
+  "1838": {
+    "jp": "馬耳東風",
+    "en": "Deaf Ears",
+    "skip": false
+  },
+  "1839": {
+    "jp": "ベンドサーブ",
+    "en": "Bend Serve",
+    "skip": false
+  },
+  "1840": {
+    "jp": "美技A",
+    "en": "Fine Play A",
+    "skip": false
+  },
+  "1841": {
+    "jp": "美技B",
+    "en": "Fine Play B",
+    "skip": false
+  },
+  "1842": {
+    "jp": "ビンタ",
+    "en": "Slap",
+    "skip": false
+  },
+  "1843": {
+    "jp": "ブーメランスネイク",
+    "en": "Boomerang Snake",
+    "skip": false
+  },
+  "1844": {
+    "jp": "ぼやき",
+    "en": "Grumble",
+    "skip": false
+  },
+  "1845": {
+    "jp": "ブレイキングフラット",
+    "en": "Breaking Flat",
+    "skip": false
+  },
+  "1846": {
+    "jp": "バギーホイップショット",
+    "en": "Buggy Whip Shot",
+    "skip": false
+  },
+  "1847": {
+    "jp": "バーニングサーブ",
+    "en": "Burning Serve",
+    "skip": false
+  },
+  "1848": {
+    "jp": "キャプテンシー",
+    "en": "Captaincy",
+    "skip": false
+  },
+  "1849": {
+    "jp": "セレスティアルボレー",
+    "en": "Celestial Volley",
+    "skip": false
+  },
+  "1850": {
+    "jp": "チープトリック",
+    "en": "Cheap Trick",
+    "skip": false
+  },
+  "1851": {
+    "jp": "知性と教養のスタイル",
+    "en": "Culture & Intellect",
+    "skip": false
+  },
+  "1852": {
+    "jp": "挑発",
+    "en": "Taunt",
+    "skip": false
+  },
+  "1853": {
+    "jp": "調整済みストローク",
+    "en": "Calibrated Stroke",
+    "skip": false
+  },
+  "1854": {
+    "jp": "コブラ",
+    "en": "Cobra",
+    "skip": false
+  },
+  "1855": {
+    "jp": "コンビプレー",
+    "en": "Combo Play",
+    "skip": false
+  },
+  "1856": {
+    "jp": "COOLドライブ",
+    "en": "COOL Drive",
+    "skip": false
+  },
+  "1857": {
+    "jp": "コードボール",
+    "en": "Cord Ball",
+    "skip": false
+  },
+  "1858": {
+    "jp": "ダダダダァーン",
+    "en": "Dadadadaan!",
+    "skip": false
+  },
+  "1859": {
+    "jp": "デスアダー",
+    "en": "Death Adder",
+    "skip": false
+  },
+  "1860": {
+    "jp": "ディフェンスO",
+    "en": "Defense O",
+    "skip": false
+  },
+  "1861": {
+    "jp": "ディフェンスX",
+    "en": "Defense X",
+    "skip": false
+  },
+  "1862": {
+    "jp": "ダーティートリック",
+    "en": "Dirty Trick",
+    "skip": false
+  },
+  "1863": {
+    "jp": "洞察力",
+    "en": "Insight",
+    "skip": false
+  },
+  "1864": {
+    "jp": "ドライブA",
+    "en": "Drive A",
+    "skip": false
+  },
+  "1865": {
+    "jp": "ダッシュ波動球",
+    "en": "Dash Hadokyu",
+    "skip": false
+  },
+  "1866": {
+    "jp": "圓波",
+    "en": "Enpa",
+    "skip": false
+  },
+  "1867": {
+    "jp": "イレース",
+    "en": "Erase",
+    "skip": false
+  },
+  "1868": {
+    "jp": "腹痛",
+    "en": "Stomachache",
+    "skip": false
+  },
+  "1869": {
+    "jp": "臥龍",
+    "en": "Crouching Dragon",
+    "skip": false
+  },
+  "1870": {
+    "jp": "銀華魂",
+    "en": "Ginka Spirit",
+    "skip": false
+  },
+  "1871": {
+    "jp": "銀華散華",
+    "en": "Ginka Scatter",
+    "skip": false
+  },
+  "1872": {
+    "jp": "グレート波動球",
+    "en": "Great Hadokyu",
+    "skip": false
+  },
+  "1873": {
+    "jp": "逆だ小僧",
+    "en": "Wrong Way, Kid",
+    "skip": false
+  },
+  "1874": {
+    "jp": "逆です小僧さん",
+    "en": "Wrong Way, Kid!",
+    "skip": false
+  },
+  "1875": {
+    "jp": "謀られた間合い",
+    "en": "Deceptive Spacing",
+    "skip": false
+  },
+  "1876": {
+    "jp": "ハマグリ返し",
+    "en": "Hamaguri Gaeshi",
+    "skip": false
+  },
+  "1877": {
+    "jp": "破滅への輪舞曲",
+    "en": "Rondo Towards Destruction",
+    "skip": false
+  },
+  "1878": {
+    "jp": "ハンマーリターン",
+    "en": "Hammer Return",
+    "skip": false
+  },
+  "1879": {
+    "jp": "ハンマーサーブ",
+    "en": "Hammer Serve",
+    "skip": false
+  },
+  "1880": {
+    "jp": "ハンマーストライク",
+    "en": "Hammer Strike",
+    "skip": false
+  },
+  "1881": {
+    "jp": "秘球・白虎",
+    "en": "Secret: White Tiger",
+    "skip": false
+  },
+  "1882": {
+    "jp": "秘球・銀狼",
+    "en": "Secret: Silver Wolf",
+    "skip": false
+  },
+  "1883": {
+    "jp": "秘球・金鳥",
+    "en": "Secret: Gold Bird",
+    "skip": false
+  },
+  "1884": {
+    "jp": "秘球・黄麟",
+    "en": "Secret: Gold Kirin",
+    "skip": false
+  },
+  "1885": {
+    "jp": "秘球・紫熊",
+    "en": "Secret: Violet Bear",
+    "skip": false
+  },
+  "1886": {
+    "jp": "惚れボレー",
+    "en": "Charm Volley",
+    "skip": false
+  },
+  "1887": {
+    "jp": "ほれほれアタック",
+    "en": "Hey-Hey Attack",
+    "skip": false
+  },
+  "1888": {
+    "jp": "ホーネットアサルト",
+    "en": "Hornet Assault",
+    "skip": false
+  },
+  "1889": {
+    "jp": "ホーネットグライド",
+    "en": "Hornet Glide",
+    "skip": false
+  },
+  "1890": {
+    "jp": "ホーネットスティング",
+    "en": "Hornet Sting",
+    "skip": false
+  },
+  "1891": {
+    "jp": "咆哮",
+    "en": "Roar",
+    "skip": false
+  },
+  "1892": {
+    "jp": "ホーネットダンス",
+    "en": "Hornet Dance",
+    "skip": false
+  },
+  "1893": {
+    "jp": "豹眼",
+    "en": "Panther Eye",
+    "skip": false
+  },
+  "1894": {
+    "jp": "稲妻ショット",
+    "en": "Lightning Shot",
+    "skip": false
+  },
+  "1895": {
+    "jp": "インテリジェントアイ",
+    "en": "Intelligent Eye",
+    "skip": false
+  },
+  "1896": {
+    "jp": "ジャッカルファング",
+    "en": "Jackal Fang",
+    "skip": false
+  },
+  "1897": {
+    "jp": "慈愛と礼節のドロップ",
+    "en": "Gentle & Polite Drop",
+    "skip": false
+  },
+  "1898": {
+    "jp": "充電",
+    "en": "Recharge",
+    "skip": false
+  },
+  "1899": {
+    "jp": "純粋な心",
+    "en": "Pure Heart",
+    "skip": false
+  },
+  "1900": {
+    "jp": "覚醒の証",
+    "en": "Awakened Proof",
+    "skip": false
+  },
+  "1901": {
+    "jp": "剃刀",
+    "en": "Razor",
+    "skip": false
+  },
+  "1902": {
+    "jp": "貸しなさい",
+    "en": "Hand It Over",
+    "skip": false
+  },
+  "1903": {
+    "jp": "片足スプリットステップ",
+    "en": "1-Foot Split Step",
+    "skip": false
+  },
+  "1904": {
+    "jp": "機知と諧謔のスペース",
+    "en": "Wit & Humor Space",
+    "skip": false
+  },
+  "1905": {
+    "jp": "キックサーブ",
+    "en": "Kick Serve",
+    "skip": false
+  },
+  "1906": {
+    "jp": "危険モード",
+    "en": "Danger Mode",
+    "skip": false
+  },
+  "1907": {
+    "jp": "菊丸リバース",
+    "en": "Kikumaru Reverse",
+    "skip": false
+  },
+  "1908": {
+    "jp": "菊丸ステップ",
+    "en": "Kikumaru Step",
+    "skip": false
+  },
+  "1909": {
+    "jp": "切先返し",
+    "en": "Kissaki Gaeshi",
+    "skip": false
+  },
+  "1910": {
+    "jp": "ナックルサーブ",
+    "en": "Knuckle Serve",
+    "skip": false
+  },
+  "1911": {
+    "jp": "虎砲",
+    "en": "Tiger Cannon",
+    "skip": false
+  },
+  "1912": {
+    "jp": "古今無双",
+    "en": "Peerless Skill",
+    "skip": false
+  },
+  "1913": {
+    "jp": "好調先生",
+    "en": "In-Form Sensei",
+    "skip": false
+  },
+  "1914": {
+    "jp": "荒廃への協奏曲",
+    "en": "Concerto to Ruin",
+    "skip": false
+  },
+  "1915": {
+    "jp": "ラッキーウォッチ",
+    "en": "Lucky Watch",
+    "skip": false
+  },
+  "1916": {
+    "jp": "マギサーブ",
+    "en": "Magi Serve",
+    "skip": false
+  },
+  "1917": {
+    "jp": "マジックボレー",
+    "en": "Magic Volley",
+    "skip": false
+  },
+  "1918": {
+    "jp": "学び舎",
+    "en": "Schoolhouse",
+    "skip": false
+  },
+  "1919": {
+    "jp": "マーク",
+    "en": "Mark",
+    "skip": false
+  },
+  "1920": {
+    "jp": "転び寝",
+    "en": "Nap Time",
+    "skip": false
+  },
+  "1921": {
+    "jp": "マスカレード",
+    "en": "Masquerade",
+    "skip": false
+  },
+  "1922": {
+    "jp": "擬態シュトローム",
+    "en": "Mimic Strom",
+    "skip": false
+  },
+  "1923": {
+    "jp": "見つけました",
+    "en": "Found You",
+    "skip": false
+  },
+  "1924": {
+    "jp": "無意識に刻まれた技",
+    "en": "Instinctive Skill",
+    "skip": false
+  },
+  "1925": {
+    "jp": "結び花",
+    "en": "Flower Knot",
+    "skip": false
+  },
+  "1926": {
+    "jp": "妙技・風船割り",
+    "en": "Trick: Balloon Pop",
+    "skip": false
+  },
+  "1927": {
+    "jp": "妙技・鉄柱当て",
+    "en": "Trick: Pole Hit",
+    "skip": false
+  },
+  "1928": {
+    "jp": "妙技・綱渡り",
+    "en": "Trick: Tightrope",
+    "skip": false
+  },
+  "1929": {
+    "jp": "ナパーム",
+    "en": "Napalm",
+    "skip": false
+  },
+  "1930": {
+    "jp": "人間機関車",
+    "en": "Human Locomotive",
+    "skip": false
+  },
+  "1931": {
+    "jp": "大石の領域",
+    "en": "Oishi's Territory",
+    "skip": false
+  },
+  "1932": {
+    "jp": "おき楽スマッシュ",
+    "en": "Easygoing Smash",
+    "skip": false
+  },
+  "1933": {
+    "jp": "オラオラカモーン",
+    "en": "Come On, Come On!",
+    "skip": false
+  },
+  "1934": {
+    "jp": "俺様の手足",
+    "en": "My Arms & Legs",
+    "skip": false
+  },
+  "1935": {
+    "jp": "乙女の逆鱗",
+    "en": "Maiden's Wrath",
+    "skip": false
+  },
+  "1936": {
+    "jp": "パワーアンクル外し",
+    "en": "Ankle Weights Off",
+    "skip": false
+  },
+  "1937": {
+    "jp": "パワーリスト外し",
+    "en": "Wrist Weights Off",
+    "skip": false
+  },
+  "1938": {
+    "jp": "プレッシャー",
+    "en": "Pressure",
+    "skip": false
+  },
+  "1939": {
+    "jp": "プレッシャードロップ",
+    "en": "Pressure Drop",
+    "skip": false
+  },
+  "1940": {
+    "jp": "プレッシャーサーブ",
+    "en": "Pressure Serve",
+    "skip": false
+  },
+  "1941": {
+    "jp": "プロネーションサーブ",
+    "en": "Pronation Serve",
+    "skip": false
+  },
+  "1942": {
+    "jp": "パイソンダイブ",
+    "en": "Python Dive",
+    "skip": false
+  },
+  "1943": {
+    "jp": "クイックサーブ",
+    "en": "Quick Serve",
+    "skip": false
+  },
+  "1944": {
+    "jp": "レギュラー外し",
+    "en": "Cut from Regulars",
+    "skip": false
+  },
+  "1945": {
+    "jp": "烈風扇",
+    "en": "Gale Fan",
+    "skip": false
+  },
+  "1946": {
+    "jp": "リバーススネイク",
+    "en": "Reverse Snake",
+    "skip": false
+  },
+  "1947": {
+    "jp": "リコシェイスマッシュ",
+    "en": "Ricochet Smash",
+    "skip": false
+  },
+  "1948": {
+    "jp": "ローリングボレー",
+    "en": "Rolling Volley",
+    "skip": false
+  },
+  "1949": {
+    "jp": "先の先",
+    "en": "Preemptive Strike",
+    "skip": false
+  },
+  "1950": {
+    "jp": "スカッドサーブ",
+    "en": "Scud Serve",
+    "skip": false
+  },
+  "1951": {
+    "jp": "サーブ＆ダッシュ",
+    "en": "Serve & Dash",
+    "skip": false
+  },
+  "1952": {
+    "jp": "サーブ＆ポーチ",
+    "en": "Serve & Poach",
+    "skip": false
+  },
+  "1953": {
+    "jp": "試合用ラケット",
+    "en": "Match Racket",
+    "skip": false
+  },
+  "1954": {
+    "jp": "忍び手",
+    "en": "Stealth Hand",
+    "skip": false
+  },
+  "1955": {
+    "jp": "叱咤激励",
+    "en": "Pep Talk",
+    "skip": false
+  },
+  "1956": {
+    "jp": "諸行無常",
+    "en": "Impermanence",
+    "skip": false
+  },
+  "1957": {
+    "jp": "ショートスネイク",
+    "en": "Short Snake",
+    "skip": false
+  },
+  "1958": {
+    "jp": "ショットしましょっと",
+    "en": "Let's Hit a Shot!",
+    "skip": false
+  },
+  "1959": {
+    "jp": "シンカー",
+    "en": "Sinker",
+    "skip": false
+  },
+  "1960": {
+    "jp": "スマッシュアウト",
+    "en": "Smash Out",
+    "skip": false
+  },
+  "1961": {
+    "jp": "スマッシュしまっす",
+    "en": "Time to Smash!",
+    "skip": false
+  },
+  "1962": {
+    "jp": "スネイク",
+    "en": "Snake",
+    "skip": false
+  },
+  "1963": {
+    "jp": "スピードエース",
+    "en": "Speed Ace",
+    "skip": false
+  },
+  "1964": {
+    "jp": "スピード封じ",
+    "en": "Speed Seal",
+    "skip": false
+  },
+  "1965": {
+    "jp": "スピードサーブ",
+    "en": "Speed Serve",
+    "skip": false
+  },
+  "1966": {
+    "jp": "スポット",
+    "en": "Spot",
+    "skip": false
+  },
+  "1967": {
+    "jp": "ストレート",
+    "en": "Straight",
+    "skip": false
+  },
+  "1968": {
+    "jp": "集中",
+    "en": "Focus",
+    "skip": false
+  },
+  "1969": {
+    "jp": "集中攻撃",
+    "en": "Focused Attack",
+    "skip": false
+  },
+  "1970": {
+    "jp": "執念",
+    "en": "Tenacity",
+    "skip": false
+  },
+  "1971": {
+    "jp": "頼んだ！",
+    "en": "Counting on You!",
+    "skip": false
+  },
+  "1972": {
+    "jp": "撤回命令",
+    "en": "Retract Order",
+    "skip": false
+  },
+  "1973": {
+    "jp": "テレポートダッシュ",
+    "en": "Teleport Dash",
+    "skip": false
+  },
+  "1974": {
+    "jp": "天衣無縫",
+    "en": "Flawless Perfection",
+    "skip": false
+  },
+  "1975": {
+    "jp": "天高く馬肥ゆ",
+    "en": "High Sky, Hearty Steed",
+    "skip": false
+  },
+  "1976": {
+    "jp": "手塚ゾーン",
+    "en": "Tezuka Zone",
+    "skip": false
+  },
+  "1977": {
+    "jp": "特訓の成果",
+    "en": "Training Results",
+    "skip": false
+  },
+  "1978": {
+    "jp": "トマホークショット",
+    "en": "Tomahawk Shot",
+    "skip": false
+  },
+  "1979": {
+    "jp": "トラップドロップ",
+    "en": "Trap Drop",
+    "skip": false
+  },
+  "1980": {
+    "jp": "つばめ返し",
+    "en": "Tsubame Gaeshi",
+    "skip": false
+  },
+  "1981": {
+    "jp": "つばめ孵し",
+    "en": "Tsubame Hatch",
+    "skip": false
+  },
+  "1982": {
+    "jp": "強くなれる体",
+    "en": "Body to Grow Stronger",
+    "skip": false
+  },
+  "1983": {
+    "jp": "ツイストサーブ",
+    "en": "Twist Serve",
+    "skip": false
+  },
+  "1984": {
+    "jp": "馬眠り",
+    "en": "Horse Nap",
+    "skip": false
+  },
+  "1985": {
+    "jp": "生まれ変わります",
+    "en": "I'll Be Reborn!",
+    "skip": false
+  },
+  "1986": {
+    "jp": "裏奥伝・弐式・埋火",
+    "en": "Secret Art II: Ember",
+    "skip": false
+  },
+  "1987": {
+    "jp": "バニッシングカット",
+    "en": "Vanishing Cut",
+    "skip": false
+  },
+  "1988": {
+    "jp": "バニッシングロブ",
+    "en": "Vanishing Lob",
+    "skip": false
+  },
+  "1989": {
+    "jp": "バニッシングスライス",
+    "en": "Vanishing Slice",
+    "skip": false
+  },
+  "1990": {
+    "jp": "バイパーダイブ",
+    "en": "Viper Dive",
+    "skip": false
+  },
+  "1991": {
+    "jp": "わわっ真っ暗だっ",
+    "en": "Whoa, Pitch Black!",
+    "skip": false
+  },
+  "1992": {
+    "jp": "ワイルドサーブ",
+    "en": "Wild Serve",
+    "skip": false
+  },
+  "1993": {
+    "jp": "呼び水",
+    "en": "Catalyst",
+    "skip": false
+  },
+  "1994": {
+    "jp": "優美象・静",
+    "en": "Graceful Form: Still",
+    "skip": false
+  },
+  "1995": {
+    "jp": "勇気と忍耐のロブ",
+    "en": "Courage & Grit Lob",
+    "skip": false
+  },
+  "1996": {
+    "jp": "前衛キラー",
+    "en": "Net Player Killer",
+    "skip": false
+  },
+  "1997": {
+    "jp": "絶望への前奏曲",
+    "en": "Prelude to Despair",
+    "skip": false
+  },
+  "1998": {
+    "jp": "結束力",
+    "en": "Team Unity",
+    "skip": false
+  },
+  "1999": {
+    "jp": "ぼやき返し",
+    "en": "Grumble Return",
+    "skip": false
+  },
+  "2000": {
+    "jp": "新型コンビネーション",
+    "en": "New Combination",
+    "skip": false
+  },
+  "2001": {
+    "jp": "瀑布のとどろき",
+    "en": "Waterfall Roar",
+    "skip": false
+  },
+  "2002": {
+    "jp": "乙女の激励",
+    "en": "Maiden's Cheer",
+    "skip": false
+  },
+  "2003": {
+    "jp": "銀華三昧",
+    "en": "All-Out Ginka",
+    "skip": false
+  },
+  "2004": {
+    "jp": "暴君への交響曲",
+    "en": "Symphony for a Tyrant",
+    "skip": false
+  },
+  "2005": {
+    "jp": "サーカス",
+    "en": "Circus",
+    "skip": false
+  },
+  "2006": {
+    "jp": "つっこみ",
+    "en": "Snappy Retort",
+    "skip": false
+  },
+  "2007": {
+    "jp": "シエスタ",
+    "en": "Siesta",
+    "skip": false
+  },
+  "2008": {
+    "jp": "吸収される想い",
+    "en": "Absorbed Will",
+    "skip": false
+  },
+  "2009": {
+    "jp": "チアリングパーティー",
+    "en": "Cheering Party",
+    "skip": false
+  },
+  "2010": {
+    "jp": "カット",
+    "en": "Cut",
+    "skip": false
+  },
+  "2011": {
+    "jp": "レビテーションスマイル",
+    "en": "Levitation Smile",
+    "skip": false
+  },
+  "2012": {
+    "jp": "監督命令",
+    "en": "Coach's Order",
+    "skip": false
+  },
+  "2013": {
+    "jp": "リフォーム",
+    "en": "Reform",
+    "skip": false
+  },
+  "2014": {
+    "jp": "よそ見",
+    "en": "Looking Away",
+    "skip": false
+  },
+  "2015": {
+    "jp": "弱点指示",
+    "en": "Point Out Weakness",
+    "skip": false
+  },
+  "2016": {
+    "jp": "左対策",
+    "en": "Anti-Lefty",
+    "skip": false
+  },
+  "2017": {
+    "jp": "大いなる咆哮",
+    "en": "Mighty Roar",
+    "skip": false
+  },
+  "2018": {
+    "jp": "チーム特訓の成果",
+    "en": "Team Training Results",
+    "skip": false
+  },
+  "2019": {
+    "jp": "空中戦",
+    "en": "Aerial Battle",
+    "skip": false
+  },
+  "2020": {
+    "jp": "千里眼",
+    "en": "Clairvoyance",
+    "skip": false
+  },
+  "2021": {
+    "jp": "一喝",
+    "en": "Stern Rebuke",
+    "skip": false
+  },
+  "2022": {
+    "jp": "勝利宣言",
+    "en": "Victory Declaration",
+    "skip": false
+  },
+  "2023": {
+    "jp": "いなし",
+    "en": "Parry",
+    "skip": false
+  },
+  "2024": {
+    "jp": "ギフト",
+    "en": "Gift",
+    "skip": false
+  },
+  "2025": {
+    "jp": "プレイヒント",
+    "en": "Play Hint",
+    "skip": false
+  },
+  "2026": {
+    "jp": "知識と洞察のスピーチ",
+    "en": "Wisdom & Insight Speech",
+    "skip": false
+  },
+  "2027": {
+    "jp": "スピードアップ",
+    "en": "Speed Up",
+    "skip": false
+  },
+  "2028": {
+    "jp": "大いなる誤解",
+    "en": "Huge Misunderstanding",
+    "skip": false
+  },
+  "2029": {
+    "jp": "コートチェンジ",
+    "en": "Court Change",
+    "skip": false
+  },
+  "2030": {
+    "jp": "チームビンタ",
+    "en": "Team Slap",
+    "skip": false
+  },
+  "2031": {
+    "jp": "ゾーンディフェンス",
+    "en": "Zone Defense",
+    "skip": false
+  },
+  "2032": {
+    "jp": "瀬戸際",
+    "en": "On the Brink",
+    "skip": false
+  },
+  "2033": {
+    "jp": "フルオブドライブ",
+    "en": "Full of Drive",
+    "skip": false
+  },
+  "2034": {
+    "jp": "ヘビーボレー",
+    "en": "Heavy Volley",
+    "skip": false
+  },
+  "2035": {
+    "jp": "指摘",
+    "en": "Critique",
+    "skip": false
+  },
+  "2036": {
+    "jp": "青学の柱",
+    "en": "Pillar of Seigaku",
+    "skip": false
+  },
+  "2037": {
+    "jp": "トリプルカウンター",
+    "en": "Triple Counter",
+    "skip": false
+  },
+  "2038": {
+    "jp": "あめとむち",
+    "en": "Carrot and Stick",
+    "skip": false
+  },
+  "2039": {
+    "jp": "菊丸ハイテンション",
+    "en": "Kikumaru High Tension",
+    "skip": false
+  },
+  "2040": {
+    "jp": "フルバーニング",
+    "en": "Full Burning",
+    "skip": false
+  },
+  "2041": {
+    "jp": "乾特製野菜汁",
+    "en": "Inui's Veggie Juice",
+    "skip": false
+  },
+  "2042": {
+    "jp": "くせ者",
+    "en": "Tricky Customer",
+    "skip": false
+  },
+  "2043": {
+    "jp": "粘り",
+    "en": "Persistence",
+    "skip": false
+  },
+  "2044": {
+    "jp": "声援",
+    "en": "Cheers",
+    "skip": false
+  },
+  "2045": {
+    "jp": "強運",
+    "en": "Great Luck",
+    "skip": false
+  },
+  "2046": {
+    "jp": "ブースト",
+    "en": "Boost",
+    "skip": false
+  },
+  "2047": {
+    "jp": "サングラスの奥",
+    "en": "Behind the Shades",
+    "skip": false
+  },
+  "2048": {
+    "jp": "サインプレーの確認",
+    "en": "Sign Play Check",
+    "skip": false
+  },
+  "2049": {
+    "jp": "地味に堅実に",
+    "en": "Plain & Steady",
+    "skip": false
+  },
+  "2050": {
+    "jp": "メモ帳",
+    "en": "Notepad",
+    "skip": false
+  },
+  "2051": {
+    "jp": "20%の想い",
+    "en": "20% Will",
+    "skip": false
+  },
+  "2052": {
+    "jp": "25%の想い",
+    "en": "25% Will",
+    "skip": false
+  },
+  "2053": {
+    "jp": "40%の想い",
+    "en": "40% Will",
+    "skip": false
+  },
+  "2054": {
+    "jp": "50%の想い",
+    "en": "50% Will",
+    "skip": false
+  },
+  "2055": {
+    "jp": "75%の想い",
+    "en": "75% Will",
+    "skip": false
+  },
+  "2056": {
+    "jp": "80%の想い",
+    "en": "80% Will",
+    "skip": false
+  },
+  "2057": {
+    "jp": "一丸の想い",
+    "en": "United Will",
+    "skip": false
+  },
+  "2058": {
+    "jp": "無意識に刻まれた一丸の想い",
+    "en": "Unconscious United Will",
+    "skip": false
+  },
+  "2059": {
+    "jp": "強くなれる一丸の想い",
+    "en": "Stronger United Will",
+    "skip": false
+  },
+  "2706": {
+    "jp": "60%の想い",
+    "en": "60% Will",
+    "skip": false
+  },
+  "2725": {
+    "jp": "無意識に刻まれた20%の想い",
+    "en": "Unconscious 20% Will",
+    "skip": false
+  },
+  "2726": {
+    "jp": "無意識に刻まれた25%の想い",
+    "en": "Unconscious 25% Will",
+    "skip": false
+  },
+  "2727": {
+    "jp": "無意識に刻まれた40%の想い",
+    "en": "Unconscious 40% Will",
+    "skip": false
+  },
+  "2728": {
+    "jp": "無意識に刻まれた50%の想い",
+    "en": "Unconscious 50% Will",
+    "skip": false
+  },
+  "2729": {
+    "jp": "無意識に刻まれた60%の想い",
+    "en": "Unconscious 60% Will",
+    "skip": false
+  },
+  "2730": {
+    "jp": "無意識に刻まれた75%の想い",
+    "en": "Unconscious 75% Will",
+    "skip": false
+  },
+  "2731": {
+    "jp": "無意識に刻まれた80%の想い",
+    "en": "Unconscious 80% Will",
+    "skip": false
+  },
+  "2732": {
+    "jp": "強くなれる20%の想い",
+    "en": "Stronger 20% Will",
+    "skip": false
+  },
+  "2733": {
+    "jp": "強くなれる25%の想い",
+    "en": "Stronger 25% Will",
+    "skip": false
+  },
+  "2734": {
+    "jp": "強くなれる40%の想い",
+    "en": "Stronger 40% Will",
+    "skip": false
+  },
+  "2735": {
+    "jp": "強くなれる50%の想い",
+    "en": "Stronger 50% Will",
+    "skip": false
+  },
+  "2736": {
+    "jp": "強くなれる60%の想い",
+    "en": "Stronger 60% Will",
+    "skip": false
+  },
+  "2737": {
+    "jp": "強くなれる75%の想い",
+    "en": "Stronger 75% Will",
+    "skip": false
+  },
+  "2738": {
+    "jp": "強くなれる80%の想い",
+    "en": "Stronger 80% Will",
+    "skip": false
+  },
+  "2740": {
+    "jp": "無我の境地",
+    "en": "Muga no Kyochi",
+    "skip": false
+  }
+}

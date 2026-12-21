@@ -1,0 +1,13 @@
+# PS2 disc images (original and rebuilt)
+*.iso
+
+# Generated binary graphics (rebuild with: py tools/gfx_render.py)
+translation/gfx_patched/
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+
+# OS / temp files
+Thumbs.db
+*.tmp

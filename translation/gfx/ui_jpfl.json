@@ -1,0 +1,1402 @@
+[
+  {
+    "fid": 446,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "変更不可",
+    "en": "Cannot Change",
+    "kind": "transparent_text",
+    "note": "blue-outlined white text on transparent background"
+  },
+  {
+    "fid": 448,
+    "sub": 3,
+    "w": 256,
+    "h": 32,
+    "jp": "リーダー技発動！",
+    "en": "Use Leader Move!",
+    "kind": "banner",
+    "note": "gray angled bar with Square button icon on left; orange-yellow outlined text"
+  },
+  {
+    "fid": 456,
+    "sub": 5,
+    "w": 256,
+    "h": 32,
+    "jp": "友情度 %",
+    "en": "Bond %",
+    "kind": "badge",
+    "note": "blue rounded pill badge with 'Bond' on left and '%' on right"
+  },
+  {
+    "fid": 456,
+    "sub": 11,
+    "w": 256,
+    "h": 448,
+    "jp": "ダブルス\n第1試合",
+    "en": "DOUBLES\nMatch 1",
+    "kind": "banner",
+    "note": "two vertical match slot columns; blue header 'DOUBLES', subheader 'Match 1', vertical 'DOUBLES' text below"
+  },
+  {
+    "fid": 456,
+    "sub": 12,
+    "w": 128,
+    "h": 448,
+    "jp": "シングルス2\n第2試合",
+    "en": "SINGLES 2\nMatch 2",
+    "kind": "banner",
+    "note": "vertical match slot column; blue header 'SINGLES 2', subheader 'Match 2', vertical 'SINGLES2' text below"
+  },
+  {
+    "fid": 456,
+    "sub": 13,
+    "w": 128,
+    "h": 448,
+    "jp": "シングルス1\n第3試合",
+    "en": "SINGLES 1\nMatch 3",
+    "kind": "banner",
+    "note": "vertical match slot column; blue header 'SINGLES 1', subheader 'Match 3', vertical 'SINGLES1' text below"
+  },
+  {
+    "fid": 456,
+    "sub": 14,
+    "w": 128,
+    "h": 448,
+    "jp": "リーダー\n全体指揮",
+    "en": "LEADER\nTeam Cmd",
+    "kind": "banner",
+    "note": "vertical slot column; blue header 'LEADER', subheader 'Team Cmd', vertical 'LEADER' text below"
+  },
+  {
+    "fid": 459,
+    "sub": 0,
+    "w": 640,
+    "h": 32,
+    "jp": "おまけモードで遊べます。",
+    "en": "Play bonus modes.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 459,
+    "sub": 5,
+    "w": 640,
+    "h": 32,
+    "jp": "各種設定ができます。",
+    "en": "Adjust game settings.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 459,
+    "sub": 8,
+    "w": 640,
+    "h": 32,
+    "jp": "システムデータをセーブします。",
+    "en": "Save system data.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 459,
+    "sub": 11,
+    "w": 640,
+    "h": 32,
+    "jp": "育成データをロードします。",
+    "en": "Load training data.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 459,
+    "sub": 15,
+    "w": 640,
+    "h": 32,
+    "jp": "新しくゲームを始めます。",
+    "en": "Start a new game.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 728,
+    "sub": 0,
+    "w": 640,
+    "h": 32,
+    "jp": "おまけモードで遊べます。",
+    "en": "Play bonus modes.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 728,
+    "sub": 5,
+    "w": 640,
+    "h": 32,
+    "jp": "各種設定ができます。",
+    "en": "Adjust game settings.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 728,
+    "sub": 8,
+    "w": 640,
+    "h": 32,
+    "jp": "最後に育成したデータを呼び出します。",
+    "en": "Resume last training data.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 728,
+    "sub": 11,
+    "w": 640,
+    "h": 32,
+    "jp": "育成データをロードします。",
+    "en": "Load training data.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 728,
+    "sub": 15,
+    "w": 640,
+    "h": 32,
+    "jp": "新しくゲームを始めます。",
+    "en": "Start a new game.",
+    "kind": "transparent_text",
+    "note": "centered white text"
+  },
+  {
+    "fid": 789,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "クラブハウスコート",
+    "en": "Clubhouse Court",
+    "kind": "button",
+    "note": "dark blue metallic rounded button/badge with centered white text"
+  },
+  {
+    "fid": 790,
+    "sub": 12,
+    "w": 64,
+    "h": 64,
+    "jp": "学年",
+    "en": "Year",
+    "kind": "tab",
+    "note": "small blue pill tab with white text"
+  },
+  {
+    "fid": 790,
+    "sub": 13,
+    "w": 64,
+    "h": 64,
+    "jp": "学校",
+    "en": "School",
+    "kind": "tab",
+    "note": "small blue pill tab with white text"
+  },
+  {
+    "fid": 790,
+    "sub": 14,
+    "w": 256,
+    "h": 32,
+    "jp": "名前",
+    "en": "Name",
+    "kind": "tab",
+    "note": "wide blue pill header tab with centered white text"
+  },
+  {
+    "fid": 791,
+    "sub": 5,
+    "w": 128,
+    "h": 64,
+    "jp": "月曜日",
+    "en": "Monday",
+    "kind": "transparent_text",
+    "note": "bold green-outlined white day-of-week text"
+  },
+  {
+    "fid": 791,
+    "sub": 8,
+    "w": 128,
+    "h": 32,
+    "jp": "走り込み",
+    "en": "Endurance Run",
+    "kind": "button",
+    "note": "dark blue gradient rectangular button with centered white text"
+  },
+  {
+    "fid": 791,
+    "sub": 14,
+    "w": 64,
+    "h": 128,
+    "jp": "限界",
+    "en": "LIMIT",
+    "kind": "transparent_text",
+    "note": "vertical blue-gray outlined text"
+  },
+  {
+    "fid": 791,
+    "sub": 16,
+    "w": 128,
+    "h": 32,
+    "jp": "ジャッカル桑原",
+    "en": "Jackal Kuwahara",
+    "kind": "transparent_text",
+    "note": "cyan-glowing outlined character name text"
+  },
+  {
+    "fid": 792,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "クラブハウスコート",
+    "en": "Clubhouse Court",
+    "kind": "button",
+    "note": "dark blue metallic rounded button/badge with centered white text"
+  },
+  {
+    "fid": 792,
+    "sub": 8,
+    "w": 640,
+    "h": 64,
+    "jp": "総合チーム力 %",
+    "en": "Team Power %",
+    "kind": "bar_overlay",
+    "note": "wide blue bar overlay with 'Team Power' in center-left and '%' on right"
+  },
+  {
+    "fid": 953,
+    "sub": 2,
+    "w": 256,
+    "h": 64,
+    "jp": "青春学園中 1年\n越前リョーマ",
+    "en": "Seigaku 1st Yr\nRyoma Echizen",
+    "kind": "banner",
+    "note": "black nameplate banner with school/year on top line and name below in glowing white"
+  },
+  {
+    "fid": 953,
+    "sub": 9,
+    "w": 640,
+    "h": 64,
+    "jp": "試合状況",
+    "en": "Match Status",
+    "kind": "bar_overlay",
+    "note": "bracket bar D-()-S2-()-S1-()-[Match Status]-()-S1-()-S2-()-D; replace center blue pill label"
+  },
+  {
+    "fid": 1233,
+    "sub": 3,
+    "w": 512,
+    "h": 256,
+    "jp": "技一覧",
+    "en": "Move List",
+    "kind": "bar_overlay",
+    "note": "blue window panel with small title bar text at top-left"
+  },
+  {
+    "fid": 1233,
+    "sub": 12,
+    "w": 64,
+    "h": 128,
+    "jp": "限界",
+    "en": "LIMIT",
+    "kind": "transparent_text",
+    "note": "vertical blue-gray outlined text"
+  },
+  {
+    "fid": 1233,
+    "sub": 21,
+    "w": 128,
+    "h": 32,
+    "jp": "修得中の技",
+    "en": "Learning Move",
+    "kind": "transparent_text",
+    "note": "blue-outlined white header text"
+  },
+  {
+    "fid": 1233,
+    "sub": 22,
+    "w": 128,
+    "h": 32,
+    "jp": "練習メニュー",
+    "en": "Practice Menu",
+    "kind": "transparent_text",
+    "note": "blue-outlined white header text"
+  },
+  {
+    "fid": 1233,
+    "sub": 23,
+    "w": 128,
+    "h": 32,
+    "jp": "チーム員",
+    "en": "Team Members",
+    "kind": "transparent_text",
+    "note": "blue-outlined white header text"
+  },
+  {
+    "fid": 1233,
+    "sub": 26,
+    "w": 512,
+    "h": 128,
+    "jp": "練習メニューの情報",
+    "en": "Practice Info",
+    "kind": "bar_overlay",
+    "note": "blue info panel with title bar text at top-left"
+  },
+  {
+    "fid": 1233,
+    "sub": 27,
+    "w": 128,
+    "h": 448,
+    "jp": "平日練習設定",
+    "en": "Weekday Practice",
+    "kind": "banner",
+    "note": "vertical blue side banner with vertical glowing white text"
+  },
+  {
+    "fid": 1360,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "片足スプリットステップ",
+    "en": "1-Foot Split Step",
+    "kind": "transparent_text",
+    "note": "glowing light-blue/white move name text"
+  },
+  {
+    "fid": 1479,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "片足スプリットステップ",
+    "en": "1-Foot Split Step",
+    "kind": "transparent_text",
+    "note": "glowing light-blue/white move name text"
+  },
+  {
+    "fid": 1482,
+    "sub": 19,
+    "w": 512,
+    "h": 256,
+    "jp": "補足説明",
+    "en": "Details",
+    "kind": "bar_overlay",
+    "note": "blue court-diagram panel with small title bar text at top-left"
+  },
+  {
+    "fid": 1482,
+    "sub": 20,
+    "w": 512,
+    "h": 256,
+    "jp": "所持している技",
+    "en": "Owned Moves",
+    "kind": "bar_overlay",
+    "note": "blue window panel with small title bar text at top-left"
+  },
+  {
+    "fid": 1482,
+    "sub": 22,
+    "w": 128,
+    "h": 32,
+    "jp": "発動位置",
+    "en": "Trigger Zone",
+    "kind": "button",
+    "note": "dark blue rectangular badge/tab with centered white text"
+  },
+  {
+    "fid": 1550,
+    "sub": 0,
+    "w": 256,
+    "h": 128,
+    "jp": "優勝",
+    "en": "Champions!",
+    "kind": "banner",
+    "note": "Gold tournament victory banner; paired with J1550[1] Championship! and J1550[2] Congratulations!"
+  },
+  {
+    "fid": 1610,
+    "sub": 1,
+    "w": 292,
+    "h": 37,
+    "jp": "1P 亜久津 2P 木更津",
+    "en": "1P Akutsu 2P Kisarazu",
+    "kind": "banner",
+    "note": "Matchup strip showing 1P Akutsu vs 2P Kisarazu"
+  },
+  {
+    "fid": 1614,
+    "sub": 1,
+    "w": 256,
+    "h": 32,
+    "jp": "関東ジュニアオープンテニス",
+    "en": "Kanto Junior Open Tennis",
+    "kind": "transparent_text",
+    "note": "Tournament title text in italicized blue font"
+  },
+  {
+    "fid": 1614,
+    "sub": 2,
+    "w": 64,
+    "h": 32,
+    "jp": "週",
+    "en": "Week",
+    "kind": "transparent_text",
+    "note": "Small italicized 'Week' label (calendar/schedule UI)"
+  },
+  {
+    "fid": 1614,
+    "sub": 3,
+    "w": 64,
+    "h": 32,
+    "jp": "週",
+    "en": "Weeks",
+    "kind": "transparent_text",
+    "note": "Larger italicized '週' label; likely paired with J1614[6] countdown or week counter"
+  },
+  {
+    "fid": 1614,
+    "sub": 6,
+    "w": 128,
+    "h": 32,
+    "jp": "大会まであと",
+    "en": "Tourney in",
+    "kind": "transparent_text",
+    "note": "Countdown prefix before remaining weeks until tournament"
+  },
+  {
+    "fid": 1614,
+    "sub": 7,
+    "w": 64,
+    "h": 32,
+    "jp": "第",
+    "en": "Wk",
+    "kind": "transparent_text",
+    "note": "Ordinal prefix for week number (e.g. 第1週 -> Wk 1)"
+  },
+  {
+    "fid": 1614,
+    "sub": 8,
+    "w": 256,
+    "h": 64,
+    "jp": "最強チームを結成せよ！",
+    "en": "Form the Strongest Team!",
+    "kind": "banner",
+    "note": "Stylized game subtitle logo/banner with small furigana below"
+  },
+  {
+    "fid": 1614,
+    "sub": 12,
+    "w": 640,
+    "h": 64,
+    "jp": "最強チームを結成せよ！",
+    "en": "Form the Strongest Team!",
+    "kind": "bar_overlay",
+    "note": "Full-width blue header bar with faded '最強チームを結成せよ！' watermark on the right"
+  },
+  {
+    "fid": 1715,
+    "sub": 9,
+    "w": 640,
+    "h": 256,
+    "jp": "リーダー技 / リーダー技名 / 消費LP",
+    "en": "Leader Skill / Skill Name / Cost",
+    "kind": "bar_overlay",
+    "note": "Leader Skill panel header with top tab 'リーダー技' and subheaders 'リーダー技名' (left) and cost label (right)"
+  },
+  {
+    "fid": 1715,
+    "sub": 10,
+    "w": 512,
+    "h": 64,
+    "jp": "初期リーダーポイント pt / リーダー技の発動回数に影響します。",
+    "en": "Initial Leader Points pt / Affects how often Leader Skills activate.",
+    "kind": "bar_overlay",
+    "note": "Tooltip callout bar with blue header '初期リーダーポイント pt' and explanation box below"
+  },
+  {
+    "fid": 2060,
+    "sub": 0,
+    "w": 64,
+    "h": 64,
+    "jp": "説明",
+    "en": "Info",
+    "kind": "badge",
+    "note": "Square button icon next to '説明' (Help/Info)"
+  },
+  {
+    "fid": 2070,
+    "sub": 8,
+    "w": 128,
+    "h": 64,
+    "jp": "前画面へ",
+    "en": "Back",
+    "kind": "button",
+    "note": "Name-entry screen angled button ('To Previous Screen')"
+  },
+  {
+    "fid": 2070,
+    "sub": 9,
+    "w": 256,
+    "h": 64,
+    "jp": "決定",
+    "en": "Confirm",
+    "kind": "button",
+    "note": "Name-entry screen angled button ('Confirm' / 'OK')"
+  },
+  {
+    "fid": 2070,
+    "sub": 10,
+    "w": 256,
+    "h": 64,
+    "jp": "記号",
+    "en": "Symbols",
+    "kind": "tab",
+    "note": "Name-entry character-mode tab ('Symbols')"
+  },
+  {
+    "fid": 2070,
+    "sub": 11,
+    "w": 256,
+    "h": 64,
+    "jp": "英数",
+    "en": "A-Z / 0-9",
+    "kind": "tab",
+    "note": "Name-entry character-mode tab ('Alphanumeric')"
+  },
+  {
+    "fid": 2070,
+    "sub": 12,
+    "w": 256,
+    "h": 64,
+    "jp": "漢字",
+    "en": "Kanji",
+    "kind": "tab",
+    "note": "Name-entry character-mode tab ('Kanji')"
+  },
+  {
+    "fid": 2070,
+    "sub": 13,
+    "w": 256,
+    "h": 64,
+    "jp": "カナ",
+    "en": "Katakana",
+    "kind": "tab",
+    "note": "Name-entry character-mode tab ('Katakana')"
+  },
+  {
+    "fid": 2070,
+    "sub": 14,
+    "w": 128,
+    "h": 64,
+    "jp": "かな",
+    "en": "Hiragana",
+    "kind": "tab",
+    "note": "Name-entry character-mode tab ('Hiragana')"
+  },
+  {
+    "fid": 2146,
+    "sub": 2,
+    "w": 256,
+    "h": 128,
+    "jp": "やじで妨害",
+    "en": "Heckle",
+    "kind": "badge",
+    "note": "HUD prompt with R1 button icon and 'やじで妨害' (Distract/Heckle with jeers)"
+  },
+  {
+    "fid": 2146,
+    "sub": 13,
+    "w": 256,
+    "h": 128,
+    "jp": "ボール変更",
+    "en": "Switch Ball",
+    "kind": "badge",
+    "note": "Bowling minigame HUD prompt between L2 and R2 button icons ('Change Ball')"
+  },
+  {
+    "fid": 2158,
+    "sub": 7,
+    "w": 640,
+    "h": 32,
+    "jp": "作戦指示",
+    "en": "Tactics",
+    "kind": "bar_overlay",
+    "note": "Full-width blue header bar centered with '作戦指示' (Strategy/Orders)"
+  },
+  {
+    "fid": 2158,
+    "sub": 8,
+    "w": 256,
+    "h": 32,
+    "jp": "プレイスタイル",
+    "en": "Play Style",
+    "kind": "badge",
+    "note": "Rounded dark-blue pill label 'プレイスタイル'"
+  },
+  {
+    "fid": 2158,
+    "sub": 9,
+    "w": 256,
+    "h": 32,
+    "jp": "技",
+    "en": "Skills",
+    "kind": "badge",
+    "note": "Rounded dark-blue pill label '技' (Techniques/Skills)"
+  },
+  {
+    "fid": 2161,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "試合スキップ中",
+    "en": "Skipping Match",
+    "kind": "badge",
+    "note": "Dark-blue pill with fast-forward '>>' arrows and '試合スキップ中'"
+  },
+  {
+    "fid": 2164,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "スペア",
+    "en": "SPARE",
+    "kind": "banner",
+    "note": "Bowling minigame result text 'スペア'"
+  },
+  {
+    "fid": 2164,
+    "sub": 1,
+    "w": 256,
+    "h": 64,
+    "jp": "ター",
+    "en": "TER",
+    "kind": "banner",
+    "note": "Second half of bowling minigame 'ガーター' (Gutter), paired with J2164[2]"
+  },
+  {
+    "fid": 2164,
+    "sub": 2,
+    "w": 256,
+    "h": 64,
+    "jp": "ガー",
+    "en": "GUT",
+    "kind": "banner",
+    "note": "First half of bowling minigame 'ガーター' (Gutter), paired with J2164[1]"
+  },
+  {
+    "fid": 2198,
+    "sub": 1,
+    "w": 128,
+    "h": 32,
+    "jp": "1回戦",
+    "en": "Round 1",
+    "kind": "transparent_text",
+    "note": "Italicized tournament round label"
+  },
+  {
+    "fid": 2198,
+    "sub": 2,
+    "w": 256,
+    "h": 32,
+    "jp": "関東ジュニアオープンテニス",
+    "en": "Kanto Junior Open Tennis",
+    "kind": "transparent_text",
+    "note": "Tournament title text in italicized blue font (duplicate of J1614[1])"
+  },
+  {
+    "fid": 2198,
+    "sub": 3,
+    "w": 64,
+    "h": 32,
+    "jp": "週",
+    "en": "Week",
+    "kind": "transparent_text",
+    "note": "Small italicized 'Week' label (duplicate of J1614[2])"
+  },
+  {
+    "fid": 2198,
+    "sub": 4,
+    "w": 64,
+    "h": 32,
+    "jp": "週",
+    "en": "Weeks",
+    "kind": "transparent_text",
+    "note": "Larger italicized '週' label (duplicate of J1614[3])"
+  },
+  {
+    "fid": 2198,
+    "sub": 7,
+    "w": 128,
+    "h": 32,
+    "jp": "大会まであと",
+    "en": "Tourney in",
+    "kind": "transparent_text",
+    "note": "Countdown prefix before remaining weeks until tournament (duplicate of J1614[6])"
+  },
+  {
+    "fid": 2198,
+    "sub": 8,
+    "w": 64,
+    "h": 32,
+    "jp": "第",
+    "en": "Wk",
+    "kind": "transparent_text",
+    "note": "Ordinal prefix for week number (duplicate of J1614[7])"
+  },
+  {
+    "fid": 2198,
+    "sub": 9,
+    "w": 256,
+    "h": 32,
+    "jp": "空きがあります",
+    "en": "Open Slot",
+    "kind": "transparent_text",
+    "note": "Right-aligned blue text indicating an empty team/save slot"
+  },
+  {
+    "fid": 2198,
+    "sub": 10,
+    "w": 256,
+    "h": 32,
+    "jp": "Complete! 完成",
+    "en": "Complete!",
+    "kind": "transparent_text",
+    "note": "Has English 'Complete!' followed by Japanese '完成'"
+  },
+  {
+    "fid": 2198,
+    "sub": 17,
+    "w": 640,
+    "h": 64,
+    "jp": "総合チーム力",
+    "en": "Total Team Power",
+    "kind": "bar_overlay",
+    "note": "Status bar overlay with '総合チーム力' and '%' on the right"
+  },
+  {
+    "fid": 2198,
+    "sub": 18,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Greenish-teal outlined header text"
+  },
+  {
+    "fid": 2277,
+    "sub": 2,
+    "w": 128,
+    "h": 32,
+    "jp": "難易度",
+    "en": "Difficulty",
+    "kind": "transparent_text",
+    "note": "Options menu label in blue font"
+  },
+  {
+    "fid": 2277,
+    "sub": 11,
+    "w": 128,
+    "h": 32,
+    "jp": "カメラ",
+    "en": "Camera",
+    "kind": "transparent_text",
+    "note": "Options menu label in blue font"
+  },
+  {
+    "fid": 2277,
+    "sub": 15,
+    "w": 128,
+    "h": 32,
+    "jp": "サウンド",
+    "en": "Sound",
+    "kind": "transparent_text",
+    "note": "Options menu label in blue font"
+  },
+  {
+    "fid": 2277,
+    "sub": 16,
+    "w": 128,
+    "h": 32,
+    "jp": "振動",
+    "en": "Vibration",
+    "kind": "transparent_text",
+    "note": "Options menu label in blue font"
+  },
+  {
+    "fid": 2281,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Greenish-teal outlined header text (duplicate of J2198[18])"
+  },
+  {
+    "fid": 2281,
+    "sub": 18,
+    "w": 512,
+    "h": 448,
+    "jp": "習得アビリティ Ability learning",
+    "en": "Ability Learning",
+    "kind": "banner",
+    "note": "Rotated 90 deg CCW blue panel header with 'Ability learning' and small '習得アビリティ' above"
+  },
+  {
+    "fid": 2281,
+    "sub": 19,
+    "w": 32,
+    "h": 256,
+    "jp": "アビリティ一覧",
+    "en": "Ability List",
+    "kind": "transparent_text",
+    "note": "Vertical top-to-bottom text 'アビリティ一覧'"
+  },
+  {
+    "fid": 2282,
+    "sub": 4,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Greenish-teal outlined header text (duplicate of J2198[18])"
+  },
+  {
+    "fid": 2282,
+    "sub": 14,
+    "w": 512,
+    "h": 448,
+    "jp": "友情度 Friendship",
+    "en": "Friendship",
+    "kind": "banner",
+    "note": "Rotated 90 deg CCW blue panel header with 'Friendship' and small '友情度' above"
+  },
+  {
+    "fid": 2283,
+    "sub": 5,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Greenish-teal outlined header text (duplicate of J2198[18])"
+  },
+  {
+    "fid": 2283,
+    "sub": 13,
+    "w": 640,
+    "h": 64,
+    "jp": "総合チーム力",
+    "en": "Total Team Power",
+    "kind": "bar_overlay",
+    "note": "Status bar overlay with '総合チーム力' and '%' on the right (duplicate of J2198[17])"
+  },
+  {
+    "fid": 2284,
+    "sub": 4,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Greenish-teal outlined header text (duplicate of J2198[18])"
+  },
+  {
+    "fid": 2284,
+    "sub": 12,
+    "w": 640,
+    "h": 64,
+    "jp": "総合チーム力",
+    "en": "Total Team Power",
+    "kind": "bar_overlay",
+    "note": "Team status top gauge bar with label on right before '%'"
+  },
+  {
+    "fid": 2285,
+    "sub": 0,
+    "w": 64,
+    "h": 128,
+    "jp": "限界",
+    "en": "LIMIT",
+    "kind": "transparent_text",
+    "note": "Vertical stacked kanji for Limit"
+  },
+  {
+    "fid": 2285,
+    "sub": 10,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Screen header in teal with dark outline"
+  },
+  {
+    "fid": 2285,
+    "sub": 18,
+    "w": 640,
+    "h": 64,
+    "jp": "総合チーム力",
+    "en": "Total Team Power",
+    "kind": "bar_overlay",
+    "note": "Team status top gauge bar with label on right before '%'"
+  },
+  {
+    "fid": 2286,
+    "sub": 0,
+    "w": 128,
+    "h": 32,
+    "jp": "限界",
+    "en": "LIMIT",
+    "kind": "badge",
+    "note": "Slanted blue pill badge for Limit"
+  },
+  {
+    "fid": 2286,
+    "sub": 1,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Screen header in teal with dark outline"
+  },
+  {
+    "fid": 2286,
+    "sub": 14,
+    "w": 512,
+    "h": 448,
+    "jp": "パラメータ",
+    "en": "Parameter",
+    "kind": "banner",
+    "note": "Vertical side panel background with large English 'Parameter' and small Japanese subtitle"
+  },
+  {
+    "fid": 2286,
+    "sub": 15,
+    "w": 128,
+    "h": 32,
+    "jp": "テクニック",
+    "en": "Technique",
+    "kind": "transparent_text",
+    "note": "Stat label in white"
+  },
+  {
+    "fid": 2286,
+    "sub": 16,
+    "w": 128,
+    "h": 32,
+    "jp": "メンタル",
+    "en": "Mental",
+    "kind": "transparent_text",
+    "note": "Stat label in white"
+  },
+  {
+    "fid": 2286,
+    "sub": 17,
+    "w": 128,
+    "h": 32,
+    "jp": "スタミナ",
+    "en": "Stamina",
+    "kind": "transparent_text",
+    "note": "Stat label in white"
+  },
+  {
+    "fid": 2286,
+    "sub": 18,
+    "w": 128,
+    "h": 32,
+    "jp": "パワー",
+    "en": "Power",
+    "kind": "transparent_text",
+    "note": "Stat label in white"
+  },
+  {
+    "fid": 2286,
+    "sub": 19,
+    "w": 128,
+    "h": 32,
+    "jp": "フットワーク",
+    "en": "Footwork",
+    "kind": "transparent_text",
+    "note": "Stat label in white"
+  },
+  {
+    "fid": 2286,
+    "sub": 21,
+    "w": 32,
+    "h": 128,
+    "jp": "パラメータ",
+    "en": "Parameter",
+    "kind": "tab",
+    "note": "Vertical stacked tab label in white"
+  },
+  {
+    "fid": 2287,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Screen header in teal with dark outline"
+  },
+  {
+    "fid": 2287,
+    "sub": 9,
+    "w": 512,
+    "h": 448,
+    "jp": "プロフィール",
+    "en": "Profile",
+    "kind": "banner",
+    "note": "Vertical side panel background with large English 'Profile' and small Japanese subtitle"
+  },
+  {
+    "fid": 2287,
+    "sub": 10,
+    "w": 128,
+    "h": 256,
+    "jp": "所属\n身長/体重\n誕生日\n血液型\n利き腕\nプレイスタイル\n好きな食べ物\n趣味\n得意科目\n好きな色\n好みのタイプ",
+    "en": "School\nHeight/Weight\nBirthday\nBlood Type\nDominant Hand\nPlaystyle\nFavorite Food\nHobbies\nBest Subject\nFavorite Color\nIdeal Type",
+    "kind": "transparent_text",
+    "note": "11 stacked profile field labels in cyan"
+  },
+  {
+    "fid": 2288,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Screen header in teal with dark outline"
+  },
+  {
+    "fid": 2288,
+    "sub": 14,
+    "w": 512,
+    "h": 64,
+    "jp": "最新ミーティング発言",
+    "en": "Latest Meeting Comment",
+    "kind": "bar_overlay",
+    "note": "Speech-bubble text box with header on top-left"
+  },
+  {
+    "fid": 2288,
+    "sub": 16,
+    "w": 256,
+    "h": 32,
+    "jp": "チーム入り",
+    "en": "Joined Team",
+    "kind": "bar_overlay",
+    "note": "Blue gradient bar overlay with label"
+  },
+  {
+    "fid": 2288,
+    "sub": 18,
+    "w": 512,
+    "h": 448,
+    "jp": "練習状況",
+    "en": "Progress",
+    "kind": "banner",
+    "note": "Vertical side panel background with large English 'Progress' and small Japanese subtitle"
+  },
+  {
+    "fid": 2288,
+    "sub": 19,
+    "w": 64,
+    "h": 64,
+    "jp": "日目",
+    "en": "Day",
+    "kind": "transparent_text",
+    "note": "Counter suffix in yellow with dark blue outline"
+  },
+  {
+    "fid": 2288,
+    "sub": 20,
+    "w": 128,
+    "h": 32,
+    "jp": "技習得度",
+    "en": "Skill Mastery",
+    "kind": "transparent_text",
+    "note": "Progress label in blue with dark outline"
+  },
+  {
+    "fid": 2288,
+    "sub": 21,
+    "w": 128,
+    "h": 32,
+    "jp": "前回の休日",
+    "en": "Last Day Off",
+    "kind": "transparent_text",
+    "note": "Progress label in blue with dark outline"
+  },
+  {
+    "fid": 2288,
+    "sub": 22,
+    "w": 128,
+    "h": 32,
+    "jp": "最多練習",
+    "en": "Most Practiced",
+    "kind": "transparent_text",
+    "note": "Progress label in blue with dark outline"
+  },
+  {
+    "fid": 2289,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Screen header in teal with dark outline"
+  },
+  {
+    "fid": 2289,
+    "sub": 18,
+    "w": 512,
+    "h": 448,
+    "jp": "修得技",
+    "en": "Skill learning",
+    "kind": "banner",
+    "note": "Vertical side panel background with large English 'Skill learning' and small Japanese subtitle"
+  },
+  {
+    "fid": 2289,
+    "sub": 19,
+    "w": 32,
+    "h": 128,
+    "jp": "技一覧",
+    "en": "Skill List",
+    "kind": "tab",
+    "note": "Vertical stacked tab label in white"
+  },
+  {
+    "fid": 2290,
+    "sub": 0,
+    "w": 256,
+    "h": 32,
+    "jp": "チームステータス",
+    "en": "Team Status",
+    "kind": "transparent_text",
+    "note": "Screen header in teal with dark outline"
+  },
+  {
+    "fid": 2290,
+    "sub": 10,
+    "w": 640,
+    "h": 64,
+    "jp": "総合チーム力",
+    "en": "Total Team Power",
+    "kind": "bar_overlay",
+    "note": "Team status top gauge bar with label on right before '%'"
+  },
+  {
+    "fid": 2290,
+    "sub": 23,
+    "w": 64,
+    "h": 64,
+    "jp": "信頼度",
+    "en": "Trust",
+    "kind": "bar_overlay",
+    "note": "Label above blue gauge block"
+  },
+  {
+    "fid": 2290,
+    "sub": 24,
+    "w": 512,
+    "h": 32,
+    "jp": "リーダーポイント",
+    "en": "Leader Points",
+    "kind": "bar_overlay",
+    "note": "Blue bar with label on left and 'pt' on right"
+  },
+  {
+    "fid": 2290,
+    "sub": 25,
+    "w": 640,
+    "h": 128,
+    "jp": "リーダー技 / リーダー技名 / 消費LP",
+    "en": "Leader Skills / Skill Name / LP Cost",
+    "kind": "banner",
+    "note": "Window panel with tab title and two column headers"
+  },
+  {
+    "fid": 2387,
+    "sub": 1,
+    "w": 256,
+    "h": 64,
+    "jp": "エキシビジョンマッチ",
+    "en": "Exhibition Match",
+    "kind": "transparent_text",
+    "note": "Two-line menu label in grey (unselected state)"
+  },
+  {
+    "fid": 2387,
+    "sub": 3,
+    "w": 256,
+    "h": 128,
+    "jp": "エキシビジョンマッチ",
+    "en": "Exhibition Match",
+    "kind": "transparent_text",
+    "note": "Two-line menu label in orange-red (selected state)"
+  },
+  {
+    "fid": 2389,
+    "sub": 3,
+    "w": 60,
+    "h": 17,
+    "jp": "全体の数",
+    "en": "Total",
+    "kind": "transparent_text",
+    "note": "Small teal label for total count"
+  },
+  {
+    "fid": 2682,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "チーム戦",
+    "en": "Team Match",
+    "kind": "transparent_text",
+    "note": "Mode label in orange-red (selected state)"
+  },
+  {
+    "fid": 2682,
+    "sub": 1,
+    "w": 256,
+    "h": 64,
+    "jp": "ダブルス",
+    "en": "Doubles",
+    "kind": "transparent_text",
+    "note": "Mode label in orange-red (selected state)"
+  },
+  {
+    "fid": 2682,
+    "sub": 2,
+    "w": 256,
+    "h": 64,
+    "jp": "シングルス",
+    "en": "Singles",
+    "kind": "transparent_text",
+    "note": "Mode label in orange-red (selected state)"
+  },
+  {
+    "fid": 2682,
+    "sub": 3,
+    "w": 256,
+    "h": 32,
+    "jp": "チーム戦",
+    "en": "Team Match",
+    "kind": "transparent_text",
+    "note": "Mode label in grey (unselected state)"
+  },
+  {
+    "fid": 2682,
+    "sub": 4,
+    "w": 256,
+    "h": 32,
+    "jp": "シングルス",
+    "en": "Singles",
+    "kind": "transparent_text",
+    "note": "Mode label in grey (unselected state)"
+  },
+  {
+    "fid": 2682,
+    "sub": 5,
+    "w": 256,
+    "h": 32,
+    "jp": "ダブルス",
+    "en": "Doubles",
+    "kind": "transparent_text",
+    "note": "Mode label in grey (unselected state)"
+  },
+  {
+    "fid": 2705,
+    "sub": 3,
+    "w": 128,
+    "h": 32,
+    "jp": "ジャッカル桑原",
+    "en": "Jackal Kuwahara",
+    "kind": "transparent_text",
+    "note": "Character name label in teal with dark outline"
+  },
+  {
+    "fid": 2709,
+    "sub": 0,
+    "w": 256,
+    "h": 64,
+    "jp": "ダブルス",
+    "en": "Doubles",
+    "kind": "transparent_text",
+    "note": "Mode label in orange-red (selected state)"
+  },
+  {
+    "fid": 2709,
+    "sub": 1,
+    "w": 256,
+    "h": 64,
+    "jp": "シングルス",
+    "en": "Singles",
+    "kind": "transparent_text",
+    "note": "Mode label in orange-red (selected state)"
+  },
+  {
+    "fid": 2709,
+    "sub": 2,
+    "w": 256,
+    "h": 32,
+    "jp": "ダブルス",
+    "en": "Doubles",
+    "kind": "transparent_text",
+    "note": "Mode label in grey (unselected state)"
+  },
+  {
+    "fid": 2709,
+    "sub": 3,
+    "w": 256,
+    "h": 32,
+    "jp": "シングルス",
+    "en": "Singles",
+    "kind": "transparent_text",
+    "note": "Mode label in grey (unselected state)"
+  },
+  {
+    "fid": 2709,
+    "sub": 5,
+    "w": 256,
+    "h": 256,
+    "jp": "ボウリングの王子様",
+    "en": "The Prince of Bowling",
+    "kind": "banner",
+    "note": "Circular bowling minigame emblem with English ring text 'THE PRINCE OF BOWLING'"
+  },
+  {
+    "fid": 2711,
+    "sub": 5,
+    "w": 256,
+    "h": 64,
+    "jp": "シングルス",
+    "en": "Singles",
+    "kind": "transparent_text",
+    "note": "Mode label in orange-red (selected state)"
+  },
+  {
+    "fid": 2711,
+    "sub": 6,
+    "w": 256,
+    "h": 64,
+    "jp": "ダブルス",
+    "en": "Doubles",
+    "kind": "transparent_text",
+    "note": "Mode label in orange-red (selected state)"
+  }
+]

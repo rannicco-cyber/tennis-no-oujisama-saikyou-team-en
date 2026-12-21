@@ -1,0 +1,379 @@
+import hashlib
+import json
+import os
+import re
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common
+import gfx_codec
+import jpfl_interp_patch
+
+ELF_STRS_PATH = os.path.join(common.TRANS_DIR, "elf_strings.json")
+ELF_TR_PATH = os.path.join(common.TRANS_DIR, "elf_translations.json")
+ELF_RELOC_PATH = os.path.join(common.TRANS_DIR, "elf_reloc_map.json")
+ELF_U16_STRS_PATH = os.path.join(common.TRANS_DIR, "elf_u16_strings.json")
+ELF_U16_TR_PATH = os.path.join(common.TRANS_DIR, "elf_u16_translations.json")
+ELF_U16_RELOC_PATH = os.path.join(common.TRANS_DIR, "elf_u16_reloc_map.json")
+KSTS_MANIFEST_PATH = os.path.join(common.TRANS_DIR, "ksts_manifest.json")
+GFX_PATCHED_DIR = os.path.join(common.TRANS_DIR, "gfx_patched")
+GFX_NAME_RE = re.compile(r"^(TXDT|JPFL)_(\d+)\.bin$")
+
+JP_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]")
+FMT_RE = re.compile(r"%[-+0-9.*]*[sdxXufc%]")
+
+
+def udf_crc(data: bytes) -> int:
+    crc = 0
+    for b in data:
+        crc ^= b << 8
+        for _ in range(8):
+            if crc & 0x8000:
+                crc = ((crc << 1) ^ 0x1021) & 0xFFFF
+            else:
+                crc = (crc << 1) & 0xFFFF
+    return crc
+
+
+def verify_udf_sector(f, sec_no: int, expect_tag: int):
+    f.seek(sec_no * common.SECTOR_SIZE)
+    d = f.read(common.SECTOR_SIZE)
+    tag, _, ck, _, _, crc, crclen, tloc = struct.unpack_from("<HHBBHHHI", d, 0)
+    assert tag == expect_tag, f"sec {sec_no}: tag {tag} != {expect_tag}"
+    assert ((sum(d[0:4]) + sum(d[5:16])) & 0xFF) == ck, f"sec {sec_no}: bad tag checksum"
+    assert udf_crc(d[16:16 + crclen]) == crc, f"sec {sec_no}: bad ECMA-167 CRC"
+    return d
+
+
+def main():
+    assert os.path.exists(common.EN_ISO), f"Missing {common.EN_ISO}"
+    orig_size = os.path.getsize(common.ORIG_ISO)
+    en_size = os.path.getsize(common.EN_ISO)
+    print(f"[CHECK] Original ISO: {orig_size} bytes ({orig_size // 2048} sectors)")
+    print(f"[CHECK] English  ISO: {en_size} bytes ({en_size // 2048} sectors)")
+    assert orig_size == 1452834816, "Original ISO size changed!"
+    assert en_size % 2048 == 0
+
+    # 1. Verify ISO9660 directory tree
+    orig_entries = common.get_iso_entries(common.ORIG_ISO)
+    en_entries = common.get_iso_entries(common.EN_ISO)
+    orig_files = {k for k in orig_entries if k not in ("__pvd__",)}
+    en_files = {k for k in en_entries if k not in ("__pvd__",)}
+    assert orig_files == en_files, "ISO9660 file list mismatch!"
+    total_en_sectors = en_entries["__pvd__"]["vol_space_sectors"]
+    assert total_en_sectors * 2048 == en_size, "PVD vol_space_sectors != actual ISO size"
+    for k in sorted(en_files):
+        e = en_entries[k]
+        if e["is_dir"]:
+            continue
+        assert (e["lba"] * 2048 + e["size"]) <= en_size, f"Out-of-bounds file {k}"
+    print(f"[PASS] ISO9660 tree: {len(en_files)} entries verified within bounds.")
+
+    # 2. Verify UDF 1.02 descriptors
+    with open(common.EN_ISO, "rb") as f:
+        pd_m = verify_udf_sector(f, 34, 5)
+        pd_r = verify_udf_sector(f, 50, 5)
+        verify_udf_sector(f, 256, 2)
+        fe = verify_udf_sector(f, 301, 261)
+        fe_elf = verify_udf_sector(f, common.UDF_ELF_FE_SEC, 261)
+        verify_udf_sector(f, total_en_sectors - 1, 2)
+        pstart, plen = struct.unpack_from("<II", pd_m, 188)
+        assert pstart == 277 and pstart + plen == total_en_sectors - 1
+        assert struct.unpack_from("<II", pd_r, 188) == (pstart, plen)
+        for cur_fe, iso_key in ((fe, "/PROJECT.BIN;1"), (fe_elf, "/SLPM_656.80;1")):
+            fe_info_len = struct.unpack_from("<Q", cur_fe, 56)[0]
+            ea_len = struct.unpack_from("<I", cur_fe, 168)[0]
+            ext_len, ext_loc = struct.unpack_from("<II", cur_fe, 176 + ea_len)
+            ie = en_entries[iso_key]
+            assert fe_info_len == ie["size"] and ext_len == ie["size"], f"UDF FE size mismatch for {iso_key}"
+            assert pstart + ext_loc == ie["lba"], f"UDF FE LBA mismatch for {iso_key}"
+    print(f"[PASS] UDF 1.02 descriptors verified (PD, AVDP, Backup AVDP, PROJECT.BIN FE 301 & SLPM_656.80 FE {common.UDF_ELF_FE_SEC} CRC/checksum OK).")
+
+    # 3. Verify SLPM_656.80
+    orig_elf = common.read_iso_file(common.ORIG_ISO, "/SLPM_656.80;1", orig_entries)
+    en_elf = common.read_iso_file(common.EN_ISO, "/SLPM_656.80;1", en_entries)
+    assert len(orig_elf) == common.ELF_EXPECTED_SIZE
+    assert len(en_elf) > len(orig_elf)
+    assert en_elf[:0x54] == orig_elf[:0x54], "ELF header/PH[0] modified!"
+    assert en_elf[0x74:0x80] == orig_elf[0x74:0x80], "ELF header tail modified!"
+    ph1 = struct.unpack_from("<IIIIIIII", en_elf, 0x54)
+    assert ph1[0] == 1 and ph1[2] == common.ELF_U16_SEG_VADDR and ph1[3] == common.ELF_U16_SEG_VADDR
+    assert ph1[4] == ph1[5] and ph1[4] == (common.ELF_JPFL_SEG_END_VADDR - common.ELF_U16_SEG_VADDR) and ph1[6] == 7 and ph1[7] == 0x80
+    assert ph1[1] + ph1[4] == len(en_elf), "PH[1] segment does not match ELF EOF"
+    jpfl_blob, jpfl_patches = jpfl_interp_patch.build_jpfl_interp_blob()
+    jpfl_code_foff = ph1[1] + (common.ELF_JPFL_CODE_VADDR - common.ELF_U16_SEG_VADDR)
+    assert en_elf[jpfl_code_foff:jpfl_code_foff + len(jpfl_blob)] == jpfl_blob, "JPFL60 code cave mismatch!"
+    jpfl_tbl_foff = ph1[1] + (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR)
+    assert en_elf[jpfl_tbl_foff:jpfl_tbl_foff + 0x8000] == b"\x00" * 0x8000, "JPFL60 table not zero-init!"
+    for va, _, exp_w, label in jpfl_patches:
+        got_w = struct.unpack_from("<I", en_elf, common.v2f(va))[0]
+        assert got_w == exp_w, f"JPFL60 hook mismatch @ 0x{va:08X} ({label}): got 0x{got_w:08X}, expected 0x{exp_w:08X}"
+    e_shoff = struct.unpack_from("<I", en_elf, 0x20)[0]
+    sh5_addr, sh5_off, sh5_sz = struct.unpack_from("<III", en_elf, e_shoff + 5 * 40 + 12)
+    assert (sh5_addr, sh5_off, sh5_sz) == (common.ELF_U16_SEG_VADDR, ph1[1], ph1[4]), "SH[5] mismatch"
+    for foff, exp_w, label in (
+        (common.v2f(0x001001D0), 0x3C040000 | (common.ELF_NEW_HEAP_START >> 16), "CRT0 lui"),
+        (common.v2f(0x001001D8), 0x24840000 | (common.ELF_NEW_HEAP_START & 0xFFFF), "CRT0 addiu"),
+        (common.v2f(0x001955C4), 0x3C020000 | (common.ELF_NEW_HEAP_START >> 16), "Alloc lui"),
+        (common.v2f(0x001955CC), 0x24420000 | (common.ELF_NEW_HEAP_START & 0xFFFF), "Alloc addiu"),
+        (0x3C6FC4, common.ELF_NEW_HEAP_START, "libkernl _end"),
+    ):
+        got_w = struct.unpack_from("<I", en_elf, foff)[0]
+        assert got_w == exp_w, f"Heap patch mismatch ({label}): got 0x{got_w:08X}, expected 0x{exp_w:08X}"
+    assert en_elf[0x3D86A0:0x3DBBF8] == orig_elf[0x3D86A0:0x3DBBF8], "Keyboard/kanji picker modified!"
+    assert en_elf[common.v2f(common.VWF_TABLE_VADDR)] == common.EN_SPACE_WIDTH, "VWF space width not patched!"
+    font_patches = common.get_elf_font_patches()
+    for va, _, exp_w, label in font_patches:
+        got_w = struct.unpack_from("<I", en_elf, common.v2f(va))[0]
+        assert got_w == exp_w, f"ELF font patch mismatch @ 0x{va:08X} ({label}): got 0x{got_w:08X}, expected 0x{exp_w:08X}"
+    tables = common.load_glyph_tables(en_elf)
+
+    with open(ELF_STRS_PATH, encoding="utf-8") as f:
+        elf_strs = json.load(f)
+    with open(ELF_TR_PATH, encoding="utf-8") as f:
+        elf_tr = json.load(f)
+    with open(ELF_RELOC_PATH, encoding="utf-8") as f:
+        reloc_map = json.load(f)
+
+    # Check every ELF string reads cleanly through its pointer / slot
+    fmt_bad = 0
+    for x in elf_strs:
+        eid = x["id"]
+        expected_en = elf_tr[eid]["en"]
+        expected_bytes = common.encode_elf_bytes(expected_en, tables)
+        if eid in reloc_map:
+            pos, va_s = reloc_map[eid]
+            va = int(va_s, 16)
+            for dp_s in x["data_ptrs"]:
+                assert struct.unpack_from("<I", en_elf, int(dp_s, 16))[0] == va
+            for lui_s, addiu_s in x["code_refs"]:
+                w_lui = struct.unpack_from("<I", en_elf, int(lui_s, 16))[0]
+                w_add = struct.unpack_from("<I", en_elf, int(addiu_s, 16))[0]
+                hi = w_lui & 0xFFFF
+                lo = w_add & 0xFFFF
+                simm = lo - 0x10000 if lo >= 0x8000 else lo
+                assert ((hi << 16) + simm) == va, f"Bad MIPS ref for {eid}"
+        else:
+            pos = x["file_off"]
+        end = en_elf.find(b"\x00", pos)
+        actual = en_elf[pos:end]
+        assert actual == expected_bytes, f"ELF mismatch for {eid}"
+        orig_fmt = FMT_RE.findall(x["orig_jp"])
+        en_fmt = FMT_RE.findall(expected_en)
+        if orig_fmt != en_fmt and not (x["orig_jp"] == "%d％" and en_fmt == ["%d", "%%"]):
+            fmt_bad += 1
+    assert fmt_bad == 0, f"Found {fmt_bad} ELF format tag mismatches"
+    print(
+        f"[PASS] SLPM_656.80: all {len(elf_strs)} SJIS strings, pointers, MIPS refs, "
+        f"VWF space={common.EN_SPACE_WIDTH}, {len(font_patches)} font-engine patches "
+        f"(track={common.VWF_TRACK_PX}px, row_h={common.EN_ROW_HEIGHT}px), and kanji picker verified."
+    )
+
+    # Verify all relocated u16 strings in PH[1] via their data pointers
+    with open(ELF_U16_STRS_PATH, encoding="utf-8") as f:
+        u16_strs = json.load(f)
+    with open(ELF_U16_TR_PATH, encoding="utf-8") as f:
+        u16_tr = json.load(f)
+    with open(ELF_U16_RELOC_PATH, encoding="utf-8") as f:
+        u16_reloc = json.load(f)
+    u16_jp = 0
+    u16_unmapped = 0
+    for rec in u16_strs:
+        uid = rec["id"]
+        exp_en = u16_tr[uid]["en"]
+        exp_gs = common.encode_text_to_glyphs(exp_en, tables, prefer_ascii=True, add_term=True)
+        foff, va_s = u16_reloc[uid]
+        va = int(va_s, 16)
+        assert common.ELF_U16_SEG_VADDR <= va < common.ELF_NEW_HEAP_START
+        for dp_s in rec["data_ptrs"]:
+            if int(dp_s, 16) < common.ELF_DATA_PTR_MIN_FOFF:
+                assert en_elf[int(dp_s, 16):int(dp_s, 16) + 4] == orig_elf[int(dp_s, 16):int(dp_s, 16) + 4], f"code word modified at {dp_s}"
+                continue
+            assert struct.unpack_from("<I", en_elf, int(dp_s, 16))[0] == va, f"u16 ptr mismatch for {uid} at {dp_s}"
+        # Read back terminated glyph sequence
+        got_gs = []
+        pos = foff
+        while True:
+            g = struct.unpack_from("<H", en_elf, pos)[0]
+            pos += 2
+            got_gs.append(g)
+            if g == common.GLYPH_TERM:
+                break
+            if g == common.GLYPH_COLOR:
+                got_gs.append(struct.unpack_from("<H", en_elf, pos)[0])
+                pos += 2
+            assert len(got_gs) < 1024, f"Runaway u16 string for {uid}"
+        assert got_gs == exp_gs, f"u16 bytes mismatch for {uid}"
+        # Check no unmapped / JP leftover
+        i = 0
+        while i < len(got_gs) - 1:
+            g = got_gs[i]
+            i += 1
+            if g == common.GLYPH_COLOR:
+                i += 1
+                continue
+            if g not in (common.GLYPH_NEWLINE, common.GLYPH_HALF_ON, common.GLYPH_HALF_OFF, 0x8005, 0xFFFF):
+                if g not in tables["glyph_to_sjis"] and g not in tables["glyph_to_ascii"]:
+                    u16_unmapped += 1
+        if JP_RE.search(exp_en):
+            u16_jp += 1
+    assert u16_jp == 0 and u16_unmapped == 0, f"u16 bad: jp={u16_jp}, unmapped={u16_unmapped}"
+    print(
+        f"[PASS] SLPM_656.80 PH[1]: all {len(u16_strs)} u16 strings verified via data_ptrs "
+        f"(size={ph1[4]/1024:.1f} KB, heap=0x{common.ELF_NEW_HEAP_START:08X}, jp={u16_jp}, unmapped={u16_unmapped})."
+    )
+
+    # Print 20 sample ELF strings
+    print("\n--- Sample 20 translated ELF strings ---")
+    for idx in range(0, len(elf_strs), max(1, len(elf_strs) // 20)):
+        x = elf_strs[idx]
+        print(f"  {x['id']}: {x['orig_jp']!r} -> {elf_tr[x['id']]['en']!r}")
+
+    # 4. Verify PROJECT.BIN + all 2,679 files (185 KSTS + patched TXDT/JPFL + untouched SHA-256!)
+    with open(KSTS_MANIFEST_PATH, encoding="utf-8") as f:
+        manifest = json.load(f)
+    ksts_fids = {m["fid"] for m in manifest}
+
+    gfx_patched_files = {}
+    if os.path.isdir(GFX_PATCHED_DIR):
+        for fname in sorted(os.listdir(GFX_PATCHED_DIR)):
+            m = GFX_NAME_RE.match(fname)
+            if not m:
+                continue
+            kind, fid_s = m.group(1), m.group(2)
+            fid_i = int(fid_s)
+            assert fid_i not in gfx_patched_files, f"Duplicate patched gfx for fid={fid_i}"
+            gfx_patched_files[fid_i] = (kind, os.path.join(GFX_PATCHED_DIR, fname))
+    assert len(gfx_patched_files) > 0, f"No patched graphics found in {GFX_PATCHED_DIR}"
+    overlap = set(gfx_patched_files) & ksts_fids
+    assert not overlap, f"Patched graphics overlap KSTS fids: {sorted(overlap)[:10]}"
+
+    orig_pb_base = orig_entries["/PROJECT.BIN;1"]["lba"] * common.SECTOR_SIZE
+    en_pb_base = en_entries["/PROJECT.BIN;1"]["lba"] * common.SECTOR_SIZE
+    en_pb_size = en_entries["/PROJECT.BIN;1"]["size"]
+
+    ksts_checked = 0
+    txdt_checked = 0
+    jpfl_checked = 0
+    gfx_subs_decoded = 0
+    non_patched_checked = 0
+    total_sec7 = 0
+    total_bc = 0
+    unmapped_glyphs = 0
+    jp_leftover_lines = 0
+    sample_ksts = []
+
+    with open(common.ORIG_ISO, "rb") as fo, open(common.EN_ISO, "rb") as fe_f:
+        fo.seek(orig_pb_base)
+        opb = common.parse_project_bin(fo.read(common.PB_DATA_START))
+        fe_f.seek(en_pb_base)
+        epb = common.parse_project_bin(fe_f.read(common.PB_DATA_START))
+        assert epb["n_order"] == opb["n_order"] == 2679
+
+        prev_end = 0
+        for (ofid, osec), (efid, esec) in zip(opb["order_pairs"], epb["order_pairs"]):
+            assert ofid == efid
+            assert esec >= prev_end, f"Overlap at fid={efid}: esec={esec} < prev_end={prev_end}"
+            esize = epb["recs"][efid][6]
+            ensec = epb["recs"][efid][2]
+            assert ensec == (esize + 2047) // 2048
+            prev_end = esec + ensec
+
+            fe_f.seek(en_pb_base + common.PB_DATA_START + esec * common.SECTOR_SIZE)
+            edata = fe_f.read(esize)
+
+            if efid in ksts_fids:
+                parsed = common.parse_ksts(edata)
+                valid_offs = {o for o, _ in parsed["lines"]}
+                # Verify Section 7
+                pos = 0
+                while pos + parsed["rec_sz"] <= len(parsed["sec7"]):
+                    a, b = struct.unpack_from("<II", parsed["sec7"], pos)
+                    if a == 0xFFFFFFFF and b == 0xFFFFFFFF:
+                        break
+                    assert b in valid_offs, f"fid={efid} bad sec7 offset 0x{b:X}"
+                    total_sec7 += 1
+                    pos += parsed["rec_sz"]
+                # Verify bytecode 0x03 refs
+                total_bc += len(parsed["bc_refs"])
+                for li, (rel_off, gs) in enumerate(parsed["lines"]):
+                    assert gs[-1] == common.GLYPH_TERM
+                    for g in gs[:-1]:
+                        if g not in (common.GLYPH_NEWLINE, common.GLYPH_HALF_ON, common.GLYPH_HALF_OFF, 0xFFFF):
+                            if g not in tables["glyph_to_sjis"] and g not in tables["glyph_to_ascii"]:
+                                unmapped_glyphs += 1
+                    txt = "".join(
+                        "\n" if g == common.GLYPH_NEWLINE
+                        else ("$H" if g == common.GLYPH_HALF_ON
+                              else ("$h" if g == common.GLYPH_HALF_OFF
+                                    else tables["glyph_to_ascii"].get(g, tables["glyph_to_sjis"].get(g, f"<G:{g:04X}>"))))
+                        for g in gs[:-1]
+                    )
+                    if JP_RE.search(txt):
+                        jp_leftover_lines += 1
+                    if efid in (308, 2382, 315, 444, 1698, 2178) and li < 4:
+                        sample_ksts.append((efid, li, txt))
+                ksts_checked += 1
+            elif efid in gfx_patched_files:
+                kind, gpath = gfx_patched_files[efid]
+                with open(gpath, "rb") as gf:
+                    expected_bytes = gf.read()
+                assert edata == expected_bytes, f"Patched {kind} fid={efid} byte mismatch vs {gpath}!"
+                osize = opb["recs"][ofid][6]
+                fo.seek(orig_pb_base + common.PB_DATA_START + osec * common.SECTOR_SIZE)
+                odata = fo.read(osize)
+                if kind == "TXDT":
+                    op = gfx_codec.parse_txdt(odata)
+                    ep = gfx_codec.parse_txdt(edata)
+                    assert ep["n_sub"] == op["n_sub"], f"TXDT fid={efid} n_sub mismatch"
+                    assert ep["hdr_extra"] == op["hdr_extra"], f"TXDT fid={efid} hdr_extra mismatch"
+                    for os_sub, es in zip(op["subs"], ep["subs"]):
+                        assert (es["w"], es["h"], es["us"], es["vs"]) == (
+                            os_sub["w"], os_sub["h"], os_sub["us"], os_sub["vs"]
+                        ), f"TXDT fid={efid} sub {es['index']} metadata mismatch"
+                        gfx_codec.decode_ps2_tex(es["p_raw"], es["c_raw"], es["w"], es["h"])
+                        gfx_subs_decoded += 1
+                    txdt_checked += 1
+                elif kind == "JPFL":
+                    op = gfx_codec.parse_jpfl(odata)
+                    ep = gfx_codec.parse_jpfl(edata)
+                    assert len(ep["subs"]) == len(op["subs"]), f"JPFL fid={efid} n_tex mismatch"
+                    assert ep["tail"] == op["tail"], f"JPFL fid={efid} tail modified"
+                    for os_sub, es in zip(op["subs"], ep["subs"]):
+                        assert (es["w"], es["h"], es["psm"]) == (
+                            os_sub["w"], os_sub["h"], os_sub["psm"]
+                        ), f"JPFL fid={efid} sub {es['index']} metadata mismatch"
+                        gfx_codec.decode_ps2_tex(es["p_raw"], es["c_raw"], es["w"], es["h"])
+                        gfx_subs_decoded += 1
+                    jpfl_checked += 1
+            else:
+                osize = opb["recs"][ofid][6]
+                assert esize == osize, f"Untouched fid={ofid} size changed!"
+                fo.seek(orig_pb_base + common.PB_DATA_START + osec * common.SECTOR_SIZE)
+                odata = fo.read(osize)
+                assert hashlib.sha256(edata).digest() == hashlib.sha256(odata).digest(), f"Untouched fid={ofid} SHA mismatch!"
+                non_patched_checked += 1
+
+        assert (common.PB_DATA_START + prev_end * common.SECTOR_SIZE) == en_pb_size, "PROJECT.BIN trailing size mismatch!"
+
+    assert unmapped_glyphs == 0, f"Unmapped glyphs found: {unmapped_glyphs}"
+    expected_untouched = 2679 - len(ksts_fids) - len(gfx_patched_files)
+    assert txdt_checked + jpfl_checked == len(gfx_patched_files), "Not all patched graphics verified!"
+    assert non_patched_checked == expected_untouched, f"Expected {expected_untouched} untouched files, got {non_patched_checked}"
+    print(
+        f"[PASS] PROJECT.BIN verified: {ksts_checked}/185 KSTS OK "
+        f"(sec7={total_sec7}, bc_0x03={total_bc}, unmapped={unmapped_glyphs}, jp_leftover={jp_leftover_lines}), "
+        f"{txdt_checked} TXDT + {jpfl_checked} JPFL ({gfx_subs_decoded} sub-textures decoded), "
+        f"{non_patched_checked}/{expected_untouched} untouched files SHA-256 identical!"
+    )
+
+    print("\n--- Sample translated KSTS lines ---")
+    for fid, li, txt in sample_ksts[:20]:
+        print(f"  [fid={fid:4d} #{li}]: {txt!r}")
+
+    print("\n[ALL CHECKS PASSED]")
+
+
+if __name__ == "__main__":
+    main()
