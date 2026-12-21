@@ -2,29 +2,73 @@
 
 English translation and visual/animation polish for the PS2 game *Tennis no Oujisama - Saikyou Team o Kessei seyo!* (`SLPM_656.80`, Japan, v2.01).
 
-## Implemented Progress
+## Implemented Features
 - **Text Translation**:
   - `1,214/1,214` `SLPM_656.80` Shift-JIS strings
   - `2,001/2,001` pointer-referenced `u16` ELF glyph strings relocated into repurposed `PH[1]` (`0x005C0000`, heap shifted to `0x00640000`)
   - `185/185` `KSTS` scripts (`24,917` unique lines)
 - **Graphics Translation & UI Fixes**:
   - `1,197` rendered textures across `642 TXDT` + `42 JPFL` files
-  - Leader Select, Options, and Status screen alignment fixes (including `J2287[10]` row-aligned profile labels, all 6 `512x448` Status watermark panels, 3 rotated vertical side-tabs, and profile card copy fixes)
+  - Leader Select, Options, and Status screen alignment fixes (`J2287[10]` row-aligned profile labels, all 6 `512x448` Status watermark panels, 3 rotated vertical side-tabs, and profile card copy fixes)
   - Original Konami title-screen `最強` flame mask CLUT bug fix (`0x7F -> 0x80` alpha entries in `J459[19]` and `J728[19]`)
 - **Font Engine & Animation Patches**:
   - 9 MIPS font-engine patches (default VWF + drop shadow, `1 px` tracking, `21 px` row height, `EN_SPACE_WIDTH = 9`)
   - Runtime 60 FPS `JPFL` sub-frame interpolator (`tools/jpfl_interp_patch.py`): `1,584 B` MIPS R5900 code cave @ `0x00610000` + `32 KB` sprite table @ `0x00612000` with 13 hooks covering `Sprite`, `MovieClip`, and `Button` (`PlaceObject` + `BuildMat`)
 
-## Requirements
-- Original untouched ISO in the project root: `Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso`
-- Python 3 with `Pillow` and `numpy`
+## Supported Source Image
+Place your unmodified Japan v2.01 ISO in the repo root (or pass `--orig-iso` / set `TENNIS_ORIG_ISO`). Both `tools/build_iso.py` and `tools/verify_iso.py` validate these exact identifiers before building:
+
+- **Serial / Version**: `SLPM_656.80` / `2.01` (`NTSC`)
+- **Original ISO Size**: `1,452,834,816` bytes (`709,392` sectors)
+- **Original ISO SHA-256**: `1efc5d4188f0a2f52dd1c9f2e610fad375b46d58f9a5cbf65f56e94a29d3b556`
+- **Original `SLPM_656.80` SHA-256**: `49a751642af579495a65279ab936ca92afaa8bc3cc3e76151eba44eee63d18ed`
+- **Original `PROJECT.BIN` SHA-256**: `4eb0f8bb3651f873e50c3986afb0c12cc8ea8dd329ef8cc069b53e5300cd2791`
+
+## Setup & Configuration
+Install Python dependencies:
+```powershell
+pip install -r requirements.txt
+```
+
+Paths, font fallback lists, and optional PCSX2 locations are configured in [`config.json`](config.json). No machine-specific paths are hardcoded; you can override locations via environment variables:
+- `TENNIS_PROJECT_ROOT` — base directory containing source/output ISOs and `build/` (defaults to repo root)
+- `TENNIS_ORIG_ISO` — path to original Japanese v2.01 ISO
+- `TENNIS_EN_ISO` — output path for rebuilt English ISO
+- `TENNIS_WORK_DIR` — scratch/report directory (defaults to `build/`)
+- `TENNIS_FONT_DIR` — custom directory searched first for TTF fonts in `gfx_render.py`
+- `PCSX2_EXE` / `PCSX2_HOME` — optional overrides for `tools/pcsx2_snap.py`
+
+## 3-Stage Architecture
+
+### Stage 1: Extraction & Translation
+- `tools/extract.py`, `tools/extract_elf_u16.py`, `tools/gfx_catalog.py` — extract ELF, `KSTS`, and texture catalogs
+- `tools/translate_elf.py`, `tools/translate_ksts.py`, `tools/merge_elf_u16.py`, `tools/merge_rem_ksts.py`, `tools/fix_elf_translations.py`, `tools/rewrap_ksts.py` — translation generation/merging (committed JSON outputs in `translation/` make ISO builds completely offline and reproducible without hitting external translation APIs)
+- `translation/jp_allowlist.json` — explicit allowlist of string IDs permitted to keep Japanese characters during strict validation
+- `tools/gfx_render.py` — renders patched `TXDT` / `JPFL` textures into `translation/gfx_patched/`
+
+### Stage 2: Reconstruction
+- `tools/jpfl_interp_patch.py` — generates and self-tests the 60 FPS `JPFL` MIPS R5900 code cave & 13 hooks
+- `tools/build_iso.py` — verifies original ISO identity, patches `SLPM_656.80` + `PROJECT.BIN`, builds **transactionally** to `<output>.iso.tmp`, runs full structural verification on the temp image before atomic rename, and writes `build/build_manifest.json`
+
+### Stage 3: Verification & Release
+- `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); writes `build/translation_report.json` and exits nonzero on any missing, empty, format-mismatched, or non-allowlisted Japanese entries
+- `tools/verify_iso.py` — verifies ISO9660 tree, UDF 1.02 CRCs/checksums, source hashes, ELF/PH[1] pointers & hooks, strict zero Japanese leftovers across ELF SJIS / `u16` / `KSTS`, all patched graphics, and SHA-256 identity of all untouched files
+- `tools/run_tests.py` — single-command test runner invoking Stage 3 checks
+- [`docs/PCSX2_TEST_REPORT.md`](docs/PCSX2_TEST_REPORT.md) — recorded PCSX2 gameplay and visual verification results
 
 ## Build & Verify
 ```powershell
+# Rebuild graphics (only needed after modifying translation/gfx/* or tools/gfx_render.py)
 py tools\gfx_render.py
-py tools\jpfl_interp_patch.py
+
+# Transactional ISO build + built-in verification + build/build_manifest.json
 py tools\build_iso.py
-py tools\verify_iso.py
+# Or with explicit paths:
+py tools\build_iso.py --orig-iso path\to\orig.iso --en-iso path\to\out.iso
+
+# One-command validation suite (works with or without ISOs; add --require-iso to enforce ISO checks)
+py tools\run_tests.py
+py tools\run_tests.py --require-iso
 ```
 
-The build writes `Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso` and leaves the original ISO untouched. Both ISOs and generated `translation/gfx_patched/*.bin` outputs are excluded by `.gitignore`.
+The original ISO is never modified. ISOs (`*.iso`, `*.iso.tmp`), generated binaries (`translation/gfx_patched/`), and build reports/artifacts (`build/`) are excluded by `.gitignore`.

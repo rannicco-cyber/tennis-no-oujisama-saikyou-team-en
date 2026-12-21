@@ -1,14 +1,18 @@
+import argparse
+import datetime
 import json
 import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
 import jpfl_interp_patch
+import verify_iso
 
 ELF_STRS_PATH = os.path.join(common.TRANS_DIR, "elf_strings.json")
 ELF_TR_PATH = os.path.join(common.TRANS_DIR, "elf_translations.json")
@@ -565,19 +569,106 @@ def write_en_iso(orig_iso: str, en_iso: str, entries: dict, patched_elf: bytes, 
     print(f"[ISO] Built {en_iso} ({final_sz} bytes, {new_total_sectors} sectors).")
 
 
+def _git_commit_hash() -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=common.PROJECT_ROOT,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        return out.strip()
+    except Exception:
+        return "unknown"
+
+
 def main():
-    entries = common.get_iso_entries(common.ORIG_ISO)
-    orig_elf = common.read_iso_file(common.ORIG_ISO, "/SLPM_656.80;1", entries)
+    ap = argparse.ArgumentParser(description="Build translated English PS2 ISO transactionally with verification and manifest.")
+    ap.add_argument("--orig-iso", default=common.ORIG_ISO, help="Path to original Japanese v2.01 ISO")
+    ap.add_argument("--en-iso", default=common.EN_ISO, help="Output path for rebuilt English ISO")
+    ap.add_argument("--skip-verify", action="store_true", help="Skip post-build verification before promoting temp ISO")
+    ap.add_argument("--skip-orig-sha", action="store_true", help="Skip full 1.45 GB original ISO SHA-256 (still verifies ELF & PROJECT.BIN SHA-256)")
+    ap.add_argument("--manifest", default=os.path.join(common.WORK_DIR, "build_manifest.json"), help="Output path for build manifest JSON")
+    args = ap.parse_args()
+
+    orig_iso = os.path.abspath(args.orig_iso)
+    en_iso = os.path.abspath(args.en_iso)
+    entries = common.get_iso_entries(orig_iso)
+    print(f"[ISO] Verifying original source image: {orig_iso} ...")
+    orig_info = common.verify_original_iso(orig_iso, entries, check_full_iso_sha=not args.skip_orig_sha)
+    print(
+        f"[ISO] Source verified: {orig_info['disc_serial']} v{orig_info['disc_version']} "
+        f"(ELF sha256={orig_info['elf_sha256'][:12]}..., PROJECT.BIN sha256={orig_info['project_bin_sha256'][:12]}...)"
+    )
+
+    orig_elf = common.read_iso_file(orig_iso, f"/{common.ORIG_DISC_SERIAL};1", entries)
     tables = common.load_glyph_tables(orig_elf)
 
     patched_elf = patch_elf(orig_elf, tables)
-    tmp_pb = os.path.join(common.TRANS_DIR, "_rebuilt_project.bin")
+    tmp_pb = os.path.join(common.WORK_DIR, "_rebuilt_project.bin")
+    tmp_iso = en_iso + ".tmp"
+    os.makedirs(os.path.dirname(tmp_pb), exist_ok=True)
+    os.makedirs(os.path.dirname(en_iso), exist_ok=True)
+    if os.path.exists(tmp_iso):
+        os.remove(tmp_iso)
+
+    verify_res = None
     try:
-        pb_info = rebuild_project_bin(common.ORIG_ISO, entries, tables, tmp_pb)
-        write_en_iso(common.ORIG_ISO, common.EN_ISO, entries, patched_elf, tmp_pb, pb_info)
+        pb_info = rebuild_project_bin(orig_iso, entries, tables, tmp_pb)
+        write_en_iso(orig_iso, tmp_iso, entries, patched_elf, tmp_pb, pb_info)
+        if not args.skip_verify:
+            print(f"[ISO] Verifying temporary build: {tmp_iso} ...")
+            verify_res = verify_iso.verify_iso(
+                orig_iso=orig_iso,
+                en_iso=tmp_iso,
+                check_full_orig_sha=False,
+                verbose=False,
+            )
+            c = verify_res["counts"]
+            print(
+                f"[ISO] Verification PASS: ELF SJIS={c['elf_sjis_strings']} (jp={c['elf_sjis_jp_leftover']}), "
+                f"u16={c['elf_u16_strings']} (jp={c['elf_u16_jp_leftover']}), "
+                f"KSTS={c['ksts_files']} (jp={c['ksts_jp_leftover_lines']}), "
+                f"TXDT={c['txdt_files']}, JPFL={c['jpfl_files']}, "
+                f"untouched={c['untouched_files_verified']}"
+            )
+        os.replace(tmp_iso, en_iso)
+        print(f"[ISO] Atomically promoted -> {en_iso}")
     finally:
         if os.path.exists(tmp_pb):
             os.remove(tmp_pb)
+        if os.path.exists(tmp_iso):
+            os.remove(tmp_iso)
+
+    en_iso_sha = common.sha256_file(en_iso)
+    en_iso_size = os.path.getsize(en_iso)
+    manifest = {
+        "built_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "git_commit": _git_commit_hash(),
+        "disc_serial": common.ORIG_DISC_SERIAL,
+        "disc_version": common.ORIG_DISC_VER,
+        "source": orig_info,
+        "output": {
+            "iso_path": en_iso,
+            "iso_size": en_iso_size,
+            "iso_sectors": en_iso_size // common.SECTOR_SIZE,
+            "iso_sha256": en_iso_sha,
+            "elf_size": len(patched_elf),
+            "elf_sha256": common.sha256_bytes(patched_elf),
+            "project_bin_size": pb_info["size"],
+            "project_bin_sectors": pb_info["sectors"],
+            "project_bin_sha256": verify_res["output"]["project_bin_sha256"] if verify_res else None,
+        },
+        "verification": {
+            "status": verify_res["status"] if verify_res else "SKIPPED",
+            "counts": verify_res["counts"] if verify_res else None,
+        },
+    }
+    manifest_dir = os.path.dirname(os.path.abspath(args.manifest))
+    os.makedirs(manifest_dir, exist_ok=True)
+    with open(args.manifest, "w", encoding="utf-8") as mf:
+        json.dump(manifest, mf, indent=2)
+    print(f"[ISO] Wrote build manifest -> {args.manifest}")
 
 
 if __name__ == "__main__":

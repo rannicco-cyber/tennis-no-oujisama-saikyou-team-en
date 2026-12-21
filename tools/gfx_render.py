@@ -14,13 +14,14 @@ import gfx_codec
 
 GFX_DIR = os.path.join(common.TRANS_DIR, "gfx")
 PATCHED_DIR = os.path.join(common.TRANS_DIR, "gfx_patched")
-REVIEW_DIR = r"C:\Users\ranni\.gemini\antigravity\brain\16ab546a-8cc5-4117-80cb-a645d315bce8\scratch\gfx_review"
+REVIEW_DIR = os.path.join(common.WORK_DIR, "gfx_review")
 
-FONT_BOLD = r"C:\Windows\Fonts\segoeuib.ttf"
-FONT_ARIAL_B = r"C:\Windows\Fonts\arialbd.ttf"
-FONT_IMPACT = r"C:\Windows\Fonts\impact.ttf"
-FONT_COND = r"C:\Windows\Fonts\bahnschrift.ttf"
-FONT_VERD_B = r"C:\Windows\Fonts\verdanab.ttf"
+_FONTS_CFG = common.CONFIG.get("fonts", {})
+FONT_BOLD = common.resolve_font_path(_FONTS_CFG.get("bold", ["segoeuib.ttf", "DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"]))
+FONT_ARIAL_B = common.resolve_font_path(_FONTS_CFG.get("arial_bold", ["arialbd.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf"]))
+FONT_IMPACT = common.resolve_font_path(_FONTS_CFG.get("impact", ["impact.ttf", "DejaVuSans-Bold.ttf"]))
+FONT_COND = common.resolve_font_path(_FONTS_CFG.get("condensed", ["bahnschrift.ttf", "DejaVuSansCondensed-Bold.ttf", "DejaVuSans-Bold.ttf"]))
+FONT_VERD_B = common.resolve_font_path(_FONTS_CFG.get("verdana_bold", ["verdanab.ttf", "DejaVuSans-Bold.ttf"]))
 
 _FONT_CACHE: Dict[Tuple[str, int], ImageFont.FreeTypeFont] = {}
 

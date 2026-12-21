@@ -1,0 +1,16 @@
+{
+  "orig_iso_name": "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso",
+  "en_iso_name": "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso",
+  "work_dir": "build",
+  "fonts": {
+    "bold": ["segoeuib.ttf", "DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"],
+    "arial_bold": ["arialbd.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf"],
+    "impact": ["impact.ttf", "DejaVuSans-Bold.ttf"],
+    "condensed": ["bahnschrift.ttf", "DejaVuSansCondensed-Bold.ttf", "DejaVuSans-Bold.ttf"],
+    "verdana_bold": ["verdanab.ttf", "DejaVuSans-Bold.ttf"]
+  },
+  "pcsx2": {
+    "exe": "",
+    "home": ""
+  }
+}

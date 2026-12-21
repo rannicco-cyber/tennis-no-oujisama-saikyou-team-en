@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
 import gfx_codec
 
-SHEETS_DIR = r"C:\Users\ranni\.gemini\antigravity\brain\16ab546a-8cc5-4117-80cb-a645d315bce8\scratch\gfx_sheets"
+SHEETS_DIR = os.path.join(common.WORK_DIR, "gfx_sheets")
 os.makedirs(SHEETS_DIR, exist_ok=True)
 
 UI_TXDT_FIDS = [

@@ -1,16 +1,43 @@
+import hashlib
+import json
 import os
 import re
 import struct
 from typing import Dict, List, Optional, Tuple
 
-WORKSPACE = r"c:\Users\ranni\Desktop\Tennis no Oujisama - Saikyou Team o Kessei seyo (Japan) (v2.01)"
-ORIG_ISO_NAME = "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso"
-EN_ISO_NAME = "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
-ORIG_ISO = os.path.join(WORKSPACE, ORIG_ISO_NAME)
-EN_ISO = os.path.join(WORKSPACE, EN_ISO_NAME)
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG_PATH = os.path.join(PROJECT_ROOT, "config.json")
 
-TOOLS_DIR = os.path.join(WORKSPACE, "tools")
-TRANS_DIR = os.path.join(WORKSPACE, "translation")
+
+def _load_config() -> dict:
+    if os.path.exists(CONFIG_PATH):
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+CONFIG = _load_config()
+
+WORKSPACE = os.environ.get("TENNIS_PROJECT_ROOT", PROJECT_ROOT)
+ORIG_ISO_NAME = CONFIG.get("orig_iso_name", "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso")
+EN_ISO_NAME = CONFIG.get("en_iso_name", "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso")
+ORIG_ISO = os.environ.get("TENNIS_ORIG_ISO", os.path.join(WORKSPACE, ORIG_ISO_NAME))
+EN_ISO = os.environ.get("TENNIS_EN_ISO", os.path.join(WORKSPACE, EN_ISO_NAME))
+
+TOOLS_DIR = os.path.join(PROJECT_ROOT, "tools")
+TRANS_DIR = os.path.join(PROJECT_ROOT, "translation")
+WORK_DIR = os.environ.get("TENNIS_WORK_DIR", os.path.join(WORKSPACE, CONFIG.get("work_dir", "build")))
+
+# Canonical original disc identification constants (Japan v2.01)
+ORIG_ISO_SIZE = 1452834816
+ORIG_DISC_SERIAL = "SLPM_656.80"
+ORIG_DISC_VER = "2.01"
+ORIG_ISO_SHA256 = "1efc5d4188f0a2f52dd1c9f2e610fad375b46d58f9a5cbf65f56e94a29d3b556"
+ORIG_ELF_SHA256 = "49a751642af579495a65279ab936ca92afaa8bc3cc3e76151eba44eee63d18ed"
+ORIG_PBIN_SIZE = 233314304
+ORIG_PBIN_SHA256 = "4eb0f8bb3651f873e50c3986afb0c12cc8ea8dd329ef8cc069b53e5300cd2791"
+
+JP_ALLOWLIST_PATH = os.path.join(TRANS_DIR, "jp_allowlist.json")
 
 # Verified ELF layout constants for SLPM_656.80
 ELF_BASE_VADDR = 0x00100000
@@ -84,6 +111,94 @@ def v2f(vaddr: int) -> int:
 
 def f2v(foff: int) -> int:
     return ELF_BASE_VADDR + foff - ELF_LOAD_FILE_OFF
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(4 * 1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def resolve_font_path(candidates: List[str]) -> str:
+    search_dirs = []
+    env_dir = os.environ.get("TENNIS_FONT_DIR")
+    if env_dir:
+        search_dirs.append(env_dir)
+    windir = os.environ.get("WINDIR")
+    if windir:
+        search_dirs.append(os.path.join(windir, "Fonts"))
+    search_dirs.extend([
+        "/usr/share/fonts/truetype/dejavu",
+        "/usr/share/fonts/truetype/liberation",
+        "/usr/share/fonts/truetype/msttcorefonts",
+        "/usr/share/fonts",
+        os.path.expanduser("~/Library/Fonts"),
+        "/Library/Fonts",
+    ])
+    for cand in candidates:
+        if os.path.isabs(cand) and os.path.isfile(cand):
+            return cand
+        for d in search_dirs:
+            p = os.path.join(d, cand)
+            if os.path.isfile(p):
+                return p
+    raise FileNotFoundError(
+        f"Could not find any font from {candidates} in {search_dirs}. "
+        "Set TENNIS_FONT_DIR or update config.json."
+    )
+
+
+def load_jp_allowlist() -> Dict[str, set]:
+    if not os.path.exists(JP_ALLOWLIST_PATH):
+        return {"elf_sjis": set(), "elf_u16": set(), "ksts": set()}
+    with open(JP_ALLOWLIST_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return {
+        "elf_sjis": set(data.get("elf_sjis", [])),
+        "elf_u16": set(data.get("elf_u16", [])),
+        "ksts": set(data.get("ksts", [])),
+    }
+
+
+def verify_original_iso(iso_path: str, entries: Optional[dict] = None, check_full_iso_sha: bool = True) -> dict:
+    assert os.path.exists(iso_path), f"Missing original ISO: {iso_path}"
+    iso_size = os.path.getsize(iso_path)
+    assert iso_size == ORIG_ISO_SIZE, f"Original ISO size mismatch: {iso_size} != {ORIG_ISO_SIZE}"
+    if entries is None:
+        entries = get_iso_entries(iso_path)
+    sys_cnf = read_iso_file(iso_path, "/SYSTEM.CNF;1", entries).decode("ascii", "replace")
+    assert f"{ORIG_DISC_SERIAL};1" in sys_cnf, f"Unexpected disc serial in SYSTEM.CNF:\n{sys_cnf}"
+    assert f"VER ={ORIG_DISC_VER}" in sys_cnf or f"VER={ORIG_DISC_VER}" in sys_cnf, f"Unexpected disc version in SYSTEM.CNF:\n{sys_cnf}"
+    elf_bytes = read_iso_file(iso_path, f"/{ORIG_DISC_SERIAL};1", entries)
+    elf_sha = sha256_bytes(elf_bytes)
+    assert len(elf_bytes) == ELF_EXPECTED_SIZE, f"Original ELF size mismatch: {len(elf_bytes)} != {ELF_EXPECTED_SIZE}"
+    assert elf_sha == ORIG_ELF_SHA256, f"Original ELF SHA-256 mismatch: {elf_sha} != {ORIG_ELF_SHA256}"
+    pb_bytes = read_iso_file(iso_path, "/PROJECT.BIN;1", entries)
+    pb_sha = sha256_bytes(pb_bytes)
+    assert len(pb_bytes) == ORIG_PBIN_SIZE, f"Original PROJECT.BIN size mismatch: {len(pb_bytes)} != {ORIG_PBIN_SIZE}"
+    assert pb_sha == ORIG_PBIN_SHA256, f"Original PROJECT.BIN SHA-256 mismatch: {pb_sha} != {ORIG_PBIN_SHA256}"
+    iso_sha = None
+    if check_full_iso_sha:
+        iso_sha = sha256_file(iso_path)
+        assert iso_sha == ORIG_ISO_SHA256, f"Original ISO SHA-256 mismatch: {iso_sha} != {ORIG_ISO_SHA256}"
+    return {
+        "iso_path": iso_path,
+        "iso_size": iso_size,
+        "iso_sha256": iso_sha if iso_sha is not None else ORIG_ISO_SHA256,
+        "iso_sha256_verified": bool(check_full_iso_sha),
+        "disc_serial": ORIG_DISC_SERIAL,
+        "disc_version": ORIG_DISC_VER,
+        "elf_size": len(elf_bytes),
+        "elf_sha256": elf_sha,
+        "project_bin_size": len(pb_bytes),
+        "project_bin_sha256": pb_sha,
+    }
 
 
 def get_iso_entries(iso_path: str) -> Dict[str, dict]:

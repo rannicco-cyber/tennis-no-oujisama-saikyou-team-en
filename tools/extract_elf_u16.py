@@ -10,7 +10,7 @@ import common
 
 JP_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]")
 OUT_PATH = os.path.join(common.TRANS_DIR, "elf_u16_strings.json")
-SHARD_DIR = r"C:\Users\ranni\.gemini\antigravity\brain\16ab546a-8cc5-4117-80cb-a645d315bce8\scratch\elf_u16_shards"
+SHARD_DIR = os.path.join(common.WORK_DIR, "elf_u16_shards")
 NUM_SHARDS = 10
 
 RANGE_VSTART = 0x00490000

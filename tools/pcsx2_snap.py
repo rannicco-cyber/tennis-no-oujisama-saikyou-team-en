@@ -8,10 +8,23 @@ import subprocess
 import sys
 import time
 
-PCSX2_EXE = r"C:\Program Files\PCSX2\pcsx2-qt.exe"
-ORIG_PCSX2_DIR = r"C:\Users\ranni\Documents\PCSX2"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common
+
+_PCSX2_CFG = common.CONFIG.get("pcsx2", {})
+PCSX2_EXE = (
+    os.environ.get("PCSX2_EXE")
+    or _PCSX2_CFG.get("exe")
+    or shutil.which("pcsx2-qt")
+    or os.path.join(os.environ.get("ProgramFiles", ""), "PCSX2", "pcsx2-qt.exe")
+)
+ORIG_PCSX2_DIR = (
+    os.environ.get("PCSX2_HOME")
+    or _PCSX2_CFG.get("home")
+    or os.path.expanduser(os.path.join("~", "Documents", "PCSX2"))
+)
 ORIG_INI = os.path.join(ORIG_PCSX2_DIR, "inis", "PCSX2.ini")
-DEFAULT_DATAPATH = r"C:\Users\ranni\.gemini\antigravity\brain\16ab546a-8cc5-4117-80cb-a645d315bce8\scratch\pcsx2_test"
+DEFAULT_DATAPATH = os.path.join(common.WORK_DIR, "pcsx2_test")
 
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32

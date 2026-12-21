@@ -397,9 +397,11 @@ def main():
                 )
                 save_atomic(KSTS_OUT_PATH, translations)
 
-    # Final audit: missing, leftover JP, and >4-line wraps
+    # Final audit: missing, leftover JP (excluding explicit allowlist), and >4-line wraps
+    allow_ksts = common.load_jp_allowlist()["ksts"]
     missing = [u["id"] for u in uniques if u["id"] not in translations]
     leftover_jp = []
+    allowed_jp = []
     long_lines = []
     for u in uniques:
         uid = u["id"]
@@ -407,7 +409,10 @@ def main():
             continue
         en = translations[uid]
         if JP_CHAR_RE.search(en):
-            leftover_jp.append((uid, u["orig_jp"], en))
+            if uid in allow_ksts:
+                allowed_jp.append(uid)
+            else:
+                leftover_jp.append((uid, u["orig_jp"], en))
         nlines = en.count("\n") + 1
         if nlines > 4:
             long_lines.append({"id": uid, "lines": nlines, "orig_lines": u["orig_line_count"], "en": en, "orig_jp": u["orig_jp"]})
@@ -417,11 +422,13 @@ def main():
 
     print(f"\n[KSTS-TR] DONE! Translated: {len(translations)}/{len(uniques)}")
     print(f"  Missing: {len(missing)}")
-    print(f"  Leftover JP chars: {len(leftover_jp)}")
+    print(f"  Leftover JP chars: {len(leftover_jp)} (allowlisted: {len(allowed_jp)})")
     if leftover_jp:
         for row in leftover_jp[:10]:
             print("   LEFTOVER:", row)
     print(f"  Lines wrapping >4 lines: {len(long_lines)} (saved to {KSTS_LONG_PATH})")
+    if missing or leftover_jp:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

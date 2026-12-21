@@ -1,0 +1,6 @@
+{
+  "_description": "Explicit allowlist of string IDs permitted to retain Japanese characters during strict verification.",
+  "elf_sjis": [],
+  "elf_u16": [],
+  "ksts": []
+}

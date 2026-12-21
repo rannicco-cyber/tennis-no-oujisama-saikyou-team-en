@@ -1,0 +1,252 @@
+"""Standalone validator for repository translation JSON files (requires no ISO).
+
+Checks coverage, non-empty values, non-allowlisted Japanese leftovers, printf format-specifier
+parity on ELF SJIS strings, and graphics JSON schemas. Writes build/translation_report.json
+and exits with code 1 if any required check fails.
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common
+import merge_elf_u16
+
+JP_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]")
+FMT_RE = re.compile(r"%[-+0-9.*]*[sdxXufc%]")
+# Intentional Japanese particle-space / suffix-omission entries verified against ELF assembly
+INTENTIONAL_EMPTY_ELF = {"ELF_0511", "ELF_0512", "ELF_0520", "ELF_1109"}
+
+
+def validate_translations(report_path: str = None) -> dict:
+    report_path = report_path or os.path.join(common.WORK_DIR, "translation_report.json")
+    allow = common.load_jp_allowlist()
+    errors = []
+
+    # 1. ELF SJIS strings
+    with open(os.path.join(common.TRANS_DIR, "elf_strings.json"), "r", encoding="utf-8") as f:
+        elf_strs = json.load(f)
+    with open(os.path.join(common.TRANS_DIR, "elf_translations.json"), "r", encoding="utf-8") as f:
+        elf_tr = json.load(f)
+
+    elf_missing = []
+    elf_empty = []
+    elf_jp = []
+    elf_jp_allowed = []
+    elf_fmt_bad = []
+    for rec in elf_strs:
+        eid = rec["id"]
+        orig_jp = rec.get("orig_jp", "")
+        if eid not in elf_tr:
+            elf_missing.append(eid)
+            continue
+        en = elf_tr[eid]["en"]
+        if orig_jp.strip() and not en.strip() and eid not in INTENTIONAL_EMPTY_ELF:
+            elf_empty.append(eid)
+        if JP_RE.search(en):
+            if eid in allow["elf_sjis"]:
+                elf_jp_allowed.append(eid)
+            else:
+                elf_jp.append({"id": eid, "en": en})
+        orig_fmt = FMT_RE.findall(orig_jp)
+        en_fmt = FMT_RE.findall(en)
+        if orig_fmt != en_fmt and not (orig_jp == "%d％" and en_fmt == ["%d", "%%"]):
+            elf_fmt_bad.append({"id": eid, "orig_fmt": orig_fmt, "en_fmt": en_fmt})
+
+    if elf_missing:
+        errors.append(f"ELF SJIS missing translations: {len(elf_missing)}")
+    if elf_empty:
+        errors.append(f"ELF SJIS empty translations: {len(elf_empty)}")
+    if elf_jp:
+        errors.append(f"ELF SJIS non-allowlisted Japanese leftovers: {len(elf_jp)}")
+    if elf_fmt_bad:
+        errors.append(f"ELF SJIS format specifier mismatches: {len(elf_fmt_bad)}")
+
+    # 2. ELF u16 strings
+    with open(os.path.join(common.TRANS_DIR, "elf_u16_strings.json"), "r", encoding="utf-8") as f:
+        u16_strs = json.load(f)
+    with open(os.path.join(common.TRANS_DIR, "elf_u16_translations.json"), "r", encoding="utf-8") as f:
+        u16_tr = json.load(f)
+
+    u16_missing = []
+    u16_empty = []
+    u16_jp = []
+    u16_jp_allowed = []
+    for rec in u16_strs:
+        uid = rec["id"]
+        orig_jp = rec.get("jp", "")
+        if uid not in u16_tr:
+            u16_missing.append(uid)
+            continue
+        en = u16_tr[uid]["en"]
+        if orig_jp.strip() and not en.strip():
+            u16_empty.append(uid)
+        if JP_RE.search(en):
+            if uid in allow["elf_u16"]:
+                u16_jp_allowed.append(uid)
+            else:
+                u16_jp.append({"id": uid, "en": en})
+
+    if u16_missing:
+        errors.append(f"ELF u16 missing translations: {len(u16_missing)}")
+    if u16_empty:
+        errors.append(f"ELF u16 empty translations: {len(u16_empty)}")
+    if u16_jp:
+        errors.append(f"ELF u16 non-allowlisted Japanese leftovers: {len(u16_jp)}")
+
+    # 3. KSTS unique dialogue lines
+    with open(os.path.join(common.TRANS_DIR, "ksts_unique.json"), "r", encoding="utf-8") as f:
+        ksts_uniq = json.load(f)
+    with open(os.path.join(common.TRANS_DIR, "ksts_translations.json"), "r", encoding="utf-8") as f:
+        ksts_tr = json.load(f)
+
+    ksts_missing = []
+    ksts_empty = []
+    ksts_jp = []
+    ksts_jp_allowed = []
+    for rec in ksts_uniq:
+        kid = rec["id"]
+        orig_jp = rec.get("orig_jp", "")
+        if kid not in ksts_tr:
+            ksts_missing.append(kid)
+            continue
+        en = ksts_tr[kid]
+        if orig_jp.strip() and not str(en).strip():
+            ksts_empty.append(kid)
+        if JP_RE.search(str(en)):
+            if kid in allow["ksts"]:
+                ksts_jp_allowed.append(kid)
+            else:
+                ksts_jp.append({"id": kid, "en": en})
+
+    if ksts_missing:
+        errors.append(f"KSTS missing translations: {len(ksts_missing)}")
+    if ksts_empty:
+        errors.append(f"KSTS empty translations: {len(ksts_empty)}")
+    if ksts_jp:
+        errors.append(f"KSTS non-allowlisted Japanese leftovers: {len(ksts_jp)}")
+
+    # 4. Graphics JSON files
+    gfx_dir = os.path.join(common.TRANS_DIR, "gfx")
+    gfx_bad = []
+    gfx_counts = {}
+
+    with open(os.path.join(gfx_dir, "characters.json"), "r", encoding="utf-8") as f:
+        chars = json.load(f)
+    char_total = 0
+    for grp, mapping in chars.items():
+        if not isinstance(mapping, dict):
+            gfx_bad.append(f"characters.json:{grp}: expected dict")
+            continue
+        for k, v in mapping.items():
+            char_total += 1
+            if isinstance(v, dict):
+                if not str(v.get("top", "")).strip() or not str(v.get("bottom", "")).strip():
+                    gfx_bad.append(f"characters.json:{grp}:{k}: empty top/bottom")
+            elif not isinstance(v, str) or not v.strip():
+                gfx_bad.append(f"characters.json:{grp}:{k}: empty")
+    gfx_counts["characters"] = char_total
+
+    with open(os.path.join(gfx_dir, "moves.json"), "r", encoding="utf-8") as f:
+        moves = json.load(f)
+    for k, v in moves.items():
+        if not isinstance(v, dict) or not str(v.get("en", "")).strip():
+            gfx_bad.append(f"moves.json:{k}: empty en")
+    gfx_counts["moves"] = len(moves)
+
+    with open(os.path.join(gfx_dir, "profiles.json"), "r", encoding="utf-8") as f:
+        profiles = json.load(f)
+    for k, v in profiles.items():
+        lines = v.get("lines") if isinstance(v, dict) else None
+        if not isinstance(lines, list) or len(lines) != 11 or any(not str(ln).strip() for ln in lines):
+            gfx_bad.append(f"profiles.json:{k}: expected 11 non-empty lines")
+    gfx_counts["profiles"] = len(profiles)
+
+    for fname in ("ui_txdt.json", "ui_jpfl.json"):
+        with open(os.path.join(gfx_dir, fname), "r", encoding="utf-8") as f:
+            items = json.load(f)
+        if not isinstance(items, list):
+            gfx_bad.append(f"{fname}: expected list")
+            continue
+        for idx, it in enumerate(items):
+            if not isinstance(it, dict) or "fid" not in it or "sub" not in it:
+                gfx_bad.append(f"{fname}[{idx}]: missing fid/sub")
+            elif not it.get("skip") and not str(it.get("en", "")).strip():
+                gfx_bad.append(f"{fname}[{idx}] (fid={it['fid']}, sub={it['sub']}): empty en")
+        gfx_counts[fname] = len(items)
+
+    if gfx_bad:
+        errors.append(f"Graphics JSON validation errors: {len(gfx_bad)} (e.g. {gfx_bad[:5]})")
+
+    manual_overrides = {
+        "leader_skill_concise_overrides": sorted(merge_elf_u16.LEADER_SKILL_CONCISE_OVERRIDES.keys()),
+        "intentional_blank_or_space_elf": sorted(INTENTIONAL_EMPTY_ELF),
+    }
+
+    report = {
+        "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "status": "PASS" if not errors else "FAIL",
+        "errors": errors,
+        "allowlist": {k: sorted(v) for k, v in allow.items()},
+        "manual_overrides": manual_overrides,
+        "elf_sjis": {
+            "total": len(elf_strs),
+            "missing": elf_missing,
+            "empty": elf_empty,
+            "jp_leftover": elf_jp,
+            "jp_allowed": elf_jp_allowed,
+            "fmt_mismatches": elf_fmt_bad,
+        },
+        "elf_u16": {
+            "total": len(u16_strs),
+            "missing": u16_missing,
+            "empty": u16_empty,
+            "jp_leftover": u16_jp,
+            "jp_allowed": u16_jp_allowed,
+        },
+        "ksts": {
+            "total": len(ksts_uniq),
+            "missing": ksts_missing,
+            "empty": ksts_empty,
+            "jp_leftover": ksts_jp,
+            "jp_allowed": ksts_jp_allowed,
+        },
+        "gfx": {
+            "counts": gfx_counts,
+            "errors": gfx_bad,
+        },
+    }
+
+    os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+
+    print(
+        f"[TR-VALIDATE] {report['status']} | "
+        f"ELF_SJIS={len(elf_strs)} (miss={len(elf_missing)}, empty={len(elf_empty)}, jp={len(elf_jp)}, fmt_bad={len(elf_fmt_bad)}) | "
+        f"ELF_U16={len(u16_strs)} (miss={len(u16_missing)}, empty={len(u16_empty)}, jp={len(u16_jp)}) | "
+        f"KSTS={len(ksts_uniq)} (miss={len(ksts_missing)}, empty={len(ksts_empty)}, jp={len(ksts_jp)}) | "
+        f"GFX={gfx_counts} (bad={len(gfx_bad)}) | "
+        f"overrides={len(manual_overrides['leader_skill_concise_overrides'])}"
+    )
+    print(f"[TR-VALIDATE] Report written -> {report_path}")
+    if errors:
+        for err in errors:
+            print(f"  [FAIL] {err}")
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Validate repository translation JSON files without requiring an ISO.")
+    ap.add_argument("--report", default=os.path.join(common.WORK_DIR, "translation_report.json"), help="Output path for JSON report")
+    args = ap.parse_args()
+    rep = validate_translations(report_path=args.report)
+    if rep["status"] != "PASS":
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

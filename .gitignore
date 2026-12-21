@@ -1,5 +1,9 @@
-# PS2 disc images (original and rebuilt)
+# PS2 disc images (original, rebuilt, and temporary)
 *.iso
+*.iso.tmp
+
+# Build / scratch outputs and reports
+build/
 
 # Generated binary graphics (rebuild with: py tools/gfx_render.py)
 translation/gfx_patched/

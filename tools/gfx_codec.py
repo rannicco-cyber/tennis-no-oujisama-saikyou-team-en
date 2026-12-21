@@ -526,7 +526,7 @@ def rebuild_jpfl(
 
 
 def _self_test():
-    scratch = r"C:\Users\ranni\.gemini\antigravity\brain\16ab546a-8cc5-4117-80cb-a645d315bce8\scratch"
+    scratch = os.path.join(common.WORK_DIR, "codec_test")
     os.makedirs(scratch, exist_ok=True)
     entries = common.get_iso_entries(common.ORIG_ISO)
     pb_base = entries["/PROJECT.BIN;1"]["lba"] * common.SECTOR_SIZE

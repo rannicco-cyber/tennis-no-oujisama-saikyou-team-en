@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 import os
@@ -46,18 +47,39 @@ def verify_udf_sector(f, sec_no: int, expect_tag: int):
     return d
 
 
-def main():
-    assert os.path.exists(common.EN_ISO), f"Missing {common.EN_ISO}"
-    orig_size = os.path.getsize(common.ORIG_ISO)
-    en_size = os.path.getsize(common.EN_ISO)
-    print(f"[CHECK] Original ISO: {orig_size} bytes ({orig_size // 2048} sectors)")
-    print(f"[CHECK] English  ISO: {en_size} bytes ({en_size // 2048} sectors)")
-    assert orig_size == 1452834816, "Original ISO size changed!"
+def verify_iso(
+    orig_iso: str = None,
+    en_iso: str = None,
+    check_full_orig_sha: bool = True,
+    verbose: bool = True,
+) -> dict:
+    orig_iso = orig_iso or common.ORIG_ISO
+    en_iso = en_iso or common.EN_ISO
+
+    def log(msg: str) -> None:
+        if verbose:
+            print(msg)
+
+    assert os.path.exists(en_iso), f"Missing {en_iso}"
+    orig_size = os.path.getsize(orig_iso)
+    en_size = os.path.getsize(en_iso)
+    log(f"[CHECK] Original ISO: {orig_size} bytes ({orig_size // 2048} sectors)")
+    log(f"[CHECK] English  ISO: {en_size} bytes ({en_size // 2048} sectors)")
+    assert orig_size == common.ORIG_ISO_SIZE, f"Original ISO size changed: {orig_size} != {common.ORIG_ISO_SIZE}"
     assert en_size % 2048 == 0
 
+    allow = common.load_jp_allowlist()
+
     # 1. Verify ISO9660 directory tree
-    orig_entries = common.get_iso_entries(common.ORIG_ISO)
-    en_entries = common.get_iso_entries(common.EN_ISO)
+    orig_entries = common.get_iso_entries(orig_iso)
+    en_entries = common.get_iso_entries(en_iso)
+    orig_info = common.verify_original_iso(orig_iso, orig_entries, check_full_iso_sha=check_full_orig_sha)
+    log(
+        f"[PASS] Original ISO identity verified: {orig_info['disc_serial']} v{orig_info['disc_version']} "
+        f"(ELF sha256={orig_info['elf_sha256'][:12]}..., PROJECT.BIN sha256={orig_info['project_bin_sha256'][:12]}..."
+        + (f", ISO sha256={orig_info['iso_sha256'][:12]}..." if check_full_orig_sha else ", full ISO sha skipped")
+        + ")."
+    )
     orig_files = {k for k in orig_entries if k not in ("__pvd__",)}
     en_files = {k for k in en_entries if k not in ("__pvd__",)}
     assert orig_files == en_files, "ISO9660 file list mismatch!"
@@ -68,10 +90,10 @@ def main():
         if e["is_dir"]:
             continue
         assert (e["lba"] * 2048 + e["size"]) <= en_size, f"Out-of-bounds file {k}"
-    print(f"[PASS] ISO9660 tree: {len(en_files)} entries verified within bounds.")
+    log(f"[PASS] ISO9660 tree: {len(en_files)} entries verified within bounds.")
 
     # 2. Verify UDF 1.02 descriptors
-    with open(common.EN_ISO, "rb") as f:
+    with open(en_iso, "rb") as f:
         pd_m = verify_udf_sector(f, 34, 5)
         pd_r = verify_udf_sector(f, 50, 5)
         verify_udf_sector(f, 256, 2)
@@ -88,11 +110,12 @@ def main():
             ie = en_entries[iso_key]
             assert fe_info_len == ie["size"] and ext_len == ie["size"], f"UDF FE size mismatch for {iso_key}"
             assert pstart + ext_loc == ie["lba"], f"UDF FE LBA mismatch for {iso_key}"
-    print(f"[PASS] UDF 1.02 descriptors verified (PD, AVDP, Backup AVDP, PROJECT.BIN FE 301 & SLPM_656.80 FE {common.UDF_ELF_FE_SEC} CRC/checksum OK).")
+    log(f"[PASS] UDF 1.02 descriptors verified (PD, AVDP, Backup AVDP, PROJECT.BIN FE 301 & SLPM_656.80 FE {common.UDF_ELF_FE_SEC} CRC/checksum OK).")
 
     # 3. Verify SLPM_656.80
-    orig_elf = common.read_iso_file(common.ORIG_ISO, "/SLPM_656.80;1", orig_entries)
-    en_elf = common.read_iso_file(common.EN_ISO, "/SLPM_656.80;1", en_entries)
+    orig_elf = common.read_iso_file(orig_iso, "/SLPM_656.80;1", orig_entries)
+    en_elf = common.read_iso_file(en_iso, "/SLPM_656.80;1", en_entries)
+    en_elf_sha = common.sha256_bytes(en_elf)
     assert len(orig_elf) == common.ELF_EXPECTED_SIZE
     assert len(en_elf) > len(orig_elf)
     assert en_elf[:0x54] == orig_elf[:0x54], "ELF header/PH[0] modified!"
@@ -138,6 +161,8 @@ def main():
 
     # Check every ELF string reads cleanly through its pointer / slot
     fmt_bad = 0
+    elf_jp_leftover = 0
+    elf_jp_allowed = 0
     for x in elf_strs:
         eid = x["id"]
         expected_en = elf_tr[eid]["en"]
@@ -163,10 +188,16 @@ def main():
         en_fmt = FMT_RE.findall(expected_en)
         if orig_fmt != en_fmt and not (x["orig_jp"] == "%d％" and en_fmt == ["%d", "%%"]):
             fmt_bad += 1
+        if JP_RE.search(expected_en):
+            if eid in allow["elf_sjis"]:
+                elf_jp_allowed += 1
+            else:
+                elf_jp_leftover += 1
     assert fmt_bad == 0, f"Found {fmt_bad} ELF format tag mismatches"
-    print(
-        f"[PASS] SLPM_656.80: all {len(elf_strs)} SJIS strings, pointers, MIPS refs, "
-        f"VWF space={common.EN_SPACE_WIDTH}, {len(font_patches)} font-engine patches "
+    assert elf_jp_leftover == 0, f"Untranslated Japanese ELF SJIS strings: {elf_jp_leftover}"
+    log(
+        f"[PASS] SLPM_656.80: all {len(elf_strs)} SJIS strings (jp={elf_jp_leftover}, allowed={elf_jp_allowed}), "
+        f"pointers, MIPS refs, VWF space={common.EN_SPACE_WIDTH}, {len(font_patches)} font-engine patches "
         f"(track={common.VWF_TRACK_PX}px, row_h={common.EN_ROW_HEIGHT}px), and kanji picker verified."
     )
 
@@ -178,6 +209,7 @@ def main():
     with open(ELF_U16_RELOC_PATH, encoding="utf-8") as f:
         u16_reloc = json.load(f)
     u16_jp = 0
+    u16_jp_allowed = 0
     u16_unmapped = 0
     for rec in u16_strs:
         uid = rec["id"]
@@ -217,18 +249,22 @@ def main():
                 if g not in tables["glyph_to_sjis"] and g not in tables["glyph_to_ascii"]:
                     u16_unmapped += 1
         if JP_RE.search(exp_en):
-            u16_jp += 1
+            if uid in allow["elf_u16"]:
+                u16_jp_allowed += 1
+            else:
+                u16_jp += 1
     assert u16_jp == 0 and u16_unmapped == 0, f"u16 bad: jp={u16_jp}, unmapped={u16_unmapped}"
-    print(
+    log(
         f"[PASS] SLPM_656.80 PH[1]: all {len(u16_strs)} u16 strings verified via data_ptrs "
-        f"(size={ph1[4]/1024:.1f} KB, heap=0x{common.ELF_NEW_HEAP_START:08X}, jp={u16_jp}, unmapped={u16_unmapped})."
+        f"(size={ph1[4]/1024:.1f} KB, heap=0x{common.ELF_NEW_HEAP_START:08X}, jp={u16_jp}, allowed={u16_jp_allowed}, unmapped={u16_unmapped})."
     )
 
     # Print 20 sample ELF strings
-    print("\n--- Sample 20 translated ELF strings ---")
-    for idx in range(0, len(elf_strs), max(1, len(elf_strs) // 20)):
-        x = elf_strs[idx]
-        print(f"  {x['id']}: {x['orig_jp']!r} -> {elf_tr[x['id']]['en']!r}")
+    if verbose:
+        print("\n--- Sample 20 translated ELF strings ---")
+        for idx in range(0, len(elf_strs), max(1, len(elf_strs) // 20)):
+            x = elf_strs[idx]
+            print(f"  {x['id']}: {x['orig_jp']!r} -> {elf_tr[x['id']]['en']!r}")
 
     # 4. Verify PROJECT.BIN + all 2,679 files (185 KSTS + patched TXDT/JPFL + untouched SHA-256!)
     with open(KSTS_MANIFEST_PATH, encoding="utf-8") as f:
@@ -262,9 +298,10 @@ def main():
     total_bc = 0
     unmapped_glyphs = 0
     jp_leftover_lines = 0
+    jp_allowed_lines = 0
     sample_ksts = []
 
-    with open(common.ORIG_ISO, "rb") as fo, open(common.EN_ISO, "rb") as fe_f:
+    with open(orig_iso, "rb") as fo, open(en_iso, "rb") as fe_f:
         fo.seek(orig_pb_base)
         opb = common.parse_project_bin(fo.read(common.PB_DATA_START))
         fe_f.seek(en_pb_base)
@@ -311,7 +348,10 @@ def main():
                         for g in gs[:-1]
                     )
                     if JP_RE.search(txt):
-                        jp_leftover_lines += 1
+                        if f"{efid}:{li}" in allow["ksts"]:
+                            jp_allowed_lines += 1
+                        else:
+                            jp_leftover_lines += 1
                     if efid in (308, 2382, 315, 444, 1698, 2178) and li < 4:
                         sample_ksts.append((efid, li, txt))
                 ksts_checked += 1
@@ -358,21 +398,83 @@ def main():
         assert (common.PB_DATA_START + prev_end * common.SECTOR_SIZE) == en_pb_size, "PROJECT.BIN trailing size mismatch!"
 
     assert unmapped_glyphs == 0, f"Unmapped glyphs found: {unmapped_glyphs}"
+    assert jp_leftover_lines == 0, f"Untranslated Japanese KSTS lines: {jp_leftover_lines}"
     expected_untouched = 2679 - len(ksts_fids) - len(gfx_patched_files)
     assert txdt_checked + jpfl_checked == len(gfx_patched_files), "Not all patched graphics verified!"
     assert non_patched_checked == expected_untouched, f"Expected {expected_untouched} untouched files, got {non_patched_checked}"
-    print(
+    log(
         f"[PASS] PROJECT.BIN verified: {ksts_checked}/185 KSTS OK "
-        f"(sec7={total_sec7}, bc_0x03={total_bc}, unmapped={unmapped_glyphs}, jp_leftover={jp_leftover_lines}), "
+        f"(sec7={total_sec7}, bc_0x03={total_bc}, unmapped={unmapped_glyphs}, jp_leftover={jp_leftover_lines}, allowed={jp_allowed_lines}), "
         f"{txdt_checked} TXDT + {jpfl_checked} JPFL ({gfx_subs_decoded} sub-textures decoded), "
         f"{non_patched_checked}/{expected_untouched} untouched files SHA-256 identical!"
     )
 
-    print("\n--- Sample translated KSTS lines ---")
-    for fid, li, txt in sample_ksts[:20]:
-        print(f"  [fid={fid:4d} #{li}]: {txt!r}")
+    # Compute output PROJECT.BIN SHA-256 by streaming sectors
+    pb_hasher = hashlib.sha256()
+    with open(en_iso, "rb") as fpb:
+        fpb.seek(en_pb_base)
+        rem = en_pb_size
+        while rem > 0:
+            chunk = fpb.read(min(4 * 1024 * 1024, rem))
+            if not chunk:
+                break
+            pb_hasher.update(chunk)
+            rem -= len(chunk)
+    en_pb_sha = pb_hasher.hexdigest()
 
-    print("\n[ALL CHECKS PASSED]")
+    if verbose:
+        print("\n--- Sample translated KSTS lines ---")
+        for fid, li, txt in sample_ksts[:20]:
+            print(f"  [fid={fid:4d} #{li}]: {txt!r}")
+        print("\n[ALL CHECKS PASSED]")
+
+    return {
+        "status": "PASS",
+        "orig": orig_info,
+        "output": {
+            "iso_size": en_size,
+            "iso_sectors": total_en_sectors,
+            "elf_size": len(en_elf),
+            "elf_sha256": en_elf_sha,
+            "project_bin_size": en_pb_size,
+            "project_bin_sha256": en_pb_sha,
+        },
+        "counts": {
+            "elf_sjis_strings": len(elf_strs),
+            "elf_sjis_jp_leftover": elf_jp_leftover,
+            "elf_sjis_jp_allowed": elf_jp_allowed,
+            "elf_u16_strings": len(u16_strs),
+            "elf_u16_jp_leftover": u16_jp,
+            "elf_u16_jp_allowed": u16_jp_allowed,
+            "elf_font_patches": len(font_patches),
+            "jpfl60_hooks": len(jpfl_patches),
+            "ksts_files": ksts_checked,
+            "ksts_sec7_refs": total_sec7,
+            "ksts_bc_refs": total_bc,
+            "ksts_unmapped_glyphs": unmapped_glyphs,
+            "ksts_jp_leftover_lines": jp_leftover_lines,
+            "ksts_jp_allowed_lines": jp_allowed_lines,
+            "txdt_files": txdt_checked,
+            "jpfl_files": jpfl_checked,
+            "gfx_subtextures_decoded": gfx_subs_decoded,
+            "untouched_files_verified": non_patched_checked,
+        },
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Verify rebuilt English PS2 ISO against original JP v2.01 ISO.")
+    ap.add_argument("--orig-iso", default=common.ORIG_ISO, help="Path to original Japanese v2.01 ISO")
+    ap.add_argument("--en-iso", default=common.EN_ISO, help="Path to rebuilt English ISO")
+    ap.add_argument("--skip-orig-sha", action="store_true", help="Skip full 1.45 GB original ISO SHA-256 (still verifies ELF & PROJECT.BIN SHA-256)")
+    ap.add_argument("--quiet", action="store_true", help="Suppress sample dumps and verbose output")
+    args = ap.parse_args()
+    verify_iso(
+        orig_iso=args.orig_iso,
+        en_iso=args.en_iso,
+        check_full_orig_sha=not args.skip_orig_sha,
+        verbose=not args.quiet,
+    )
 
 
 if __name__ == "__main__":
