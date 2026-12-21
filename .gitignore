@@ -1,6 +1,7 @@
-# PS2 disc images (original, rebuilt, and temporary)
+# PS2 disc images and binary patches (released via GitHub Releases)
 *.iso
 *.iso.tmp
+*.xdelta
 
 # Build / scratch outputs and reports
 build/

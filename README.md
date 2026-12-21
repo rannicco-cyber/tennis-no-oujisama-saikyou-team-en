@@ -54,7 +54,14 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 - `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); writes `build/translation_report.json` and exits nonzero on any missing, empty, format-mismatched, or non-allowlisted Japanese entries
 - `tools/verify_iso.py` — verifies ISO9660 tree, UDF 1.02 CRCs/checksums, source hashes, ELF/PH[1] pointers & hooks, strict zero Japanese leftovers across ELF SJIS / `u16` / `KSTS`, all patched graphics, and SHA-256 identity of all untouched files
 - `tools/run_tests.py` — single-command test runner invoking Stage 3 checks
+- `tools/make_xdelta.py` — builds and zero-flag round-trip verifies an `xdelta3` release patch + `SHA256SUMS.txt`
 - [`docs/PCSX2_TEST_REPORT.md`](docs/PCSX2_TEST_REPORT.md) — recorded PCSX2 gameplay and visual verification results
+
+## Applying a Release Patch (`.xdelta`)
+Use [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or `xdelta3`:
+```powershell
+xdelta3 -d -s "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso" Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.1.xdelta "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
+```
 
 ## Build & Verify
 ```powershell
@@ -71,4 +78,4 @@ py tools\run_tests.py
 py tools\run_tests.py --require-iso
 ```
 
-The original ISO is never modified. ISOs (`*.iso`, `*.iso.tmp`), generated binaries (`translation/gfx_patched/`), and build reports/artifacts (`build/`) are excluded by `.gitignore`.
+The original ISO is never modified. ISOs (`*.iso`, `*.iso.tmp`), release patches (`*.xdelta`), generated binaries (`translation/gfx_patched/`), and build reports/artifacts (`build/`) are excluded by `.gitignore`.
