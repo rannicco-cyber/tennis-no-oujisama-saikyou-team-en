@@ -1,50 +1,5 @@
 [
   {
-    "uid": "K_00038",
-    "lines": 5,
-    "text": "Even though the tournament is over, the\nbond with you as people who share the\nsame love of tennis will continue. I'm\nlooking forward to the day when we\ncan play together again."
-  },
-  {
-    "uid": "K_00093",
-    "lines": 5,
-    "text": "Sengoku...I thought it would be impossible\nfor Teme to become a leader, but it\nturned out to be quite a challenge. I'd\nlike to wear black and white with Teme\nsomeday."
-  },
-  {
-    "uid": "K_00149",
-    "lines": 5,
-    "text": "Even though the tournament is over, the\nbond between you and others who\nshare the same love of tennis will\ncontinue. I'm looking forward to the day\nwhen we can play together again."
-  },
-  {
-    "uid": "K_00151",
-    "lines": 5,
-    "text": "It would be like a dream to have\nsomeone like me included and even win\nthe championship...! It's a little sad that\nthis is the end. Thank you for\neverything."
-  },
-  {
-    "uid": "K_00159",
-    "lines": 5,
-    "text": "To be honest, I never thought I would be\nable to make it this far, but the\nguidance from the leader was great. If\nwe have a chance, let's do it together\nagain."
-  },
-  {
-    "uid": "K_00175",
-    "lines": 6,
-    "text": "Shinji, to be honest, I was worried about\nwhether you would be able to take on\nthe role of leader, but it seems like my\nworries were unnecessary. If this is the\ncase, I think you can leave it to me\nafter me."
-  },
-  {
-    "uid": "K_02164",
-    "lines": 5,
-    "text": "It can't be helped if it's found. Why don't\nyou join me for a while? You can teach\nme the secret technique that was\npassed down from generation to\ngeneration."
-  },
-  {
-    "uid": "K_02530",
-    "lines": 5,
-    "text": "By the way, Kuwabara-senpai said\nthat a reputable chiropractic clinic has\nopened in this area. If I remember\ncorrectly, it was Higashiedo\nChiropractic School?"
-  },
-  {
-    "uid": "K_02535",
-    "lines": 6,
-    "text": "I'm going to go to the Higashiedo\nChiropractic School that has been\nrumored recently. It is said that the\nnumber of junior high school students\ngoing home from club activities is\nincreasing."
-  },
-  {
     "uid": "K_02580",
     "lines": 5,
     "text": "My body hurts somehow. That's right, I\nthink I'll take this opportunity to go to\nthe chiropractic clinic that I've been\nhearing about. I wanted to try\nchiropractic."
@@ -55,19 +10,14 @@
     "text": "Now that I think about it, my grandma\ntold me that a good chiropractic clinic\nhad opened around here. If I remember\ncorrectly, I went to Higashi Edo\nChiropractic School."
   },
   {
-    "uid": "K_03309",
-    "lines": 6,
-    "text": "The match the other day was a nice\nvictory. Hey, you must have made a\nmistake in teaming up with me, right?\nLet's continue to make the opponent\nfeel depressed during the actual\nperformance."
-  },
-  {
     "uid": "K_03245",
     "lines": 5,
     "text": "It was a game I played recently, but it\nwas a game that left me with some\nregrets. I think the biggest reason for\nour defeat was that we didn't\nunderstand each other's intentions."
   },
   {
-    "uid": "K_03839",
-    "lines": 5,
-    "text": "...It can't be helped. I hope this never\nhappens again in the future. Our team\ndoesn't need someone who can't even\nprotect the basics of being a human\nbeing."
+    "uid": "K_03309",
+    "lines": 6,
+    "text": "The match the other day was a nice\nvictory. Hey, you must have made a\nmistake in teaming up with me, right?\nLet's continue to make the opponent\nfeel depressed during the actual\nperformance."
   },
   {
     "uid": "K_07524",
@@ -90,29 +40,19 @@
     "text": "Coming up with a team name is really\ndifficult. However, I thought about it\nhard because I thought it would be a\ngood idea to participate in the\ntournament!"
   },
   {
-    "uid": "K_08125",
-    "lines": 5,
-    "text": "What do you think? Isn't it a nice\nname? I bet you wouldn't be able to\ncome up with it with your sense of\nstyle. Please be sure to use this name\nat the tournament."
-  },
-  {
     "uid": "K_08119",
     "lines": 5,
     "text": "What do you think? It's a nice name,\nisn't it? I don't think you can think of it\nwith your sense of style. Please be sure\nto appear in the tournament with this\nname."
   },
   {
-    "uid": "K_08909",
+    "uid": "K_08125",
     "lines": 5,
-    "text": "Well, when I came out of the house, I\nbumped into a delivery guy from a soba\nshop, and then I got hit by a pizza\ndelivery guy's motorcycle, so I was in a\nlot of trouble."
+    "text": "What do you think? Isn't it a nice\nname? I bet you wouldn't be able to\ncome up with it with your sense of\nstyle. Please be sure to use this name\nat the tournament."
   },
   {
-    "uid": "K_08919",
+    "uid": "K_08878",
     "lines": 5,
-    "text": "Oh, that's too bad. On the way, there\nwas a girl who was in trouble because\nshe was entangled with a strange man,\nso I was trying to help her, but it was\nalready too late."
-  },
-  {
-    "uid": "K_08931",
-    "lines": 5,
-    "text": "Sorry. On the way, there was a girl who\nwas in trouble because she was\nentangled with a strange man, so I was\ntrying to help her, but it was already\ntoo late."
+    "text": "No, Mengomengo. When I helped a\npregnant woman in trouble on the\nstreet, even the impressed young man\nwas even interviewed by the\nnewspaper, and I was disgusted."
   },
   {
     "uid": "K_08881",
@@ -140,9 +80,19 @@
     "text": "Well, when I came out of the house, I\nbumped into a delivery guy from a soba\nshop, and then I got hit by a pizza\ndelivery guy's motorcycle, so I was in a\nlot of trouble."
   },
   {
-    "uid": "K_08878",
+    "uid": "K_08909",
     "lines": 5,
-    "text": "No, Mengomengo. When I helped a\npregnant woman in trouble on the\nstreet, even the impressed young man\nwas even interviewed by the\nnewspaper, and I was disgusted."
+    "text": "Well, when I came out of the house, I\nbumped into a delivery guy from a soba\nshop, and then I got hit by a pizza\ndelivery guy's motorcycle, so I was in a\nlot of trouble."
+  },
+  {
+    "uid": "K_08919",
+    "lines": 5,
+    "text": "Oh, that's too bad. On the way, there\nwas a girl who was in trouble because\nshe was entangled with a strange man,\nso I was trying to help her, but it was\nalready too late."
+  },
+  {
+    "uid": "K_08931",
+    "lines": 5,
+    "text": "Sorry. On the way, there was a girl who\nwas in trouble because she was\nentangled with a strange man, so I was\ntrying to help her, but it was already\ntoo late."
   },
   {
     "uid": "K_08935",
@@ -160,14 +110,29 @@
     "text": "It's finally the day of the practice\nmatch. Since it is a team competition,\nthere will be three matches in that\norder: doubles, two singles, and one\nsingles."
   },
   {
+    "uid": "K_09146",
+    "lines": 5,
+    "text": "Since the trust between team members\naffects the power of a technique, we\nneed to pay more attention to the\ninterpersonal relationships within the\nteam."
+  },
+  {
     "uid": "K_09176",
     "lines": 5,
     "text": "The trust between your team and your\nteam is what gives you the power of\nyour skills, so you have to get along\nwell with everyone and communicate\nwell."
   },
   {
-    "uid": "K_09146",
+    "uid": "K_09249",
     "lines": 5,
-    "text": "Since the trust between team members\naffects the power of a technique, we\nneed to pay more attention to the\ninterpersonal relationships within the\nteam."
+    "text": "The friendship level within the team\ndirectly determines the power of the\ntechnique, so you have to be careful\nabout their interpersonal relationships as\nwell."
+  },
+  {
+    "uid": "K_09277",
+    "lines": 5,
+    "text": "The friendship level of your team\nmembers will be directly reflected in the\npower of your skills, so make sure to\nkeep interacting with everyone more\nfrom now on."
+  },
+  {
+    "uid": "K_09297",
+    "lines": 5,
+    "text": "If you're going to do something, you\nhave to do your best. For now, we\nneed four members to participate in the\ntournament, so we have to collect\nthem."
   },
   {
     "uid": "K_09302",
@@ -183,21 +148,6 @@
     "uid": "K_09329",
     "lines": 6,
     "text": "Well, if we don't have all four of us\ntogether, we won't be able to\nparticipate in the tournament. I don't\nfeel comfortable with any of our\nmembers, so I guess it's that person\nafter all...?"
-  },
-  {
-    "uid": "K_09277",
-    "lines": 5,
-    "text": "The friendship level of your team\nmembers will be directly reflected in the\npower of your skills, so make sure to\nkeep interacting with everyone more\nfrom now on."
-  },
-  {
-    "uid": "K_09297",
-    "lines": 5,
-    "text": "If you're going to do something, you\nhave to do your best. For now, we\nneed four members to participate in the\ntournament, so we have to collect\nthem."
-  },
-  {
-    "uid": "K_09249",
-    "lines": 5,
-    "text": "The friendship level within the team\ndirectly determines the power of the\ntechnique, so you have to be careful\nabout their interpersonal relationships as\nwell."
   },
   {
     "uid": "K_09951",
@@ -295,11 +245,6 @@
     "text": "How many times do you have to\nchange your team's name to be\nsatisfied? Moreover, every time they\ngive me a name that I don't\nunderstand... Please think about it for a\nmoment."
   },
   {
-    "uid": "K_13767",
-    "lines": 5,
-    "text": "How many times do you have to\nchange your team name before you\nfeel satisfied? A name should not be\nsomething you can change lightly.\nPlease think about it a little."
-  },
-  {
     "uid": "K_13733",
     "lines": 5,
     "text": "Um, how many times do you have to\nchange your team name before you\nfeel satisfied? And every time...well,\nyes. Anyway, please think about it for a\nmoment."
@@ -310,9 +255,9 @@
     "text": "Man, how many times have they\nchanged their team name? Moreover,\nevery time I change it, my sense of\nstyle gets worse. Please do something,\nit's embarrassing."
   },
   {
-    "uid": "K_13840",
+    "uid": "K_13767",
     "lines": 5,
-    "text": "Thank you for your hard work, leader.\nToday's practice was also fun. This is\nalso thanks to the leader. I look\nforward to working with you again\ntomorrow!"
+    "text": "How many times do you have to\nchange your team name before you\nfeel satisfied? A name should not be\nsomething you can change lightly.\nPlease think about it a little."
   },
   {
     "uid": "K_13796",
@@ -333,6 +278,11 @@
     "uid": "K_13811",
     "lines": 5,
     "text": "How many times do you have to\nchange your team name before you\nfeel satisfied? Moreover, every time I\nhave a little bit of sense...well... Anyway,\nplease do it in moderation."
+  },
+  {
+    "uid": "K_13840",
+    "lines": 5,
+    "text": "Thank you for your hard work, leader.\nToday's practice was also fun. This is\nalso thanks to the leader. I look\nforward to working with you again\ntomorrow!"
   },
   {
     "uid": "K_14064",
@@ -445,11 +395,6 @@
     "text": "P-no? Don't look at anything, pup, I'm\nnot looking at anything! I can't believe\nyou have such a lousy team hahaha,\nsuch a lousy team member, hahahaha,\nsuch a lousy team member, haha, that's\ntrue, hahaha, I didn't see it, uhhahahaha!"
   },
   {
-    "uid": "K_20290",
-    "lines": 5,
-    "text": "Uh... of course I might accompany you.\nAh, but I'm sure nothing will come out,\nright? Yes, it has been decided. Many\nthings have already been decided. This,\nthis, etc. Hahahahaha..."
-  },
-  {
     "uid": "K_20245",
     "lines": 5,
     "text": "No, no, no, no, let's stop! It's not even\nworth checking, so let's stop doing that\nat all. Let's just stop doing that. Really?\nNenenenene? Just say stop, okay???\nPlease, please, please, okay????"
@@ -458,6 +403,11 @@
     "uid": "K_20260",
     "lines": 5,
     "text": "Well then, why don't we go check out\nthe rumors together now? Once you\nknow that nothing like that will happen,\nyou will be able to pass with peace of\nmind."
+  },
+  {
+    "uid": "K_20290",
+    "lines": 5,
+    "text": "Uh... of course I might accompany you.\nAh, but I'm sure nothing will come out,\nright? Yes, it has been decided. Many\nthings have already been decided. This,\nthis, etc. Hahahahaha..."
   },
   {
     "uid": "K_20661",
