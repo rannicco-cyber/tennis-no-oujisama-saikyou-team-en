@@ -155,6 +155,7 @@ def resolve_font_path(candidates: List[str]) -> str:
 
 
 GFX_INPUT_JSONS = ("characters.json", "moves.json", "profiles.json", "ui_jpfl.json", "ui_txdt.json")
+GFX_RENDER_SCRIPTS = ("gfx_render.py", "gfx_codec.py")
 FONT_DEFAULTS = {
     "bold": ["segoeuib.ttf", "DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"],
     "arial_bold": ["arialbd.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf"],
@@ -166,13 +167,19 @@ RENDER_MANIFEST_NAME = "_render_manifest.json"
 
 
 def compute_gfx_inputs_fingerprint(gfx_dir: Optional[str] = None) -> dict:
-    """Fingerprint translation/gfx JSONs, resolved font file hashes, and Pillow/NumPy versions."""
+    """Fingerprint translation/gfx JSONs, renderer scripts, resolved font file hashes, and Pillow/NumPy versions."""
     gfx_dir = gfx_dir or os.path.join(TRANS_DIR, "gfx")
     gfx_json_sha256: Dict[str, str] = {}
     for fname in GFX_INPUT_JSONS:
         p = os.path.join(gfx_dir, fname)
         check(os.path.isfile(p), f"Missing graphics translation JSON: {p}", FileNotFoundError)
         gfx_json_sha256[fname] = sha256_file(p)
+
+    gfx_code_sha256: Dict[str, str] = {}
+    for fname in GFX_RENDER_SCRIPTS:
+        p = os.path.join(TOOLS_DIR, fname)
+        check(os.path.isfile(p), f"Missing graphics renderer script: {p}", FileNotFoundError)
+        gfx_code_sha256[fname] = sha256_file(p)
 
     fonts_cfg = CONFIG.get("fonts", {})
     fonts: Dict[str, Dict[str, str]] = {}
@@ -204,6 +211,7 @@ def compute_gfx_inputs_fingerprint(gfx_dir: Optional[str] = None) -> dict:
     canonical = json.dumps(
         {
             "gfx_json_sha256": gfx_json_sha256,
+            "gfx_code_sha256": gfx_code_sha256,
             "font_sha256": font_sha256_only,
             "packages": packages,
         },
@@ -213,13 +221,14 @@ def compute_gfx_inputs_fingerprint(gfx_dir: Optional[str] = None) -> dict:
     return {
         "combined_sha256": sha256_bytes(canonical),
         "gfx_json_sha256": gfx_json_sha256,
+        "gfx_code_sha256": gfx_code_sha256,
         "fonts": fonts,
         "packages": packages,
     }
 
 
 def verify_gfx_render_manifest(patched_dir: str, gfx_dir: Optional[str] = None) -> dict:
-    """Verify patched graphics render manifest exists and matches current inputs/fonts/packages."""
+    """Verify patched graphics render manifest exists and matches current inputs/code/fonts/packages."""
     manifest_path = os.path.join(patched_dir, RENDER_MANIFEST_NAME)
     check(
         os.path.isfile(manifest_path),
@@ -235,6 +244,10 @@ def verify_gfx_render_manifest(patched_dir: str, gfx_dir: Optional[str] = None) 
         for fname, h in current["gfx_json_sha256"].items():
             if old_jsons.get(fname) != h:
                 diffs.append(f"json:{fname}")
+        old_code = rendered.get("gfx_code_sha256", {})
+        for fname, h in current["gfx_code_sha256"].items():
+            if old_code.get(fname) != h:
+                diffs.append(f"code:{fname}")
         old_fonts = rendered.get("fonts", {})
         for role, info in current["fonts"].items():
             if old_fonts.get(role, {}).get("sha256") != info["sha256"]:

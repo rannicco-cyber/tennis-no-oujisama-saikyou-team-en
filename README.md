@@ -25,6 +25,8 @@ Place your unmodified Japan v2.01 ISO in the repo root (or pass `--orig-iso` / s
 - **Original `PROJECT.BIN` SHA-256**: `4eb0f8bb3651f873e50c3986afb0c12cc8ea8dd329ef8cc069b53e5300cd2791`
 
 ## Setup & Configuration
+Requires **Python 3.9** (compatible with 3.9–3.10 for the pinned `Pillow==8.4.0` and `numpy==1.21.5` wheels; PCSX2-tested builds were produced with Python `3.9.9`, `Pillow==8.4.0`, and `numpy==1.21.5`, matching CI on `ubuntu-24.04` + Python `3.9`).
+
 Install pinned Python dependencies (exact Pillow/NumPy versions ensure reproducible texture rendering):
 ```powershell
 pip install -r requirements.txt
@@ -45,11 +47,11 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 - `tools/retranslate_llm_workflow.py`, `tools/merge_llm_retrans.py` — resumable LLM localization workflow (**requires the Antigravity `run_workflow` agent harness**, which provides `agent`, `log`, `phase`, and `WORKSPACES`; not runnable as plain Python) and strict merger replacing legacy machine translation across all `ELF SJIS` and `KSTS` strings (committed JSON outputs in `translation/` make ISO builds completely offline and reproducible)
 - `tools/translate_elf.py`, `tools/translate_ksts.py`, `tools/merge_elf_u16.py`, `tools/merge_rem_ksts.py`, `tools/fix_elf_translations.py`, `tools/rewrap_ksts.py` — legacy extraction/translation helpers and exact-width VWF line wrapper
 - `translation/jp_allowlist.json` — explicit allowlist of string IDs permitted to keep Japanese characters during strict validation
-- `tools/gfx_render.py` — renders patched `TXDT` / `JPFL` textures atomically via `translation/gfx_patched.tmp/` (swapping in only after completion), reading data-driven strip overlays from `translation/gfx/ui_jpfl.json`, and writes `_render_manifest.json` fingerprinting input JSONs, font file SHA-256s, and Pillow/NumPy versions
+- `tools/gfx_render.py` — renders patched `TXDT` / `JPFL` textures atomically via `translation/gfx_patched.tmp/` (swapping in only after completion), reading data-driven strip overlays from `translation/gfx/ui_jpfl.json`, and writes `_render_manifest.json` fingerprinting input JSONs, `tools/gfx_render.py` + `tools/gfx_codec.py`, font file SHA-256s, and Pillow/NumPy versions
 
 ### Stage 2: Reconstruction
 - `tools/jpfl_interp_patch.py` — generates and self-tests the 60 FPS `JPFL` MIPS R5900 code cave & 13 hooks
-- `tools/build_iso.py` — verifies original ISO identity, guards against overwriting the source ISO, checks that all expected graphics are present and up to date against `_render_manifest.json`, patches `SLPM_656.80` + `PROJECT.BIN`, writes generated relocation maps (`elf_reloc_map.json`, `elf_u16_reloc_map.json`) to `build/`, builds **transactionally** to `<output>.iso.tmp`, runs full structural verification on the temp image before atomic rename, and writes `build/build_manifest.json` (including resolved font hashes and Pillow/NumPy versions)
+- `tools/build_iso.py` — verifies original ISO identity, guards against overwriting the source ISO, checks that all expected graphics are present and up to date against `_render_manifest.json`, patches `SLPM_656.80` + `PROJECT.BIN`, writes generated relocation maps (`elf_reloc_map.json`, `elf_u16_reloc_map.json`) to `build/`, builds **transactionally** to `<output>.iso.tmp`, runs full structural verification on the temp image before atomic rename, and writes `build/build_manifest.json` (including renderer code hashes, resolved font hashes, and Pillow/NumPy versions)
 
 ### Stage 3: Verification & Release
 - `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); writes `build/translation_report.json` and exits nonzero on any missing, empty, format-mismatched, or non-allowlisted Japanese entries
