@@ -5,7 +5,9 @@ import struct
 import sys
 from collections import defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _HERE)
+sys.path.insert(0, os.path.dirname(_HERE))
 import common
 
 # Strictly exclude 0x3D8658..0x3DBBF7 (pointer table + keyboard + JIS L1 kanji picker)

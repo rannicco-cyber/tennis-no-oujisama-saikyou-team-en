@@ -439,6 +439,168 @@ def _is_solid_black_bg(arr: np.ndarray) -> bool:
     return bool(np.all(corners[:, 3] > 235) and np.all(corners[:, :3] < 15))
 
 
+def render_t2278_option_value(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """TXDT 2278 Option menu values (shared baseline, exact bright/dim alignment)."""
+    w, h = orig_im.size
+    sub = entry["sub"]
+    base_sub = sub % 10
+    is_sel = sub < 10
+    text = entry["en"]
+    f_sz = 15 if base_sub == 9 else 17
+    font = get_font(FONT_BOLD, f_sz)
+    tmp_d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    ref_bb = tmp_d.textbbox((0, 0), "H", font=font)
+    tbb = tmp_d.textbbox((0, 0), text, font=font)
+    if base_sub == 1:
+        x_left = 0      # Normal (sprite origin x=429)
+    elif base_sub == 2:
+        x_left = 46     # Hard (sprite origin x=507 -> screen x=553)
+    else:
+        x_left = 5      # Easy/On/Stereo/Fixed (col 1) & Off/Mono/Always Behind (col 2)
+    x = x_left - tbb[0]
+    y = 12 - (ref_bb[3] - ref_bb[1]) // 2 - ref_bb[1]
+    if is_sel:
+        return draw_glow_text(
+            (w, h), text, font, (x, y),
+            fill=(255, 255, 255, 255),
+            glow_rgb=(175, 215, 255),
+            radius=1.0,
+            glow_strength=1,
+            stroke_w=0,
+        )
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    d.text((x + 1, y + 1), text, font=font, fill=(10, 15, 28, 220))
+    d.text((x, y), text, font=font, fill=(138, 144, 156, 255))
+    return out
+
+
+def render_t2679_block_badge(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """TXDT 2679 vertical tournament bracket badges (Block A..E)."""
+    w, h = orig_im.size
+    m = re.search(r"\b([A-E])\b", entry["en"])
+    letter = m.group(1) if m else "A"
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    f_big = get_font(FONT_BOLD, 18)
+    bb_l = d.textbbox((0, 0), letter, font=f_big)
+    lx = 9 - (bb_l[2] - bb_l[0]) // 2 - bb_l[0]
+    ly = 2 - bb_l[1]
+    d.text((lx + 1, ly + 1), letter, font=f_big, fill=(35, 12, 0, 235))
+    d.text((lx, ly), letter, font=f_big, fill=(255, 205, 45, 255))
+    f_sm = get_font(FONT_BOLD, 10)
+    for idx, ch in enumerate("BLK"):
+        cb = d.textbbox((0, 0), ch, font=f_sm)
+        cx_ch = 9 - (cb[2] - cb[0]) // 2 - cb[0]
+        cy_ch = 23 + idx * 11 - cb[1]
+        d.text((cx_ch + 1, cy_ch + 1), ch, font=f_sm, fill=(35, 12, 0, 235))
+        d.text((cx_ch, cy_ch), ch, font=f_sm, fill=(255, 180, 40, 255))
+    return out
+
+
+def render_t2388_bonus_banner(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """TXDT 2388 fiery orange/gold Bonus menu banners (inactive gray for sub >= 4)."""
+    w, h = orig_im.size
+    arr = np.asarray(orig_im)
+    solid_black = _is_solid_black_bg(arr)
+    if solid_black:
+        lum_all = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
+        ys, xs = np.where(lum_all > 25)
+        bb = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())) if len(xs) else None
+    else:
+        bb = vis_bbox(arr)
+    words = entry["en"].split(" ")
+    if "\n" not in entry["en"] and len(words) == 2 and w <= 256 and h >= 96:
+        text_use = words[0] + "\n" + words[1]
+    else:
+        text_use = entry["en"]
+    lines = text_use.split("\n")
+    font, bboxes, total_h = fit_multiline_font(lines, FONT_IMPACT, w - 8, h - 10, start_size=48, min_size=14, line_gap=2, stroke_w=2)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    is_inactive = entry["sub"] >= 4
+    fg_c = (195, 195, 195, 255) if is_inactive else (255, 175, 25, 255)
+    st_c = (45, 45, 45, 255) if is_inactive else (140, 25, 0, 255)
+    cy = ((bb[1] + bb[3]) // 2) if bb else (h // 2)
+    cur_y = max(2, min(h - total_h - 2, cy - total_h // 2))
+    for ln, lbb in zip(lines, bboxes):
+        lw = lbb[2] - lbb[0]
+        lh = lbb[3] - lbb[1]
+        lx = (w - lw) // 2 - lbb[0]
+        ly = cur_y - lbb[1]
+        d.text((lx, ly), ln, font=font, fill=fg_c, stroke_width=2, stroke_fill=st_c)
+        cur_y += lh + 2
+    return out
+
+
+def render_t2061_icon_label(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """Preserve PS2 button icon on TXDT 2061 (h=32; L1/R1 subs 13,21 end at x=63, others at x=22)."""
+    w, h = orig_im.size
+    icon_w = 64 if entry["sub"] in (13, 21) else 22
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    icon_crop = orig_im.crop((0, 0, min(icon_w, w), h))
+    out.paste(icon_crop, (0, 0), icon_crop)
+    d = ImageDraw.Draw(out)
+    avail_w = max(12, w - icon_w - 3)
+    font, tbb = fit_font(entry["en"], FONT_BOLD, avail_w, h - 6, start_size=14, min_size=8, stroke_w=1)
+    th = tbb[3] - tbb[1]
+    d.text((icon_w + 1 - tbb[0], (h - th) // 2 - 1 - tbb[1]), entry["en"], font=font, fill=(255, 240, 245, 255), stroke_width=1, stroke_fill=(0, 0, 0, 255))
+    return out
+
+
+def render_t2145_bowling_bar(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """Slanted red/blue bowling condition bars (TXDT 2145[31..36])."""
+    arr = np.asarray(orig_im).copy()
+    is_red = entry["sub"] in (31, 32, 33)
+    clean_col = arr[9:24, 50, :].copy()
+    arr[:9, :, :] = 0
+    arr[24:, :, :] = 0
+    arr[9:24, 54:456, :] = clean_col[:, None, :]
+    for xr in (slice(42, 54), slice(456, 470)):
+        end_roi = arr[9:24, xr, :]
+        diff = np.abs(end_roi[:, :, :3].astype(int) - clean_col[:, None, :3].astype(int)).max(axis=2)
+        bad = (end_roi[:, :, 3] > 80) & (diff > 40)
+        end_roi[bad] = np.broadcast_to(clean_col[:, None, :], end_roi.shape)[bad]
+    out = Image.fromarray(arr, mode="RGBA")
+    d = ImageDraw.Draw(out)
+    text = entry["en"]
+    stroke_col = (55, 0, 0, 255) if is_red else (0, 12, 65, 255)
+    if entry["sub"] in (33, 36):
+        avail_w = 320
+        font, tbb = fit_font(text, FONT_BOLD, avail_w, 22, start_size=19, min_size=11, stroke_w=2)
+        th = tbb[3] - tbb[1]
+        tx = 128 - tbb[0]
+        ty = 16 - th // 2 - tbb[1]
+    else:
+        avail_w = 380
+        font, tbb = fit_font(text, FONT_BOLD, avail_w, 22, start_size=19, min_size=11, stroke_w=2)
+        tw = tbb[2] - tbb[0]
+        th = tbb[3] - tbb[1]
+        tx = 62 + (avail_w - tw) // 2 - tbb[0]
+        ty = 16 - th // 2 - tbb[1]
+    d.text((tx, ty), text, font=font, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=stroke_col)
+    return out
+
+
+def render_txdt_ui_entry(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """Dispatch TXDT UI entry to its bespoke helper or generic style renderer."""
+    fid = entry["fid"]
+    kind = entry.get("kind", "transparent_text")
+    if fid == 2278:
+        return render_t2278_option_value(orig_im, entry)
+    if fid == 2388:
+        return render_t2388_bonus_banner(orig_im, entry)
+    if fid == 2061 and orig_im.size[1] == 32:
+        return render_t2061_icon_label(orig_im, entry)
+    if fid == 2679 and not _is_solid_black_bg(np.asarray(orig_im)):
+        return render_t2679_block_badge(orig_im, entry)
+    if fid == 2145 and entry["sub"] in (31, 32, 33, 34, 35, 36) and kind in ("button", "tab", "badge", "bar_overlay"):
+        return render_t2145_bowling_bar(orig_im, entry)
+    if kind in ("button", "tab", "badge", "bar_overlay"):
+        return render_button_ui(orig_im, entry)
+    return render_transparent_ui(orig_im, entry)
+
+
 def render_transparent_ui(orig_im: Image.Image, entry: dict) -> Image.Image:
     w, h = orig_im.size
     arr = np.asarray(orig_im)
@@ -460,103 +622,8 @@ def render_transparent_ui(orig_im: Image.Image, entry: dict) -> Image.Image:
         outlined = has_dark_outline(arr)
         glowing = has_soft_glow(arr) and not outlined
 
-    # Special case: TXDT 2278 Option menu values (shared baseline, exact bright/dim alignment, balanced gaps)
-    if entry["fid"] == 2278:
-        sub = entry["sub"]
-        base_sub = sub % 10
-        is_sel = sub < 10
-        text = entry["en"]
-        f_sz = 15 if base_sub == 9 else 17
-        font = get_font(FONT_BOLD, f_sz)
-        tmp_d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-        ref_bb = tmp_d.textbbox((0, 0), "H", font=font)
-        tbb = tmp_d.textbbox((0, 0), text, font=font)
-        if base_sub == 1:
-            x_left = 0      # Normal (sprite origin x=429)
-        elif base_sub == 2:
-            x_left = 46     # Hard (sprite origin x=507 -> screen x=553)
-        else:
-            x_left = 5      # Easy/On/Stereo/Fixed (col 1) & Off/Mono/Always Behind (col 2)
-        x = x_left - tbb[0]
-        y = 12 - (ref_bb[3] - ref_bb[1]) // 2 - ref_bb[1]
-        if is_sel:
-            return draw_glow_text(
-                (w, h), text, font, (x, y),
-                fill=(255, 255, 255, 255),
-                glow_rgb=(175, 215, 255),
-                radius=1.0,
-                glow_strength=1,
-                stroke_w=0,
-            )
-        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(out)
-        d.text((x + 1, y + 1), text, font=font, fill=(10, 15, 28, 220))
-        d.text((x, y), text, font=font, fill=(138, 144, 156, 255))
-        return out
-
-    # Special case: TXDT 2679 vertical tournament bracket badges (Block A..E)
-    if entry["fid"] == 2679 and not solid_black:
-        m = re.search(r"\b([A-E])\b", entry["en"])
-        letter = m.group(1) if m else "A"
-        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(out)
-        # Render crisp bold orange-gold letter (no thick closing stroke!) + vertical B-L-K below
-        f_big = get_font(FONT_BOLD, 18)
-        bb_l = d.textbbox((0, 0), letter, font=f_big)
-        lx = 9 - (bb_l[2] - bb_l[0]) // 2 - bb_l[0]
-        ly = 2 - bb_l[1]
-        d.text((lx + 1, ly + 1), letter, font=f_big, fill=(35, 12, 0, 235))
-        d.text((lx, ly), letter, font=f_big, fill=(255, 205, 45, 255))
-        f_sm = get_font(FONT_BOLD, 10)
-        for idx, ch in enumerate("BLK"):
-            cb = d.textbbox((0, 0), ch, font=f_sm)
-            cx_ch = 9 - (cb[2] - cb[0]) // 2 - cb[0]
-            cy_ch = 23 + idx * 11 - cb[1]
-            d.text((cx_ch + 1, cy_ch + 1), ch, font=f_sm, fill=(35, 12, 0, 235))
-            d.text((cx_ch, cy_ch), ch, font=f_sm, fill=(255, 180, 40, 255))
-        return out
-
-    # Special case: TXDT 2388 fiery orange/gold Bonus menu banners ("Exhibition Match", etc.)
-    if entry["fid"] == 2388:
-        words = entry["en"].split(" ")
-        if "\n" not in entry["en"] and len(words) == 2 and w <= 256 and h >= 96:
-            text_use = words[0] + "\n" + words[1]
-        else:
-            text_use = entry["en"]
-        lines = text_use.split("\n")
-        font, bboxes, total_h = fit_multiline_font(lines, FONT_IMPACT, w - 8, h - 10, start_size=48, min_size=14, line_gap=2, stroke_w=2)
-        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(out)
-        # Active orange items are sub 0..2; inactive gray items are sub 4..6
-        is_inactive = entry["sub"] >= 4
-        fg_c = (195, 195, 195, 255) if is_inactive else (255, 175, 25, 255)
-        st_c = (45, 45, 45, 255) if is_inactive else (140, 25, 0, 255)
-        cy = ((bb[1] + bb[3]) // 2) if bb else (h // 2)
-        cur_y = max(2, min(h - total_h - 2, cy - total_h // 2))
-        for ln, lbb in zip(lines, bboxes):
-            lw = lbb[2] - lbb[0]
-            lh = lbb[3] - lbb[1]
-            lx = (w - lw) // 2 - lbb[0]
-            ly = cur_y - lbb[1]
-            d.text((lx, ly), ln, font=font, fill=fg_c, stroke_width=2, stroke_fill=st_c)
-            cur_y += lh + 2
-        return out
-
     text = entry["en"]
     kind = entry.get("kind", "transparent_text")
-
-    # Preserve PS2 button icon on ALL fid=2061 (h=32; L1/R1 subs 13,21 end at x=63, others at x=22)
-    if entry["fid"] == 2061 and h == 32:
-        icon_w = 64 if entry["sub"] in (13, 21) else 22
-        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        icon_crop = orig_im.crop((0, 0, min(icon_w, w), h))
-        out.paste(icon_crop, (0, 0), icon_crop)
-        d = ImageDraw.Draw(out)
-        avail_w = max(12, w - icon_w - 3)
-        font, tbb = fit_font(text, FONT_BOLD, avail_w, h - 6, start_size=14, min_size=8, stroke_w=1)
-        th = tbb[3] - tbb[1]
-        d.text((icon_w + 1 - tbb[0], (h - th) // 2 - 1 - tbb[1]), text, font=font, fill=(255, 240, 245, 255), stroke_width=1, stroke_fill=(0, 0, 0, 255))
-        return out
 
     # Special multi-line handling (credits 2383 or any '\n' entry)
     if "\n" in text or kind == "credits":
@@ -681,13 +748,7 @@ def render_bar_overlay(orig_im: Image.Image, entry: dict) -> Image.Image:
     out = Image.fromarray(arr, mode="RGBA")
     d = ImageDraw.Draw(out)
     text = entry["en"]
-    # Explicit PS2 button hint tuples for known bottom bars
-    BAR_HINTS_OVERRIDE = {
-        (1134, 0): [("X", "Back"), ("O", "Confirm")],
-        (1134, 2): [("START", "Done")],
-        (1134, 3): [("O", "Confirm")],
-    }
-    tokens = BAR_HINTS_OVERRIDE.get((entry["fid"], entry["sub"]), [])
+    tokens = [tuple(pair) for pair in entry.get("bar_hints", [])]
     if not tokens:
         # Parse hints like "X: Back  O: Confirm", "START: Finish", "O: Confirm", "Square: Help"
         for m in re.finditer(r"(START|SELECT|L1|R1|L2|R2|Square|Triangle|Cross|Circle|X|O)[:\s]+([^/|,]+?)(?=\s{2,}|\s+(?:START|SELECT|L1|R1|Square|Triangle|X|O)\b|$)", text):
@@ -739,45 +800,7 @@ def render_button_ui(orig_im: Image.Image, entry: dict) -> Image.Image:
     arr = np.asarray(orig_im).copy()
     w, h = orig_im.size
 
-    # Slanted red/blue bowling condition bars (2145[31..36]): must run BEFORE bar_overlay!
-    if entry["fid"] == 2145 and entry["sub"] in (31, 32, 33, 34, 35, 36):
-        is_red = entry["sub"] in (31, 32, 33)
-        # Keep clean slanted ribbon ends, erase protruding JP strokes outside y=9..23 and inside ends
-        clean_col = arr[9:24, 50, :].copy()
-        arr[:9, :, :] = 0
-        arr[24:, :, :] = 0
-        arr[9:24, 54:456, :] = clean_col[:, None, :]
-        # Also erase text tips bleeding into x=42..53 and x=456..470 while keeping ribbon silhouette
-        for xr in (slice(42, 54), slice(456, 470)):
-            end_roi = arr[9:24, xr, :]
-            diff = np.abs(end_roi[:, :, :3].astype(int) - clean_col[:, None, :3].astype(int)).max(axis=2)
-            bad = (end_roi[:, :, 3] > 80) & (diff > 40)
-            end_roi[bad] = np.broadcast_to(clean_col[:, None, :], end_roi.shape)[bad]
-        out = Image.fromarray(arr, mode="RGBA")
-        d = ImageDraw.Draw(out)
-        text = entry["en"]
-        stroke_col = (55, 0, 0, 255) if is_red else (0, 12, 65, 255)
-        if entry["sub"] in (33, 36):
-            # Leave left space clear for dynamic digit 1..9
-            avail_w = 320
-            font, tbb = fit_font(text, FONT_BOLD, avail_w, 22, start_size=19, min_size=11, stroke_w=2)
-            th = tbb[3] - tbb[1]
-            tx = 128 - tbb[0]
-            ty = 16 - th // 2 - tbb[1]
-        else:
-            avail_w = 380
-            font, tbb = fit_font(text, FONT_BOLD, avail_w, 22, start_size=19, min_size=11, stroke_w=2)
-            tw = tbb[2] - tbb[0]
-            th = tbb[3] - tbb[1]
-            tx = 62 + (avail_w - tw) // 2 - tbb[0]
-            ty = 16 - th // 2 - tbb[1]
-        d.text((tx, ty), text, font=font, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=stroke_col)
-        return out
-
     # Check special fid overrides before generic bar/button logic
-    if entry["fid"] in (2061, 2679):
-        return render_transparent_ui(orig_im, entry)
-
     kind = entry.get("kind", "button")
     if kind == "bar_overlay":
         return render_bar_overlay(orig_im, entry)
@@ -1139,10 +1162,7 @@ def render_txdt_entry(
             rev_chars.append((f"eye {fid} {payload}", orig_im.crop((0, 0, 260, 32)), new_im.crop((0, 0, 260, 32))))
     elif style == "ui":
         kind = payload.get("kind", "transparent_text")
-        if kind in ("button", "tab", "badge", "bar_overlay"):
-            new_im = render_button_ui(orig_im, payload)
-        else:
-            new_im = render_transparent_ui(orig_im, payload)
+        new_im = render_txdt_ui_entry(orig_im, payload)
         if len(rev_ui_txdt) < 28 and fid in (
             733, 793, 851, 854, 855, 951, 952, 1134, 1359, 1536, 1696,
             2061, 2145, 2168, 2169, 2278, 2383, 2388, 2679, 2691, 2707, 2712, 2715,

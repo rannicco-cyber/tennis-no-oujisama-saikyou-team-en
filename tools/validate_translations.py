@@ -13,12 +13,16 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
-import merge_elf_u16
 
 JP_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]")
 FMT_RE = re.compile(r"%[-+0-9.*]*[sdxXufc%]")
 # Intentional Japanese particle-space / suffix-omission entries verified against ELF assembly
 INTENTIONAL_EMPTY_ELF = {"ELF_0511", "ELF_0512", "ELF_0520", "ELF_1109"}
+# Concise leader-skill overrides originally applied during u16 merge (tracked for transparency)
+LEADER_SKILL_CONCISE_OVERRIDE_IDS = (
+    "U16_0399", "U16_0400", "U16_0402", "U16_0413", "U16_0463", "U16_0467", "U16_0493",
+    "U16_0496", "U16_0516", "U16_0523", "U16_0550", "U16_0568", "U16_0580", "U16_0585",
+)
 
 
 def validate_translations(report_path: str = None) -> dict:
@@ -182,7 +186,7 @@ def validate_translations(report_path: str = None) -> dict:
         errors.append(f"Graphics JSON validation errors: {len(gfx_bad)} (e.g. {gfx_bad[:5]})")
 
     manual_overrides = {
-        "leader_skill_concise_overrides": sorted(merge_elf_u16.LEADER_SKILL_CONCISE_OVERRIDES.keys()),
+        "leader_skill_concise_overrides": list(LEADER_SKILL_CONCISE_OVERRIDE_IDS),
         "intentional_blank_or_space_elf": sorted(INTENTIONAL_EMPTY_ELF),
     }
 

@@ -27,5 +27,11 @@ jobs:
       - name: Synthetic TXDT/JPFL/ENCD codec round-trip test (no ISO)
         run: python -O tools/gfx_codec.py --no-iso
 
+      - name: Synthetic ELF relocation, KSTS, and PROJECT.BIN tests (no ISO)
+        run: python -O tools/test_pipeline.py
+
+      - name: MIPS R5900 emulator tests for JPFL interpolator (no ISO)
+        run: python -O tools/test_jpfl_interp.py
+
       - name: Run test runner (reports skipped ISO stages)
         run: python -O tools/run_tests.py

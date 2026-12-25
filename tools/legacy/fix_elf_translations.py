@@ -3,7 +3,9 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _HERE)
+sys.path.insert(0, os.path.dirname(_HERE))
 import common
 
 ELF_STRS_PATH = os.path.join(common.TRANS_DIR, "elf_strings.json")

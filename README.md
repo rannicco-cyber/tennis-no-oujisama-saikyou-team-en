@@ -42,12 +42,10 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 
 ## 3-Stage Architecture
 
-### Stage 1: Extraction & Translation
-- `tools/extract.py`, `tools/extract_elf_u16.py`, `tools/gfx_catalog.py` — extract ELF, `KSTS`, and texture catalogs
-- `tools/retranslate_llm_workflow.py`, `tools/merge_llm_retrans.py` — resumable LLM localization workflow (**requires the Antigravity `run_workflow` agent harness**, which provides `agent`, `log`, `phase`, and `WORKSPACES`; not runnable as plain Python) and strict merger replacing legacy machine translation across all `ELF SJIS` and `KSTS` strings (committed JSON outputs in `translation/` make ISO builds completely offline and reproducible)
-- `tools/translate_elf.py`, `tools/translate_ksts.py`, `tools/merge_elf_u16.py`, `tools/merge_rem_ksts.py`, `tools/fix_elf_translations.py`, `tools/rewrap_ksts.py` — legacy extraction/translation helpers and exact-width VWF line wrapper
+### Stage 1: Extraction & Translation (archived in `tools/legacy/`)
+- All committed text and graphics JSONs under `translation/` are already generated; none of the scripts in `tools/legacy/` are needed to build or verify the ISO (see [`tools/legacy/README.md`](tools/legacy/README.md))
 - `translation/jp_allowlist.json` — explicit allowlist of string IDs permitted to keep Japanese characters during strict validation
-- `tools/gfx_render.py` — renders patched `TXDT` / `JPFL` textures atomically via `translation/gfx_patched.tmp/` (swapping in only after completion), reading data-driven strip overlays from `translation/gfx/ui_jpfl.json`, and writes `_render_manifest.json` fingerprinting input JSONs, `tools/gfx_render.py` + `tools/gfx_codec.py`, font file SHA-256s, and Pillow/NumPy versions
+- `tools/gfx_render.py` — renders patched `TXDT` / `JPFL` textures atomically via `translation/gfx_patched.tmp/` (swapping in only after completion), reading data-driven strip overlays from `translation/gfx/ui_jpfl.json` and bar hints from `translation/gfx/ui_txdt.json`, and writes `_render_manifest.json` fingerprinting input JSONs, `tools/gfx_render.py` + `tools/gfx_codec.py`, font file SHA-256s, and Pillow/NumPy versions
 
 ### Stage 2: Reconstruction
 - `tools/jpfl_interp_patch.py` — generates and self-tests the 60 FPS `JPFL` MIPS R5900 code cave & 13 hooks
@@ -56,7 +54,9 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 ### Stage 3: Verification & Release
 - `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); writes `build/translation_report.json` and exits nonzero on any missing, empty, format-mismatched, or non-allowlisted Japanese entries
 - `tools/verify_iso.py` — verifies ISO9660 tree, UDF 1.02 CRCs/checksums, source hashes, ELF/PH[1] pointers & hooks, strict zero Japanese leftovers across ELF SJIS / `u16` / `KSTS`, all patched graphics, and SHA-256 identity of all untouched files
-- `tools/run_tests.py` — single-command test runner invoking Stage 3 checks (GitHub Actions CI runs `validate_translations.py`, `jpfl_interp_patch.py --no-iso`, `gfx_codec.py --no-iso`, and `run_tests.py` on every push/PR without requiring the ISO)
+- `tools/test_pipeline.py` — offline synthetic unit tests for ELF SJIS relocation (8-byte slot cap, `data_ptrs`, shared `lui`), `parse_ksts`/`rebuild_ksts` (`0x03xxxxxx` bytecode ref heuristic, 8- and 9-offset formats), and `parse_project_bin`
+- `tools/test_jpfl_interp.py` — offline MIPS R5900 emulator unit tests exercising the real assembled 60 FPS `JPFL` interpolator (step/lerp math, guards, linked-list walk, hash-collision probing, slot reuse/eviction, ABI preservation)
+- `tools/run_tests.py` — single-command test runner invoking Stage 3 checks (GitHub Actions CI runs `validate_translations.py`, `jpfl_interp_patch.py --no-iso`, `gfx_codec.py --no-iso`, `test_pipeline.py`, `test_jpfl_interp.py`, and `run_tests.py` on every push/PR without requiring the ISO)
 - `tools/make_xdelta.py` — builds (verifying the full source ISO SHA-256 by default) and zero-flag round-trip verifies an `xdelta3` release patch + `SHA256SUMS.txt`
 - [`docs/PCSX2_TEST_REPORT.md`](docs/PCSX2_TEST_REPORT.md) — recorded PCSX2 gameplay and visual verification results
 

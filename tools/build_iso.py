@@ -83,13 +83,8 @@ def vaddr_hi(va: int) -> int:
     return ((va >> 16) + (1 if (va & 0x8000) else 0)) & 0xFFFF
 
 
-def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
-    elf = bytearray(orig_elf)
-    with open(ELF_STRS_PATH, encoding="utf-8") as f:
-        elf_strs = json.load(f)
-    with open(ELF_TR_PATH, encoding="utf-8") as f:
-        elf_tr = json.load(f)
-
+def relocate_elf_strings(elf: bytearray, elf_strs: list, elf_tr: dict, tables: dict):
+    """Write in-place ELF SJIS strings and relocate overflowing ones within capped 8-byte slots."""
     # Track shared lui instructions across all code_refs
     lui_users = defaultdict(set)
     for x in elf_strs:
@@ -122,7 +117,7 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
             reloc.append((x, en_bytes))
             free_intervals.append((slot_start, slot_end))
 
-    # Zero all vacated/trailing bytes (never touch anything outside safe_slot_bytes!)
+    # Zero all vacated/trailing bytes (never touch anything outside capped 8-byte slot!)
     for s, e in free_intervals:
         elf[s:e] = b"\x00" * (e - s)
 
@@ -196,6 +191,19 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
                 struct.pack_into("<I", elf, lui_off, (w_lui & 0xFFFF0000) | new_hi)
             struct.pack_into("<I", elf, addiu_off, (w_add & 0xFFFF0000) | new_lo)
 
+    leftover_slack = sum(e - s for s, e in pool)
+    return reloc_map, len(in_place), len(reloc), leftover_slack
+
+
+def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
+    elf = bytearray(orig_elf)
+    with open(ELF_STRS_PATH, encoding="utf-8") as f:
+        elf_strs = json.load(f)
+    with open(ELF_TR_PATH, encoding="utf-8") as f:
+        elf_tr = json.load(f)
+
+    reloc_map, n_in_place, n_reloc, leftover_slack = relocate_elf_strings(elf, elf_strs, elf_tr, tables)
+
     # Patch VWF space (0x0000) left_bearing byte at v=0x0048EBC0 (f=0x38EC40) from 20 -> EN_SPACE_WIDTH
     vwf_space_off = common.v2f(common.VWF_TABLE_VADDR)
     common.check(elf[vwf_space_off] == common.ORIG_SPACE_WIDTH, f"Unexpected VWF space width: {elf[vwf_space_off]}")
@@ -211,9 +219,8 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         print(f"  [ELF-FONT] 0x{va:08X}: 0x{orig_w:08X} -> 0x{new_w:08X} ({label})")
 
     common.check(len(elf) == common.ELF_EXPECTED_SIZE, f"Unexpected patched ELF base size: {len(elf)} != {common.ELF_EXPECTED_SIZE}")
-    leftover_slack = sum(e - s for s, e in pool)
     print(
-        f"[ELF-PATCH] In-place={len(in_place)}, Relocated={len(reloc)}, "
+        f"[ELF-PATCH] In-place={n_in_place}, Relocated={n_reloc}, "
         f"Unused slack remaining={leftover_slack} bytes, "
         f"VWF space={common.ORIG_SPACE_WIDTH}->{common.EN_SPACE_WIDTH}, "
         f"font_patches={len(font_patches)}"

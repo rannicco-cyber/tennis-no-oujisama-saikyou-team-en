@@ -917,7 +917,17 @@
     "jp": "戻る / 決定",
     "en": "Back / Confirm",
     "kind": "bar_overlay",
-    "note": "bottom-right of 640x448 footer bar: blue Cross icon before 'Back', red Circle icon before 'Confirm'"
+    "note": "bottom-right of 640x448 footer bar: blue Cross icon before 'Back', red Circle icon before 'Confirm'",
+    "bar_hints": [
+      [
+        "X",
+        "Back"
+      ],
+      [
+        "O",
+        "Confirm"
+      ]
+    ]
   },
   {
     "fid": 1134,
@@ -927,7 +937,13 @@
     "jp": "決定終了",
     "en": "Done",
     "kind": "bar_overlay",
-    "note": "bottom-right of 640x448 footer bar: gray START triangle icon before 'Done'"
+    "note": "bottom-right of 640x448 footer bar: gray START triangle icon before 'Done'",
+    "bar_hints": [
+      [
+        "START",
+        "Done"
+      ]
+    ]
   },
   {
     "fid": 1134,
@@ -937,7 +953,13 @@
     "jp": "決定",
     "en": "Confirm",
     "kind": "bar_overlay",
-    "note": "bottom-right of 640x448 footer bar: red Circle icon before 'Confirm'"
+    "note": "bottom-right of 640x448 footer bar: red Circle icon before 'Confirm'",
+    "bar_hints": [
+      [
+        "O",
+        "Confirm"
+      ]
+    ]
   },
   {
     "fid": 1359,
