@@ -309,7 +309,7 @@ def encode_ps2_tex(
     """Encode PIL RGBA image back into matching PS2 pixel & CLUT blocks (preserving 0x30 headers)."""
     pw, ph, _, _, psm = struct.unpack_from("<HHHBb", orig_pblk_raw, 0)
     cw, ch, _, _, cpsm = struct.unpack_from("<HHHBb", orig_cblk_raw, 0)
-    assert cpsm == 0, f"Unexpected CLUT PSM {cpsm}"
+    common.check(cpsm == 0, f"Unexpected CLUT PSM {cpsm}")
 
     # Pad into exact (pw, ph) canvas (if img is cropped to w x h)
     canvas = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
@@ -424,7 +424,7 @@ def parse_jpfl(data: bytes) -> dict:
     n_tex = struct.unpack_from("<I", data, 8)[0]
     ptrs = list(struct.unpack_from("<7I", data, 0x20))
     tbl_off = ptrs[2] & 0x7FFFFFFF
-    assert tbl_off == 0x40, f"Unexpected JPFL tbl_off 0x{tbl_off:X}"
+    common.check(tbl_off == 0x40, f"Unexpected JPFL tbl_off 0x{tbl_off:X}")
     tex_end = min((p & 0x7FFFFFFF) for p in (ptrs[0], ptrs[1], ptrs[3], ptrs[4]) if (p & 0x80000000))
 
     subs = []
@@ -525,6 +525,97 @@ def rebuild_jpfl(
     return bytes(out)
 
 
+def _self_test_synthetic() -> None:
+    """Offline codec round-trip test requiring no PS2 ISO."""
+    rng = np.random.default_rng(42)
+    # 1. ENCD round-trip across edge cases
+    for label, sample in (
+        ("empty", b""),
+        ("uniform", b"\x5A" * 500),
+        ("alternating", b"\x00\xFF" * 200),
+        ("long_runs", bytes([1]) * 300 + bytes([2]) * 1 + bytes([3]) * 127 + bytes(range(100))),
+        ("random", rng.integers(0, 256, size=1024, dtype=np.uint8).tobytes()),
+    ):
+        enc = encode_encd(sample)
+        dec = decode_encd(enc)
+        common.check(dec == sample, f"ENCD round-trip failed for {label}")
+
+    # 2. CSM1 swizzle involution
+    pal = np.arange(256 * 4, dtype=np.uint8).reshape((256, 4))
+    common.check(np.array_equal(csm1_swizzle(csm1_swizzle(pal)), pal), "CSM1 swizzle is not an involution")
+
+    # 3. Synthetic 8-bit (PSM=19) and 4-bit (PSM=20) texture encode/decode + TXDT/JPFL containers
+    grad = np.zeros((32, 32, 4), dtype=np.uint8)
+    for y in range(32):
+        for x in range(32):
+            grad[y, x] = (x * 8, y * 8, (x + y) * 4, 0 if (x + y) < 8 else min(255, y * 8 + 7))
+    im_syn = Image.fromarray(grad, mode="RGBA")
+
+    def make_hdr(w: int, h: int, psm: int) -> bytes:
+        return struct.pack("<HHHBb", w, h, 0, 0, psm) + b"\x00" * (0x30 - 8)
+
+    p8_hdr = make_hdr(32, 32, 19)
+    c8_hdr = make_hdr(16, 16, 0)
+    p8_raw = p8_hdr + bytes(32 * 32)
+    c8_raw = c8_hdr + bytes(256 * 4)
+    p8_enc, c8_enc = encode_ps2_tex(im_syn, p8_raw, c8_raw, p_was_encd=True, c_was_encd=True)
+    im8, meta8 = decode_ps2_tex(decode_encd(p8_enc), decode_encd(c8_enc), 32, 32)
+    common.check(meta8["psm"] == 19 and im8.size == (32, 32), f"PSM19 decode mismatch: {meta8}")
+    err8 = np.abs(np.asarray(im_syn, dtype=np.int16) - np.asarray(im8, dtype=np.int16)).mean()
+    common.check(err8 < 8.0, f"PSM19 round-trip mean error too high: {err8:.2f}")
+
+    p4_hdr = make_hdr(32, 32, 20)
+    c4_hdr = make_hdr(16, 1, 0)
+    p4_raw = p4_hdr + bytes((32 * 32) // 2)
+    c4_raw = c4_hdr + bytes(16 * 4)
+    p4_enc, c4_enc = encode_ps2_tex(im_syn, p4_raw, c4_raw, p_was_encd=True, c_was_encd=True)
+    im4, meta4 = decode_ps2_tex(decode_encd(p4_enc), decode_encd(c4_enc), 32, 32)
+    common.check(meta4["psm"] == 20 and im4.size == (32, 32), f"PSM20 decode mismatch: {meta4}")
+
+    # Synthetic TXDT container (1 sub-texture)
+    txdt = bytearray(struct.pack("<4sI", b"TXDT", 1))
+    txdt.extend(b"\x00" * 24)
+    _pad16(txdt)
+    poff = len(txdt)
+    txdt.extend(p8_enc)
+    _pad16(txdt)
+    coff = len(txdt)
+    txdt.extend(c8_enc)
+    _pad16(txdt)
+    struct.pack_into("<IIffII", txdt, 8, 32, 32, 1.0, 1.0, poff, coff)
+    pt = parse_txdt(bytes(txdt))
+    rt_txdt = rebuild_txdt(pt, {0: im_syn})
+    pt2 = parse_txdt(rt_txdt)
+    common.check(pt2["n_sub"] == 1 and pt2["subs"][0]["w"] == 32, "Synthetic TXDT round-trip failed")
+
+    # Synthetic JPFL container (1 sub-texture + tail pointer + raw_clut_overrides)
+    jpfl = bytearray(0x40)
+    struct.pack_into("<4sII", jpfl, 0, b"JPFL", 0, 1)
+    jpfl.extend(b"\x00" * 8)
+    _pad16(jpfl)
+    jp_poff = len(jpfl)
+    jpfl.extend(p4_enc)
+    _pad16(jpfl)
+    jp_coff = len(jpfl)
+    jpfl.extend(c4_enc)
+    _pad16(jpfl)
+    tex_end = len(jpfl)
+    tail = b"TAIL1234"
+    jpfl.extend(tail)
+    struct.pack_into("<II", jpfl, 0x40, jp_poff - 0x40, jp_coff - 0x40)
+    struct.pack_into("<7I", jpfl, 0x20, tex_end | 0x80000000, 0, 0x40, 0, 0, 0, 0)
+    pj = parse_jpfl(bytes(jpfl))
+    rt_jpfl = rebuild_jpfl(pj, {0: im_syn})
+    pj2 = parse_jpfl(rt_jpfl)
+    common.check(pj2["n_tex"] == 1 and pj2["tail"] == tail, "Synthetic JPFL replace round-trip failed")
+    override_clut = bytearray(decode_encd(c4_enc))
+    override_clut[0x33] = 0x80
+    rt_jpfl_ov = rebuild_jpfl(pj, {}, raw_clut_overrides={0: bytes(override_clut)})
+    pj3 = parse_jpfl(rt_jpfl_ov)
+    common.check(pj3["subs"][0]["c_raw"][0x33] == 0x80 and pj3["tail"] == tail, "Synthetic JPFL raw_clut_overrides failed")
+    print(f"[CODEC] Synthetic self-tests PASS (ENCD, CSM1, PSM19 err={err8:.2f}, PSM20, TXDT, JPFL)!")
+
+
 def _self_test():
     scratch = os.path.join(common.WORK_DIR, "codec_test")
     os.makedirs(scratch, exist_ok=True)
@@ -551,14 +642,14 @@ def _self_test():
                 p = parse_txdt(data)
                 rebuilt = rebuild_txdt(p, {})
                 p2 = parse_txdt(rebuilt)
-                assert p2["n_sub"] == p["n_sub"]
+                common.check(p2["n_sub"] == p["n_sub"], f"TXDT fid={fid} n_sub mismatch")
                 txdt_ok += 1
             else:
                 p = parse_jpfl(data)
                 rebuilt = rebuild_jpfl(p, {})
                 p2 = parse_jpfl(rebuilt)
-                assert p2["n_tex"] == p["n_tex"]
-                assert p2["tail"] == p["tail"]
+                common.check(p2["n_tex"] == p["n_tex"], f"JPFL fid={fid} n_tex mismatch")
+                common.check(p2["tail"] == p["tail"], f"JPFL fid={fid} tail mismatch")
                 jpfl_ok += 1
 
         print(f"[CODEC] Null-op round-trip: TXDT {txdt_ok}/2072 OK, JPFL {jpfl_ok}/76 OK!")
@@ -570,8 +661,8 @@ def _self_test():
             p = parse_txdt(data)
             s = p["subs"][0]
             # Exact ENCD re-encode test
-            assert decode_encd(encode_encd(s["p_raw"])) == s["p_raw"]
-            assert decode_encd(encode_encd(s["c_raw"])) == s["c_raw"]
+            common.check(decode_encd(encode_encd(s["p_raw"])) == s["p_raw"], f"ENCD p_raw mismatch fid={fid}")
+            common.check(decode_encd(encode_encd(s["c_raw"])) == s["c_raw"], f"ENCD c_raw mismatch fid={fid}")
             encd_checked += 1
 
             orig_im, _ = decode_ps2_tex(s["p_raw"], s["c_raw"], s["w"], s["h"])
@@ -598,7 +689,7 @@ def _self_test():
         orig_im, _ = decode_ps2_tex(s["p_raw"], s["c_raw"], s["w"], s["h"])
         rebuilt = rebuild_jpfl(p, {17: orig_im})
         p2 = parse_jpfl(rebuilt)
-        assert p2["tail"] == p["tail"]
+        common.check(p2["tail"] == p["tail"], "JPFL fid=459 tail mismatch")
         rt_im, _ = decode_ps2_tex(p2["subs"][17]["p_raw"], p2["subs"][17]["c_raw"])
         diff = np.abs(np.asarray(orig_im, dtype=np.int16) - np.asarray(rt_im, dtype=np.int16))
         print(f"[CODEC] JPFL fid=459[17] round-trip: max_err={diff.max()}, mean_err={diff.mean():.3f}, size {len(data)}->{len(rebuilt)}")
@@ -611,4 +702,10 @@ def _self_test():
 
 
 if __name__ == "__main__":
-    _self_test()
+    import argparse
+    ap = argparse.ArgumentParser(description="Run PS2 TXDT/JPFL/ENCD codec round-trip self-tests.")
+    ap.add_argument("--no-iso", action="store_true", help="Run only synthetic offline self-tests without reading the ISO")
+    args = ap.parse_args()
+    _self_test_synthetic()
+    if not args.no_iso:
+        _self_test()

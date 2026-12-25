@@ -244,8 +244,8 @@ def build_jpfl_interp_blob() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:
     # hook_place_apply(a0=sprite_list, a1=new_mat, a2=new_cx, a3=char_id)
     # Called from 0x00301E00 where caller's s5 = MovieClip*.
     # Frame size: 80 bytes (16-byte aligned).
-    #   sp+0x00..0x37: sd ra, s0..s6
-    #   sp+0x38: f32 step
+    #   sp+0x00..0x3F: sd ra, s0..s6
+    #   sp+0x40: f32 step
     # ------------------------------------------------------------------
     a.label("hook_place_apply")
     a.addiu(SP, SP, -80)
@@ -522,7 +522,7 @@ def build_jpfl_interp_blob() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:
     return blob, patches
 
 
-def _self_test() -> None:
+def _self_test(check_iso: bool = True) -> None:
     blob, patches = build_jpfl_interp_blob()
     n = len(blob) // 4
     words = struct.unpack(f"<{n}I", blob)
@@ -552,17 +552,24 @@ def _self_test() -> None:
     _check([d for _, d in sp_adds] == [-80, 80, -96, 96], f"Unexpected SP deltas: {sp_adds}")
     print(f"[JPFL-INTERP] Verified all branches, jumps, and stack frames: {[(hex(p), d) for p, d in sp_adds]}")
 
-    # Verify all 13 hook original words match SLPM_656.80
-    import os, sys
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import common
-    elf = common.read_iso_file(common.ORIG_ISO, "/SLPM_656.80;1")
-    for va, orig_w, new_w, lbl in patches:
-        got = struct.unpack_from("<I", elf, _v2f(va))[0]
-        _check(got == orig_w, f"Hook mismatch @ 0x{va:08X} ({lbl}): got 0x{got:08X}, expected 0x{orig_w:08X}")
-        print(f"  hook 0x{va:08X}: 0x{orig_w:08X} -> 0x{new_w:08X} ({lbl})")
+    if check_iso:
+        # Verify all 13 hook original words match SLPM_656.80
+        import os, sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import common
+        elf = common.read_iso_file(common.ORIG_ISO, "/SLPM_656.80;1")
+        for va, orig_w, new_w, lbl in patches:
+            got = struct.unpack_from("<I", elf, _v2f(va))[0]
+            _check(got == orig_w, f"Hook mismatch @ 0x{va:08X} ({lbl}): got 0x{got:08X}, expected 0x{orig_w:08X}")
+            print(f"  hook 0x{va:08X}: 0x{orig_w:08X} -> 0x{new_w:08X} ({lbl})")
+    else:
+        print(f"[JPFL-INTERP] Skipped ORIG_ISO hook-word check (--no-iso); {len(patches)} patch descriptors built.")
     print("[JPFL-INTERP] ALL SELF-TESTS PASSED!")
 
 
 if __name__ == "__main__":
-    _self_test()
+    import argparse
+    ap = argparse.ArgumentParser(description="Build and verify the JPFL 60 FPS MIPS interpolator blob.")
+    ap.add_argument("--no-iso", action="store_true", help="Skip verifying hook original words against the source ISO")
+    args = ap.parse_args()
+    _self_test(check_iso=not args.no_iso)

@@ -8,6 +8,8 @@ build/
 
 # Generated binary graphics (rebuild with: py tools/gfx_render.py)
 translation/gfx_patched/
+translation/gfx_patched.tmp/
+translation/gfx_patched.old/
 
 # Python bytecode / caches
 __pycache__/

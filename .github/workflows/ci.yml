@@ -1,0 +1,31 @@
+name: Offline Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate translation JSONs
+        run: python -O tools/validate_translations.py
+
+      - name: Build and self-test JPFL 60 FPS MIPS blob (no ISO)
+        run: python -O tools/jpfl_interp_patch.py --no-iso
+
+      - name: Synthetic TXDT/JPFL/ENCD codec round-trip test (no ISO)
+        run: python -O tools/gfx_codec.py --no-iso
+
+      - name: Run test runner (reports skipped ISO stages)
+        run: python -O tools/run_tests.py

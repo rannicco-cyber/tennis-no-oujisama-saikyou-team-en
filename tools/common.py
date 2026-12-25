@@ -154,6 +154,102 @@ def resolve_font_path(candidates: List[str]) -> str:
     )
 
 
+GFX_INPUT_JSONS = ("characters.json", "moves.json", "profiles.json", "ui_jpfl.json", "ui_txdt.json")
+FONT_DEFAULTS = {
+    "bold": ["segoeuib.ttf", "DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"],
+    "arial_bold": ["arialbd.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf"],
+    "impact": ["impact.ttf", "DejaVuSans-Bold.ttf"],
+    "condensed": ["bahnschrift.ttf", "DejaVuSansCondensed-Bold.ttf", "DejaVuSans-Bold.ttf"],
+    "verdana_bold": ["verdanab.ttf", "DejaVuSans-Bold.ttf"],
+}
+RENDER_MANIFEST_NAME = "_render_manifest.json"
+
+
+def compute_gfx_inputs_fingerprint(gfx_dir: Optional[str] = None) -> dict:
+    """Fingerprint translation/gfx JSONs, resolved font file hashes, and Pillow/NumPy versions."""
+    gfx_dir = gfx_dir or os.path.join(TRANS_DIR, "gfx")
+    gfx_json_sha256: Dict[str, str] = {}
+    for fname in GFX_INPUT_JSONS:
+        p = os.path.join(gfx_dir, fname)
+        check(os.path.isfile(p), f"Missing graphics translation JSON: {p}", FileNotFoundError)
+        gfx_json_sha256[fname] = sha256_file(p)
+
+    fonts_cfg = CONFIG.get("fonts", {})
+    fonts: Dict[str, Dict[str, str]] = {}
+    font_sha256_only: Dict[str, str] = {}
+    for role, default_cands in FONT_DEFAULTS.items():
+        p = resolve_font_path(fonts_cfg.get(role, default_cands))
+        h = sha256_file(p)
+        fonts[role] = {
+            "filename": os.path.basename(p),
+            "path": p,
+            "sha256": h,
+        }
+        font_sha256_only[role] = h
+
+    pil_ver: Optional[str]
+    np_ver: Optional[str]
+    try:
+        import PIL
+        pil_ver = PIL.__version__
+    except Exception:
+        pil_ver = None
+    try:
+        import numpy
+        np_ver = numpy.__version__
+    except Exception:
+        np_ver = None
+
+    packages = {"Pillow": pil_ver, "numpy": np_ver}
+    canonical = json.dumps(
+        {
+            "gfx_json_sha256": gfx_json_sha256,
+            "font_sha256": font_sha256_only,
+            "packages": packages,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return {
+        "combined_sha256": sha256_bytes(canonical),
+        "gfx_json_sha256": gfx_json_sha256,
+        "fonts": fonts,
+        "packages": packages,
+    }
+
+
+def verify_gfx_render_manifest(patched_dir: str, gfx_dir: Optional[str] = None) -> dict:
+    """Verify patched graphics render manifest exists and matches current inputs/fonts/packages."""
+    manifest_path = os.path.join(patched_dir, RENDER_MANIFEST_NAME)
+    check(
+        os.path.isfile(manifest_path),
+        f"Missing graphics render manifest: {manifest_path}. Run: py tools\\gfx_render.py",
+        RuntimeError,
+    )
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        rendered = json.load(f)
+    current = compute_gfx_inputs_fingerprint(gfx_dir=gfx_dir)
+    if rendered.get("combined_sha256") != current["combined_sha256"]:
+        diffs: List[str] = []
+        old_jsons = rendered.get("gfx_json_sha256", {})
+        for fname, h in current["gfx_json_sha256"].items():
+            if old_jsons.get(fname) != h:
+                diffs.append(f"json:{fname}")
+        old_fonts = rendered.get("fonts", {})
+        for role, info in current["fonts"].items():
+            if old_fonts.get(role, {}).get("sha256") != info["sha256"]:
+                diffs.append(f"font:{role} ({old_fonts.get(role, {}).get('filename')} -> {info['filename']})")
+        old_pkgs = rendered.get("packages", {})
+        for pkg, ver in current["packages"].items():
+            if old_pkgs.get(pkg) != ver:
+                diffs.append(f"pkg:{pkg} ({old_pkgs.get(pkg)} -> {ver})")
+        detail = ", ".join(diffs) if diffs else "combined_sha256 mismatch"
+        raise RuntimeError(
+            f"Stale graphics in {patched_dir} ({detail}). Re-render with: py tools\\gfx_render.py"
+        )
+    return current
+
+
 def load_jp_allowlist() -> Dict[str, set]:
     if not os.path.exists(JP_ALLOWLIST_PATH):
         return {"elf_sjis": set(), "elf_u16": set(), "ksts": set()}

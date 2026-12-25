@@ -1,7 +1,9 @@
 import argparse
+import datetime
 import json
 import os
 import re
+import shutil
 import sys
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
@@ -912,41 +914,265 @@ def save_ba_sheet(pairs: List[Tuple[str, Image.Image, Image.Image]], path: str, 
     sh.save(path)
 
 
-def main():
-    ap = argparse.ArgumentParser(description="Render translated TXDT/JPFL graphics into translation/gfx_patched/.")
-    ap.add_argument("--orig-iso", default=common.ORIG_ISO, help="Path to original Japanese v2.01 ISO")
-    args = ap.parse_args()
-    orig_iso = os.path.abspath(args.orig_iso)
-    common.check(os.path.isfile(orig_iso), f"Missing original ISO: {orig_iso}", FileNotFoundError)
+def render_strip_overlay(orig_im: Image.Image, payload: dict) -> Image.Image:
+    """Apply declarative erase strips and fitted labels from ui_jpfl.json['strip_overlay']."""
+    spec = payload["strip_overlay"]
+    arr_b = np.asarray(orig_im).copy()
+    for op_spec in spec.get("erases", []):
+        x0, y0, x1, y1 = op_spec["rect"]
+        mode = op_spec["mode"]
+        if mode == "col":
+            col = arr_b[y0:y1, op_spec["src_x"], :].copy()
+            arr_b[y0:y1, x0:x1, :] = col[:, None, :]
+        elif mode == "col_opaque":
+            col = arr_b[y0:y1, op_spec["src_x"], :3].copy()
+            roi = arr_b[y0:y1, x0:x1]
+            op = roi[:, :, 3] > op_spec["alpha_gt"]
+            roi[op, :3] = np.broadcast_to(col[:, None, :], roi.shape[:2] + (3,))[op]
+            arr_b[y0:y1, x0:x1] = roi
+        elif mode == "median_opaque":
+            sx0, sx1 = op_spec["src_x_range"]
+            col = np.median(arr_b[y0:y1, sx0:sx1, :3], axis=1).astype(np.uint8)
+            roi = arr_b[y0:y1, x0:x1]
+            op = roi[:, :, 3] > op_spec["alpha_gt"]
+            roi[op, :3] = np.broadcast_to(col[:, None, :], roi.shape[:2] + (3,))[op]
+            arr_b[y0:y1, x0:x1] = roi
+        elif mode == "zero":
+            arr_b[y0:y1, x0:x1, :] = 0
+        elif mode == "lerp_rgb":
+            c_l = arr_b[y0:y1, x0, :3].astype(np.float32)
+            c_r = arr_b[y0:y1, x1, :3].astype(np.float32)
+            t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
+            arr_b[y0:y1, x0:x1, :3] = np.clip(c_l[:, None, :] * (1.0 - t) + c_r[:, None, :] * t, 0, 255).astype(np.uint8)
+        elif mode == "solid":
+            r, g, b, a = op_spec["rgba"]
+            arr_b[y0:y1, x0:x1, :3] = (r, g, b)
+            arr_b[y0:y1, x0:x1, 3] = a
+        else:
+            raise ValueError(f"Unknown strip_overlay erase mode: {mode!r}")
 
-    os.makedirs(PATCHED_DIR, exist_ok=True)
-    os.makedirs(REVIEW_DIR, exist_ok=True)
+    new_im = Image.fromarray(arr_b, mode="RGBA")
+    labels = spec.get("labels", [])
+    if not labels:
+        return new_im
 
-    # Clear old patched bins so rebuilds are deterministic
-    for fn in os.listdir(PATCHED_DIR):
-        os.remove(os.path.join(PATCHED_DIR, fn))
+    en_lines = payload["en"].split("\n")
+    draw = ImageDraw.Draw(new_im)
+    for lbl in labels:
+        txt = lbl["text"]
+        if txt == "$LINE0":
+            txt = en_lines[0]
+        elif txt == "$LINE1":
+            txt = en_lines[1] if len(en_lines) > 1 else ""
+        if not txt:
+            continue
+        sw = lbl.get("stroke_w", 0)
+        f_l, bb_l = fit_font(
+            txt, FONT_BOLD, lbl["max_w"], lbl["max_h"],
+            start_size=lbl["start_size"], min_size=lbl["min_size"], stroke_w=sw,
+        )
+        tw = bb_l[2] - bb_l[0]
+        th = bb_l[3] - bb_l[1]
+        align = lbl["align"]
+        if align == "left":
+            lx = lbl["x"] - bb_l[0]
+        elif align == "center":
+            lx = lbl["x"] - tw // 2 - bb_l[0]
+        elif align == "center_box":
+            lx = lbl["box_x0"] + (lbl["box_w"] - tw) // 2 - bb_l[0]
+        elif align == "right":
+            lx = lbl["x"] - tw - bb_l[0]
+        else:
+            raise ValueError(f"Unknown strip_overlay label align: {align!r}")
+        ly = lbl["cy"] - th // 2 - bb_l[1]
+        if "shadow_offset" in lbl:
+            dx, dy = lbl["shadow_offset"]
+            draw.text((lx + dx, ly + dy), txt, font=f_l, fill=tuple(lbl["shadow_fill"]))
+        if sw > 0:
+            draw.text((lx, ly), txt, font=f_l, fill=tuple(lbl["fill"]), stroke_width=sw, stroke_fill=tuple(lbl["stroke_fill"]))
+        else:
+            draw.text((lx, ly), txt, font=f_l, fill=tuple(lbl["fill"]))
+    return new_im
 
-    moves = json.load(open(os.path.join(GFX_DIR, "moves.json"), encoding="utf-8"))
-    profiles = json.load(open(os.path.join(GFX_DIR, "profiles.json"), encoding="utf-8"))
-    chars = json.load(open(os.path.join(GFX_DIR, "characters.json"), encoding="utf-8"))
-    ui_txdt = json.load(open(os.path.join(GFX_DIR, "ui_txdt.json"), encoding="utf-8"))
-    ui_jpfl = json.load(open(os.path.join(GFX_DIR, "ui_jpfl.json"), encoding="utf-8"))
 
-    # Group replacements by (kind, fid) -> {sub_idx: PIL.Image}
+def render_j448_bar(orig_im: Image.Image, payload: dict) -> Image.Image:
+    """Preserve metallic frame & Square button icon on J448[3] while replacing orange JP text."""
+    arr_b = np.asarray(orig_im).copy()
+    clean_col = arr_b[5:29, 32, :3]
+    roi = arr_b[5:29, 34:188]
+    op = roi[:, :, 3] > 100
+    roi[op, :3] = np.broadcast_to(clean_col[:, None, :], roi.shape[:2] + (3,))[op]
+    arr_b[5:29, 34:188] = roi
+    edge = arr_b[5:29, 188:192]
+    er, eb = edge[:, :, 0].astype(int), edge[:, :, 2].astype(int)
+    bad_e = (edge[:, :, 3] > 100) & (er > eb + 25)
+    edge[bad_e, :3] = np.broadcast_to(clean_col[:, None, :], edge.shape[:2] + (3,))[bad_e]
+    arr_b[5:29, 188:192] = edge
+    new_im = Image.fromarray(arr_b, mode="RGBA")
+    d_b = ImageDraw.Draw(new_im)
+    f_b, bb_b = fit_font(payload["en"], FONT_BOLD, 148, 18, start_size=15, min_size=9, stroke_w=1)
+    d_b.text(
+        (36 + (148 - (bb_b[2] - bb_b[0])) // 2 - bb_b[0], 15 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]),
+        payload["en"], font=f_b, fill=(255, 220, 75, 255), stroke_width=1, stroke_fill=(45, 18, 0, 255),
+    )
+    return new_im
+
+
+def render_j1614_subtitle(orig_im: Image.Image) -> Image.Image:
+    """Two-line Leader Select yellow mode title (256x64) inside orig vis=(0,0,158,39)."""
+    lines = ["Form the", "Strongest Team!"]
+    f_b, bboxes, total_h = fit_multiline_font(lines, FONT_BOLD, 154, 36, start_size=17, min_size=10, line_gap=1, stroke_w=1)
+    new_im = Image.new("RGBA", orig_im.size, (0, 0, 0, 0))
+    d_b = ImageDraw.Draw(new_im)
+    cur_y = max(1, (38 - total_h) // 2)
+    for ln, lbb in zip(lines, bboxes):
+        lh = lbb[3] - lbb[1]
+        d_b.text((1 - lbb[0], cur_y - lbb[1]), ln, font=f_b, fill=(255, 220, 72, 255), stroke_width=1, stroke_fill=(35, 20, 0, 235))
+        cur_y += lh + 1
+    return new_im
+
+
+def render_j2287_profile_labels(orig_im: Image.Image, payload: dict) -> Image.Image:
+    """Render 11 cyan Profile field labels aligned to detected original Y-rows inside x=0..86."""
+    arr_o = np.asarray(orig_im)
+    rows = detect_profile_rows(arr_o)
+    if len(rows) != 11:
+        rows = [
+            (0, 15), (23, 38), (46, 61), (70, 85), (93, 108),
+            (117, 132), (140, 155), (164, 179), (187, 202), (210, 225), (233, 249),
+        ]
+    lines = payload["en"].split("\n")
+    new_im = Image.new("RGBA", orig_im.size, (0, 0, 0, 0))
+    d_p = ImageDraw.Draw(new_im)
+    col_cx = 43
+    max_w = 84
+    for (y0, y1), lbl in zip(rows, lines):
+        row_h = max(12, y1 - y0 + 1)
+        f_p, bb_p = fit_font(lbl, FONT_BOLD, max_w, min(14, row_h), start_size=12, min_size=8)
+        tw = bb_p[2] - bb_p[0]
+        th = bb_p[3] - bb_p[1]
+        lx = max(1, min(86 - tw, col_cx - tw // 2)) - bb_p[0]
+        ly = y0 + (row_h - th) // 2 - bb_p[1]
+        d_p.text((lx + 1, ly + 1), lbl, font=f_p, fill=(0, 12, 32, 210))
+        d_p.text((lx, ly), lbl, font=f_p, fill=(86, 220, 243, 255))
+    return new_im
+
+
+def render_vertical_tab(orig_im: Image.Image, payload: dict) -> Image.Image:
+    """Render vertical Status side-tab label rotated 90 deg CW to match original span."""
+    w_t, h_t = orig_im.size
+    arr_o = np.asarray(orig_im)
+    bb_o = vis_bbox(arr_o)
+    y0, y1 = (bb_o[1], bb_o[3]) if bb_o else (2, h_t - 4)
+    x0, x1 = (bb_o[0], bb_o[2]) if bb_o else (0, 22)
+    span_h = max(32, y1 - y0 + 1)
+    span_w = max(16, min(w_t, x1 - x0 + 2))
+    tmp = Image.new("RGBA", (span_h, span_w), (0, 0, 0, 0))
+    d_t = ImageDraw.Draw(tmp)
+    f_t, bb_t = fit_font(payload["en"], FONT_BOLD, span_h - 4, span_w - 2, start_size=16, min_size=9)
+    tw = bb_t[2] - bb_t[0]
+    th = bb_t[3] - bb_t[1]
+    tx = (span_h - tw) // 2 - bb_t[0]
+    ty = (span_w - th) // 2 - bb_t[1]
+    d_t.text((tx + 1, ty + 1), payload["en"], font=f_t, fill=(10, 16, 36, 190))
+    d_t.text((tx, ty), payload["en"], font=f_t, fill=(198, 202, 210, 255))
+    rot = tmp.transpose(Image.ROTATE_270)
+    new_im = Image.new("RGBA", (w_t, h_t), (0, 0, 0, 0))
+    px = max(0, min(w_t - rot.width, (x0 + x1 - rot.width) // 2))
+    new_im.paste(rot, (px, y0), rot)
+    return new_im
+
+
+def render_jpfl_entry(orig_im: Image.Image, payload: dict) -> Image.Image:
+    key = (payload["fid"], payload["sub"])
+    if "strip_overlay" in payload:
+        return render_strip_overlay(orig_im, payload)
+    if key == (448, 3) and orig_im.size == (256, 32):
+        return render_j448_bar(orig_im, payload)
+    if key == (1614, 8):
+        return render_j1614_subtitle(orig_im)
+    if key == (2287, 10):
+        return render_j2287_profile_labels(orig_im, payload)
+    if key in {(2281, 19), (2286, 21), (2289, 19)}:
+        return render_vertical_tab(orig_im, payload)
+    kind = payload.get("kind", "transparent_text")
+    if kind in ("button", "tab", "badge", "bar_overlay"):
+        return render_button_ui(orig_im, payload)
+    return render_transparent_ui(orig_im, payload)
+
+
+def render_txdt_entry(
+    orig_im: Image.Image,
+    fid: int,
+    sub_idx: int,
+    style: str,
+    payload: object,
+    rev_moves: list,
+    rev_chars: list,
+    rev_profiles: list,
+    rev_ui_txdt: list,
+    rev_fixes: list,
+) -> Image.Image:
+    if style == "move":
+        new_im = render_move_glow(orig_im, payload)
+        if len(rev_moves) < 20:
+            rev_moves.append((f"fid={fid} {payload}", orig_im, new_im))
+    elif style == "profile":
+        new_im = render_profile_card(orig_im, payload)
+        if len(rev_profiles) < 6:
+            rev_profiles.append((f"fid={fid}", orig_im, new_im))
+    elif style == "teal":
+        new_im = render_teal_nameplate(orig_im, payload)
+        if fid in (856, 857, 896, 949) and len([x for x in rev_chars if x[0].startswith("teal")]) < 4:
+            rev_chars.append((f"teal {fid}[{sub_idx}] {payload}", orig_im, new_im))
+    elif style == "school":
+        new_im = render_school_glow(orig_im, payload["top"], payload["bottom"])
+        if fid in (975, 976, 1015, 2241):
+            rev_chars.append((f"sch {fid} {payload['bottom']}", orig_im, new_im))
+    elif style == "gold":
+        new_im = render_gold_surname(orig_im, payload)
+        if fid in (1557, 1558, 1560, 1580, 1601):
+            rev_chars.append((f"gold {fid} {payload}", orig_im, new_im))
+    elif style == "eyebar":
+        new_im = render_eyebar(orig_im, payload)
+        if fid in (1234, 1235, 1239, 1262, 1263):
+            rev_chars.append((f"eye {fid} {payload}", orig_im.crop((0, 0, 260, 32)), new_im.crop((0, 0, 260, 32))))
+    elif style == "ui":
+        kind = payload.get("kind", "transparent_text")
+        if kind in ("button", "tab", "badge", "bar_overlay"):
+            new_im = render_button_ui(orig_im, payload)
+        else:
+            new_im = render_transparent_ui(orig_im, payload)
+        if len(rev_ui_txdt) < 28 and fid in (
+            733, 793, 851, 854, 855, 951, 952, 1134, 1359, 1536, 1696,
+            2061, 2145, 2168, 2169, 2278, 2383, 2388, 2679, 2691, 2707, 2712, 2715,
+        ):
+            o_disp = orig_im.crop((0, 400, 640, 448)) if (fid == 1134 and sub_idx in (0, 2, 3)) else orig_im
+            n_disp = new_im.crop((0, 400, 640, 448)) if (fid == 1134 and sub_idx in (0, 2, 3)) else new_im
+            if sub_idx == 0 or (fid == 2145 and sub_idx == 33) or (fid == 1134 and sub_idx == 2):
+                rev_ui_txdt.append((f"T{fid}[{sub_idx}] {kind}", o_disp, n_disp))
+        if (fid == 2145 and sub_idx in (31, 33, 34, 36)) or (fid == 2388 and sub_idx in (0, 4)) or (fid == 2679 and sub_idx in (0, 1, 2)):
+            rev_fixes.append((f"T{fid}[{sub_idx}]", orig_im, new_im))
+    else:
+        raise ValueError(style)
+    return new_im
+
+
+def build_jobs(gfx_dir: str) -> Tuple[Dict[int, List[Tuple[int, str, object]]], Dict[int, List[Tuple[int, str, object]]]]:
+    moves = json.load(open(os.path.join(gfx_dir, "moves.json"), encoding="utf-8"))
+    profiles = json.load(open(os.path.join(gfx_dir, "profiles.json"), encoding="utf-8"))
+    chars = json.load(open(os.path.join(gfx_dir, "characters.json"), encoding="utf-8"))
+    ui_txdt = json.load(open(os.path.join(gfx_dir, "ui_txdt.json"), encoding="utf-8"))
+    ui_jpfl = json.load(open(os.path.join(gfx_dir, "ui_jpfl.json"), encoding="utf-8"))
+
     txdt_jobs: Dict[int, List[Tuple[int, str, object]]] = defaultdict(list)
     jpfl_jobs: Dict[int, List[Tuple[int, str, object]]] = defaultdict(list)
 
-    # 1. Moves (326)
     for fid_s, v in moves.items():
-        if v.get("skip"):
-            continue
-        txdt_jobs[int(fid_s)].append((0, "move", v["en"]))
-
-    # 2. Profiles (57)
+        if not v.get("skip"):
+            txdt_jobs[int(fid_s)].append((0, "move", v["en"]))
     for fid_s, v in profiles.items():
         txdt_jobs[int(fid_s)].append((0, "profile", v["lines"]))
-
-    # 3. Characters (334)
     for fid_s, name in chars["names_856"].items():
         txdt_jobs[int(fid_s)].append((0, "teal", name))
     for sub_s, name in chars["names_949"].items():
@@ -959,16 +1185,50 @@ def main():
         txdt_jobs[int(fid_s)].append((0, "gold", surname))
     for fid_s, name in chars["eyebar_1234"].items():
         txdt_jobs[int(fid_s)].append((0, "eyebar", name))
-
-    # 4. UI TXDT (341) - skip TXDT 954[0] full character VS artwork
     for e in ui_txdt:
         if e["fid"] == 954 and e["sub"] == 0:
             continue
         txdt_jobs[e["fid"]].append((e["sub"], "ui", e))
-
-    # 5. UI JPFL (140)
     for e in ui_jpfl:
         jpfl_jobs[e["fid"]].append((e["sub"], "ui", e))
+
+    return txdt_jobs, jpfl_jobs
+
+
+def swap_dir_atomically(tmp_dir: str, dst_dir: str) -> None:
+    """Promote rendered tmp_dir into dst_dir, rolling back dst_dir if promotion fails."""
+    old_dir = dst_dir + ".old"
+    if os.path.exists(old_dir):
+        shutil.rmtree(old_dir)
+    moved_old = False
+    try:
+        if os.path.exists(dst_dir):
+            os.replace(dst_dir, old_dir)
+            moved_old = True
+        os.replace(tmp_dir, dst_dir)
+    except Exception:
+        if moved_old and os.path.exists(old_dir) and not os.path.exists(dst_dir):
+            os.replace(old_dir, dst_dir)
+        raise
+    if moved_old and os.path.exists(old_dir):
+        shutil.rmtree(old_dir)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Render translated TXDT/JPFL graphics atomically into translation/gfx_patched/.")
+    ap.add_argument("--orig-iso", default=common.ORIG_ISO, help="Path to original Japanese v2.01 ISO")
+    args = ap.parse_args()
+    orig_iso = os.path.abspath(args.orig_iso)
+    common.check(os.path.isfile(orig_iso), f"Missing original ISO: {orig_iso}", FileNotFoundError)
+
+    tmp_dir = PATCHED_DIR + ".tmp"
+    if os.path.exists(tmp_dir):
+        shutil.rmtree(tmp_dir)
+    os.makedirs(tmp_dir, exist_ok=True)
+    os.makedirs(REVIEW_DIR, exist_ok=True)
+
+    txdt_jobs, jpfl_jobs = build_jobs(GFX_DIR)
+    fingerprint = common.compute_gfx_inputs_fingerprint(GFX_DIR)
 
     entries = common.get_iso_entries(orig_iso)
     pb_base = entries["/PROJECT.BIN;1"]["lba"] * common.SECTOR_SIZE
@@ -980,384 +1240,89 @@ def main():
     orig_total_bytes = 0
     new_total_bytes = 0
 
-    with open(orig_iso, "rb") as f:
-        f.seek(pb_base)
-        pb = common.parse_project_bin(f.read(common.PB_DATA_START))
-        order = dict(pb["order_pairs"])
+    try:
+        with open(orig_iso, "rb") as f:
+            f.seek(pb_base)
+            pb = common.parse_project_bin(f.read(common.PB_DATA_START))
+            order = dict(pb["order_pairs"])
 
-        # Process TXDT files
-        for fid in sorted(txdt_jobs.keys()):
-            f.seek(pb_base + common.PB_DATA_START + order[fid] * common.SECTOR_SIZE)
-            raw = f.read(pb["recs"][fid][6])
-            parsed = gfx_codec.parse_txdt(raw)
-            repl = {}
-            for sub_idx, style, payload in txdt_jobs[fid]:
-                s = parsed["subs"][sub_idx]
-                orig_im, _ = gfx_codec.decode_ps2_tex(s["p_raw"], s["c_raw"], s["w"], s["h"])
-                if style == "move":
-                    new_im = render_move_glow(orig_im, payload)
-                    if len(rev_moves) < 20:
-                        rev_moves.append((f"fid={fid} {payload}", orig_im, new_im))
-                elif style == "profile":
-                    new_im = render_profile_card(orig_im, payload)
-                    if len(rev_profiles) < 6:
-                        rev_profiles.append((f"fid={fid}", orig_im, new_im))
-                elif style == "teal":
-                    new_im = render_teal_nameplate(orig_im, payload)
-                    if fid in (856, 857, 896, 949) and len([x for x in rev_chars if x[0].startswith("teal")]) < 4:
-                        rev_chars.append((f"teal {fid}[{sub_idx}] {payload}", orig_im, new_im))
-                elif style == "school":
-                    new_im = render_school_glow(orig_im, payload["top"], payload["bottom"])
-                    if fid in (975, 976, 1015, 2241):
-                        rev_chars.append((f"sch {fid} {payload['bottom']}", orig_im, new_im))
-                elif style == "gold":
-                    new_im = render_gold_surname(orig_im, payload)
-                    if fid in (1557, 1558, 1560, 1580, 1601):
-                        rev_chars.append((f"gold {fid} {payload}", orig_im, new_im))
-                elif style == "eyebar":
-                    new_im = render_eyebar(orig_im, payload)
-                    if fid in (1234, 1235, 1239, 1262, 1263):
-                        rev_chars.append((f"eye {fid} {payload}", orig_im.crop((0, 0, 260, 32)), new_im.crop((0, 0, 260, 32))))
-                elif style == "ui":
+            for fid in sorted(txdt_jobs.keys()):
+                f.seek(pb_base + common.PB_DATA_START + order[fid] * common.SECTOR_SIZE)
+                raw = f.read(pb["recs"][fid][6])
+                parsed = gfx_codec.parse_txdt(raw)
+                repl = {}
+                for sub_idx, style, payload in txdt_jobs[fid]:
+                    s = parsed["subs"][sub_idx]
+                    orig_im, _ = gfx_codec.decode_ps2_tex(s["p_raw"], s["c_raw"], s["w"], s["h"])
+                    repl[sub_idx] = render_txdt_entry(
+                        orig_im, fid, sub_idx, style, payload,
+                        rev_moves, rev_chars, rev_profiles, rev_ui_txdt, rev_fixes,
+                    )
+                    total_rendered += 1
+                rebuilt = gfx_codec.rebuild_txdt(parsed, repl)
+                orig_total_bytes += len(raw)
+                new_total_bytes += len(rebuilt)
+                with open(os.path.join(tmp_dir, f"TXDT_{fid}.bin"), "wb") as out_f:
+                    out_f.write(rebuilt)
+                txdt_patched_files += 1
+
+            for fid in sorted(jpfl_jobs.keys()):
+                f.seek(pb_base + common.PB_DATA_START + order[fid] * common.SECTOR_SIZE)
+                raw = f.read(pb["recs"][fid][6])
+                parsed = gfx_codec.parse_jpfl(raw)
+                repl = {}
+                for sub_idx, _, payload in jpfl_jobs[fid]:
+                    s = parsed["subs"][sub_idx]
+                    orig_im, _ = gfx_codec.decode_ps2_tex(s["p_raw"], s["c_raw"], s["w"], s["h"])
+                    new_im = render_jpfl_entry(orig_im, payload)
                     kind = payload.get("kind", "transparent_text")
-                    if kind in ("button", "tab", "badge", "bar_overlay"):
-                        new_im = render_button_ui(orig_im, payload)
-                    else:
-                        new_im = render_transparent_ui(orig_im, payload)
-                    if len(rev_ui_txdt) < 28 and (fid in (733, 793, 851, 854, 855, 951, 952, 1134, 1359, 1536, 1696, 2061, 2145, 2168, 2169, 2278, 2383, 2388, 2679, 2691, 2707, 2712, 2715)):
-                        o_disp = orig_im.crop((0, 400, 640, 448)) if (fid == 1134 and sub_idx in (0, 2, 3)) else orig_im
-                        n_disp = new_im.crop((0, 400, 640, 448)) if (fid == 1134 and sub_idx in (0, 2, 3)) else new_im
-                        if sub_idx == 0 or (fid == 2145 and sub_idx == 33) or (fid == 1134 and sub_idx == 2):
-                            rev_ui_txdt.append((f"T{fid}[{sub_idx}] {kind}", o_disp, n_disp))
-                    if (fid == 2145 and sub_idx in (31, 33, 34, 36)) or (fid == 2388 and sub_idx in (0, 4)) or (fid == 2679 and sub_idx in (0, 1, 2)):
-                        rev_fixes.append((f"T{fid}[{sub_idx}]", orig_im, new_im))
-                else:
-                    raise ValueError(style)
-                repl[sub_idx] = new_im
-                total_rendered += 1
+                    if len(rev_ui_jpfl) < 28:
+                        rev_ui_jpfl.append((f"J{fid}[{sub_idx}] {kind}", orig_im, new_im))
+                    if (fid == 448 and sub_idx == 3) or (fid == 792 and sub_idx == 8) or (fid == 456 and sub_idx in (11, 12, 13, 14)):
+                        o_fx = orig_im.crop((0, 0, orig_im.width, 300)) if fid == 456 else orig_im
+                        n_fx = new_im.crop((0, 0, new_im.width, 300)) if fid == 456 else new_im
+                        rev_fixes.append((f"J{fid}[{sub_idx}]", o_fx, n_fx))
+                    repl[sub_idx] = new_im
+                    total_rendered += 1
 
-            rebuilt = gfx_codec.rebuild_txdt(parsed, repl)
-            orig_total_bytes += len(raw)
-            new_total_bytes += len(rebuilt)
-            with open(os.path.join(PATCHED_DIR, f"TXDT_{fid}.bin"), "wb") as out_f:
-                out_f.write(rebuilt)
-            txdt_patched_files += 1
+                # Fix Konami's off-by-one 0x7F -> 0x80 CLUT alpha bug on title '最強' flame mask (DATE bit 7)
+                raw_clut_overrides = None
+                if fid in (459, 728):
+                    s19 = parsed["subs"][19]
+                    c_raw = bytearray(s19["c_raw"])
+                    n_cols = 256 if s19["psm"] == 19 else 16
+                    fixed = 0
+                    for ci in range(n_cols):
+                        a_off = 0x30 + ci * 4 + 3
+                        if c_raw[a_off] == 0x7F:
+                            c_raw[a_off] = 0x80
+                            fixed += 1
+                    common.check(fixed == 2, f"Expected 2 CLUT 0x7F entries in J{fid}[19], got {fixed}")
+                    raw_clut_overrides = {19: bytes(c_raw)}
+                rebuilt = gfx_codec.rebuild_jpfl(parsed, repl, raw_clut_overrides=raw_clut_overrides)
+                orig_total_bytes += len(raw)
+                new_total_bytes += len(rebuilt)
+                with open(os.path.join(tmp_dir, f"JPFL_{fid}.bin"), "wb") as out_f:
+                    out_f.write(rebuilt)
+                jpfl_patched_files += 1
 
-        # Process JPFL files
-        for fid in sorted(jpfl_jobs.keys()):
-            f.seek(pb_base + common.PB_DATA_START + order[fid] * common.SECTOR_SIZE)
-            raw = f.read(pb["recs"][fid][6])
-            parsed = gfx_codec.parse_jpfl(raw)
-            repl = {}
-            for sub_idx, style, payload in jpfl_jobs[fid]:
-                s = parsed["subs"][sub_idx]
-                orig_im, _ = gfx_codec.decode_ps2_tex(s["p_raw"], s["c_raw"], s["w"], s["h"])
-                kind = payload.get("kind", "transparent_text")
-                # Preserve metallic frame on J448[3] (gray angled bar with left Square icon!)
-                if payload["fid"] == 448 and payload["sub"] == 3 and orig_im.size == (256, 32):
-                    arr_b = np.asarray(orig_im).copy()
-                    # x=32 is clean metallic bar scanline; x<34 holds the Square button icon; orange JP spans x=34..189
-                    clean_col = arr_b[5:29, 32, :3]
-                    roi = arr_b[5:29, 34:188]
-                    op = roi[:, :, 3] > 100
-                    roi[op, :3] = np.broadcast_to(clean_col[:, None, :], roi.shape[:2] + (3,))[op]
-                    arr_b[5:29, 34:188] = roi
-                    # Also clear any stray orange/dark-red pixels right at x=188..191
-                    edge = arr_b[5:29, 188:192]
-                    er, eb = edge[:, :, 0].astype(int), edge[:, :, 2].astype(int)
-                    bad_e = (edge[:, :, 3] > 100) & (er > eb + 25)
-                    edge[bad_e, :3] = np.broadcast_to(clean_col[:, None, :], edge.shape[:2] + (3,))[bad_e]
-                    arr_b[5:29, 188:192] = edge
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font(payload["en"], FONT_BOLD, 148, 18, start_size=15, min_size=9, stroke_w=1)
-                    d_b.text((36 + (148 - (bb_b[2] - bb_b[0])) // 2 - bb_b[0], 15 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), payload["en"], font=f_b, fill=(255, 220, 75, 255), stroke_width=1, stroke_fill=(45, 18, 0, 255))
-                elif payload["fid"] == 456 and payload["sub"] in (11, 12, 13, 14):
-                    # Preserve full vertical card frames + lower English glowing vertical labels!
-                    # Only replace the two top header bands: y=4..31 (blue-outlined title) and y=36..54 (scanline subheader)
-                    arr_b = np.asarray(orig_im).copy()
-                    right_x = 234 if payload["sub"] == 11 else 110
-                    arr_b[4:32, 4:right_x, :3] = (51, 51, 51)
-                    arr_b[4:32, 4:right_x, 3] = 255
-                    # Restore clean horizontal scanlines from x=4 across y=36..55
-                    scan_col = arr_b[36:55, 4, :].copy()
-                    arr_b[36:55, 4:right_x, :] = scan_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    lines = payload["en"].split("\n")
-                    hdr_txt = lines[0]
-                    sub_txt = lines[1] if len(lines) > 1 else ""
-                    hdr_w = right_x - 8
-                    f_h, bb_h = fit_font(hdr_txt, FONT_BOLD, hdr_w, 22, start_size=19, min_size=11, stroke_w=2)
-                    hx = 4 + (hdr_w - (bb_h[2] - bb_h[0])) // 2 - bb_h[0]
-                    hy = 18 - (bb_h[3] - bb_h[1]) // 2 - bb_h[1]
-                    d_b.text((hx, hy), hdr_txt, font=f_h, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(35, 115, 225, 255))
-                    if sub_txt:
-                        f_s, bb_s = fit_font(sub_txt, FONT_BOLD, hdr_w, 14, start_size=12, min_size=8, stroke_w=1)
-                        sx = 4 + (hdr_w - (bb_s[2] - bb_s[0])) // 2 - bb_s[0]
-                        sy = 45 - (bb_s[3] - bb_s[1]) // 2 - bb_s[1]
-                        d_b.text((sx, sy), sub_txt, font=f_s, fill=(242, 246, 255, 255), stroke_width=1, stroke_fill=(0, 0, 0, 220))
-                elif (payload["fid"], payload["sub"]) in ((792, 8), (2198, 17), (2283, 13), (2284, 12), (2285, 18), (2290, 10)):
-                    # All 6 Team Power % bars: erase white JP '総合チーム力' (x=349..465) and dark outline (x=330..489, y=3..32)
-                    arr_b = np.asarray(orig_im).copy()
-                    clean_col = arr_b[3:33, 260, :].copy()
-                    arr_b[3:33, 330:490, :] = clean_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Team Power", FONT_BOLD, 152, 18, start_size=14, min_size=9, stroke_w=1)
-                    d_b.text((480 - (bb_b[2] - bb_b[0]) - bb_b[0], 16 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), "Team Power", font=f_b, fill=(245, 248, 255, 255), stroke_width=1, stroke_fill=(0, 10, 40, 220))
-                elif payload["fid"] == 1614 and payload["sub"] == 8:
-                    # Leader Select yellow mode title (256x64): orig vis=(0,0,158,39); 2-line so it never clips!
-                    lines = ["Form the", "Strongest Team!"]
-                    f_b, bboxes, total_h = fit_multiline_font(lines, FONT_BOLD, 154, 36, start_size=17, min_size=10, line_gap=1, stroke_w=1)
-                    new_im = Image.new("RGBA", orig_im.size, (0, 0, 0, 0))
-                    d_b = ImageDraw.Draw(new_im)
-                    cur_y = max(1, (38 - total_h) // 2)
-                    for ln, lbb in zip(lines, bboxes):
-                        lh = lbb[3] - lbb[1]
-                        d_b.text((1 - lbb[0], cur_y - lbb[1]), ln, font=f_b, fill=(255, 220, 72, 255), stroke_width=1, stroke_fill=(35, 20, 0, 235))
-                        cur_y += lh + 1
-                elif payload["fid"] == 1614 and payload["sub"] == 12:
-                    # Top blue header bar (640x64): erase JP watermark and draw franchise title (avoids duplicating 1614[8])
-                    arr_b = np.asarray(orig_im).copy()
-                    clean_col = arr_b[4:43, 200, :3].copy()
-                    roi = arr_b[4:43, 320:636]
-                    r_op = roi[:, :, 3] > 100
-                    roi[r_op, :3] = np.broadcast_to(clean_col[:, None, :], roi.shape[:2] + (3,))[r_op]
-                    arr_b[4:43, 320:636] = roi
-                    # Watermark only erased: 1614[8] logo is drawn over this bar on Leader Select/Team Naming,
-                    # so adding text here would overlap it.
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                elif payload["fid"] == 1715 and payload["sub"] == 9:
-                    # Leader Skill panel header (640x256): top tab + subheaders (Skill Name / Cost)
-                    arr_b = np.asarray(orig_im).copy()
-                    tab_col = arr_b[0:24, 200, :].copy()
-                    arr_b[0:24, 6:196, :] = tab_col[:, None, :]
-                    sub_col = arr_b[33:46, 150, :].copy()
-                    arr_b[33:46, 12:120, :] = sub_col[:, None, :]
-                    arr_b[33:46, 244:311, :] = sub_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_t, bb_t = fit_font("Leader Skill", FONT_BOLD, 160, 16, start_size=15, min_size=10, stroke_w=1)
-                    d_b.text((12 - bb_t[0], 14 - (bb_t[3] - bb_t[1]) // 2 - bb_t[1]), "Leader Skill", font=f_t, fill=(255, 236, 145, 255), stroke_width=1, stroke_fill=(0, 10, 42, 235))
-                    f_s, bb_s = fit_font("Skill Name", FONT_BOLD, 104, 12, start_size=11, min_size=8)
-                    d_b.text((16 - bb_s[0], 39 - (bb_s[3] - bb_s[1]) // 2 - bb_s[1]), "Skill Name", font=f_s, fill=(248, 252, 255, 255))
-                    f_c, bb_c = fit_font("Cost", FONT_BOLD, 56, 12, start_size=11, min_size=8)
-                    d_b.text((279 - (bb_c[2] - bb_c[0]) // 2 - bb_c[0], 39 - (bb_c[3] - bb_c[1]) // 2 - bb_c[1]), "Cost", font=f_c, fill=(248, 252, 255, 255))
-                elif payload["fid"] == 2290 and payload["sub"] == 25:
-                    # Leader Skills panel header (640x128): preserve entire window!
-                    arr_b = np.asarray(orig_im).copy()
-                    tab_col = arr_b[2:25, 150, :].copy()
-                    arr_b[2:25, 6:142, :] = tab_col[:, None, :]
-                    sub_col = arr_b[31:43, 150, :].copy()
-                    arr_b[31:43, 12:120, :] = sub_col[:, None, :]
-                    arr_b[31:43, 236:298, :] = sub_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_t, bb_t = fit_font("Leader Skills", FONT_BOLD, 130, 16, start_size=15, min_size=10, stroke_w=1)
-                    d_b.text((12 - bb_t[0], 14 - (bb_t[3] - bb_t[1]) // 2 - bb_t[1]), "Leader Skills", font=f_t, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(12, 34, 96, 240))
-                    f_s, bb_s = fit_font("Skill Name", FONT_BOLD, 104, 12, start_size=11, min_size=8)
-                    d_b.text((14 - bb_s[0], 37 - (bb_s[3] - bb_s[1]) // 2 - bb_s[1]), "Skill Name", font=f_s, fill=(248, 252, 255, 255))
-                    f_c, bb_c = fit_font("Cost", FONT_BOLD, 54, 12, start_size=11, min_size=8)
-                    d_b.text((268 - (bb_c[2] - bb_c[0]) // 2 - bb_c[0], 37 - (bb_c[3] - bb_c[1]) // 2 - bb_c[1]), "Cost", font=f_c, fill=(248, 252, 255, 255))
-                elif payload["fid"] == 1715 and payload["sub"] == 10:
-                    # Initial Leader Points bar + orange 'pt' + tooltip callout box
-                    arr_b = np.asarray(orig_im).copy()
-                    # Top blue bar (y=6..23): copy clean gradient from x=280 only where opaque inside bar
-                    hdr_col = arr_b[6:23, 280, :3].copy()
-                    roi_h = arr_b[6:23, 22:268]
-                    op_h = roi_h[:, :, 3] > 180
-                    roi_h[op_h, :3] = np.broadcast_to(hdr_col[:, None, :], roi_h.shape[:2] + (3,))[op_h]
-                    arr_b[6:23, 22:268] = roi_h
-                    # Clear stray dark/white JP stroke above bar edge (y=0..5)
-                    arr_b[0:6, 22:268, :] = 0
-                    # Bottom tooltip box (y=34..53, x=14..289; cyan right border starts at x=290!)
-                    tip_col = arr_b[34:53, 286, :].copy()
-                    arr_b[34:53, 14:289, :] = tip_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_h, bb_h = fit_font("Initial Leader Points", FONT_BOLD, 198, 16, start_size=14, min_size=10, stroke_w=1)
-                    d_b.text((28 - bb_h[0], 14 - (bb_h[3] - bb_h[1]) // 2 - bb_h[1]), "Initial Leader Points", font=f_h, fill=(245, 250, 255, 255), stroke_width=1, stroke_fill=(0, 12, 48, 235))
-                    f_pt, bb_pt = fit_font("pt", FONT_BOLD, 24, 14, start_size=12, min_size=9, stroke_w=1)
-                    d_b.text((246 - bb_pt[0], 17 - (bb_pt[3] - bb_pt[1]) // 2 - bb_pt[1]), "pt", font=f_pt, fill=(255, 165, 45, 255), stroke_width=1, stroke_fill=(45, 15, 0, 235))
-                    tip_txt = "Affects how often Leader Skills activate."
-                    f_tip, bb_tip = fit_font(tip_txt, FONT_BOLD, 266, 16, start_size=13, min_size=9)
-                    d_b.text((19 - bb_tip[0], 43 - (bb_tip[3] - bb_tip[1]) // 2 - bb_tip[1]), tip_txt, font=f_tip, fill=(245, 250, 255, 255))
-                elif payload["fid"] == 2290 and payload["sub"] == 24:
-                    # Leader Points bar + orange 'pt' (512x32)
-                    arr_b = np.asarray(orig_im).copy()
-                    # Use clean blue row median from x=245..262 (avoiding transparent right edge)
-                    hdr_col = np.median(arr_b[7:24, 245:262, :3], axis=1).astype(np.uint8)
-                    roi_h = arr_b[7:24, 28:242]
-                    op_h = roi_h[:, :, 3] > 180
-                    roi_h[op_h, :3] = np.broadcast_to(hdr_col[:, None, :], roi_h.shape[:2] + (3,))[op_h]
-                    arr_b[7:24, 28:242] = roi_h
-                    # Clear any stray JP anti-alias sticking above bar (y=0..6)
-                    arr_b[0:7, 28:242, :] = 0
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_h, bb_h = fit_font("Leader Points", FONT_BOLD, 174, 16, start_size=14, min_size=10, stroke_w=1)
-                    d_b.text((34 - bb_h[0], 15 - (bb_h[3] - bb_h[1]) // 2 - bb_h[1]), "Leader Points", font=f_h, fill=(245, 250, 255, 255), stroke_width=1, stroke_fill=(0, 12, 48, 235))
-                    f_pt, bb_pt = fit_font("pt", FONT_BOLD, 24, 14, start_size=12, min_size=9, stroke_w=1)
-                    d_b.text((216 - bb_pt[0], 18 - (bb_pt[3] - bb_pt[1]) // 2 - bb_pt[1]), "pt", font=f_pt, fill=(255, 165, 45, 255), stroke_width=1, stroke_fill=(45, 15, 0, 235))
-                elif payload["fid"] == 1233 and payload["sub"] == 3:
-                    arr_b = np.asarray(orig_im).copy()
-                    bg_col = arr_b[4:21, 120, :].copy()
-                    arr_b[4:21, 6:112, :] = bg_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Move List", FONT_BOLD, 100, 14, start_size=12, min_size=8)
-                    d_b.text((10 - bb_b[0], 12 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), "Move List", font=f_b, fill=(248, 250, 255, 255))
-                elif payload["fid"] == 1233 and payload["sub"] == 26:
-                    arr_b = np.asarray(orig_im).copy()
-                    bg_col = arr_b[0:20, 260, :].copy()
-                    arr_b[0:20, 6:202, :] = bg_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Practice Info", FONT_BOLD, 180, 16, start_size=13, min_size=9)
-                    d_b.text((12 - bb_b[0], 11 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), "Practice Info", font=f_b, fill=(248, 252, 255, 255))
-                elif payload["fid"] == 1482 and payload["sub"] == 19:
-                    arr_b = np.asarray(orig_im).copy()
-                    bg_col = arr_b[4:21, 180, :].copy()
-                    arr_b[4:21, 6:112, :] = bg_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Details", FONT_BOLD, 100, 14, start_size=12, min_size=8)
-                    d_b.text((10 - bb_b[0], 12 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), "Details", font=f_b, fill=(248, 250, 255, 255))
-                elif payload["fid"] == 1482 and payload["sub"] == 20:
-                    arr_b = np.asarray(orig_im).copy()
-                    bg_col = arr_b[4:21, 180, :].copy()
-                    arr_b[4:21, 6:146, :] = bg_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Owned Moves", FONT_BOLD, 134, 14, start_size=12, min_size=8)
-                    d_b.text((10 - bb_b[0], 12 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), "Owned Moves", font=f_b, fill=(248, 250, 255, 255))
-                elif payload["fid"] == 2288 and payload["sub"] == 14:
-                    arr_b = np.asarray(orig_im).copy()
-                    arr_b[1:23, 28:308, :] = 0
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Latest Meeting Comment", FONT_BOLD, 240, 18, start_size=14, min_size=9, stroke_w=1)
-                    d_b.text((32 - bb_b[0], 12 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), "Latest Meeting Comment", font=f_b, fill=(248, 252, 255, 255), stroke_width=1, stroke_fill=(0, 12, 48, 235))
-                elif payload["fid"] == 953 and payload["sub"] == 9:
-                    arr_b = np.asarray(orig_im).copy()
-                    pill_col = arr_b[8:25, 252, :].copy()
-                    arr_b[8:25, 258:354, :] = pill_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Match Status", FONT_BOLD, 92, 14, start_size=11, min_size=8)
-                    d_b.text((306 - (bb_b[2] - bb_b[0]) // 2 - bb_b[0], 16 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]), "Match Status", font=f_b, fill=(245, 250, 255, 255))
-                elif payload["fid"] == 2158 and payload["sub"] == 7:
-                    arr_b = np.asarray(orig_im).copy()
-                    x0, x1 = 266, 374
-                    c_l = arr_b[4:24, x0, :3].astype(np.float32)
-                    c_r = arr_b[4:24, x1, :3].astype(np.float32)
-                    t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
-                    arr_b[4:24, x0:x1, :3] = np.clip(c_l[:, None, :] * (1.0 - t) + c_r[:, None, :] * t, 0, 255).astype(np.uint8)
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                    d_b = ImageDraw.Draw(new_im)
-                    f_b, bb_b = fit_font("Tactics", FONT_BOLD, 100, 18, start_size=15, min_size=10)
-                    tx = 320 - (bb_b[2] - bb_b[0]) // 2 - bb_b[0]
-                    ty = 14 - (bb_b[3] - bb_b[1]) // 2 - bb_b[1]
-                    d_b.text((tx + 1, ty + 1), "Tactics", font=f_b, fill=(0, 16, 56, 220))
-                    d_b.text((tx, ty), "Tactics", font=f_b, fill=(255, 255, 255, 255))
-                elif (payload["fid"], payload["sub"]) in {
-                    (2281, 18), (2282, 14), (2286, 14), (2287, 9), (2288, 18), (2289, 18)
-                }:
-                    # Preserve full vertical Status watermark panels; erase ONLY vertical JP subtitle strip
-                    jp_rects = {
-                        (2281, 18): (104, 358, 457, 496),  # Ability learning
-                        (2282, 14): (216, 358, 456, 496),  # Friendship
-                        (2286, 14): (136, 358, 456, 496),  # Parameter
-                        (2287, 9):  (138, 358, 457, 496),  # Profile
-                        (2288, 18): (176, 358, 456, 496),  # Progress
-                        (2289, 18): (218, 358, 456, 496),  # Skill learning
-                    }
-                    y0, y1, x0, x1 = jp_rects[(payload["fid"], payload["sub"])]
-                    arr_b = np.asarray(orig_im).copy()
-                    clean_col = arr_b[y0:y1, 504, :].copy()
-                    arr_b[y0:y1, x0:x1, :] = clean_col[:, None, :]
-                    new_im = Image.fromarray(arr_b, mode="RGBA")
-                elif payload["fid"] == 2287 and payload["sub"] == 10:
-                    # 11 cyan Profile field labels aligned to exact original Y-rows inside x=0..86
-                    arr_o = np.asarray(orig_im)
-                    rows = detect_profile_rows(arr_o)
-                    if len(rows) != 11:
-                        rows = [
-                            (0, 15), (23, 38), (46, 61), (70, 85), (93, 108),
-                            (117, 132), (140, 155), (164, 179), (187, 202), (210, 225), (233, 249),
-                        ]
-                    lines = payload["en"].split("\n")
-                    new_im = Image.new("RGBA", orig_im.size, (0, 0, 0, 0))
-                    d_p = ImageDraw.Draw(new_im)
-                    col_cx = 43
-                    max_w = 84
-                    for (y0, y1), lbl in zip(rows, lines):
-                        row_h = max(12, y1 - y0 + 1)
-                        f_p, bb_p = fit_font(lbl, FONT_BOLD, max_w, min(14, row_h), start_size=12, min_size=8)
-                        tw = bb_p[2] - bb_p[0]
-                        th = bb_p[3] - bb_p[1]
-                        lx = max(1, min(86 - tw, col_cx - tw // 2)) - bb_p[0]
-                        ly = y0 + (row_h - th) // 2 - bb_p[1]
-                        d_p.text((lx + 1, ly + 1), lbl, font=f_p, fill=(0, 12, 32, 210))
-                        d_p.text((lx, ly), lbl, font=f_p, fill=(86, 220, 243, 255))
-                elif (payload["fid"], payload["sub"]) in {(2281, 19), (2286, 21), (2289, 19)}:
-                    # Vertical Status side-tab labels rotated 90 deg CW to match original span
-                    w_t, h_t = orig_im.size
-                    arr_o = np.asarray(orig_im)
-                    bb_o = vis_bbox(arr_o)
-                    y0, y1 = (bb_o[1], bb_o[3]) if bb_o else (2, h_t - 4)
-                    x0, x1 = (bb_o[0], bb_o[2]) if bb_o else (0, 22)
-                    span_h = max(32, y1 - y0 + 1)
-                    span_w = max(16, min(w_t, x1 - x0 + 2))
-                    tmp = Image.new("RGBA", (span_h, span_w), (0, 0, 0, 0))
-                    d_t = ImageDraw.Draw(tmp)
-                    f_t, bb_t = fit_font(payload["en"], FONT_BOLD, span_h - 4, span_w - 2, start_size=16, min_size=9)
-                    tw = bb_t[2] - bb_t[0]
-                    th = bb_t[3] - bb_t[1]
-                    tx = (span_h - tw) // 2 - bb_t[0]
-                    ty = (span_w - th) // 2 - bb_t[1]
-                    d_t.text((tx + 1, ty + 1), payload["en"], font=f_t, fill=(10, 16, 36, 190))
-                    d_t.text((tx, ty), payload["en"], font=f_t, fill=(198, 202, 210, 255))
-                    rot = tmp.transpose(Image.ROTATE_270)
-                    new_im = Image.new("RGBA", (w_t, h_t), (0, 0, 0, 0))
-                    px = max(0, min(w_t - rot.width, (x0 + x1 - rot.width) // 2))
-                    new_im.paste(rot, (px, y0), rot)
-                elif kind in ("button", "tab", "badge", "bar_overlay"):
-                    new_im = render_button_ui(orig_im, payload)
-                else:
-                    new_im = render_transparent_ui(orig_im, payload)
-                if len(rev_ui_jpfl) < 28:
-                    rev_ui_jpfl.append((f"J{fid}[{sub_idx}] {kind}", orig_im, new_im))
-                if (fid == 448 and sub_idx == 3) or (fid == 792 and sub_idx == 8) or (fid == 456 and sub_idx in (11, 12, 13, 14)):
-                    o_fx = orig_im.crop((0, 0, orig_im.width, 300)) if fid == 456 else orig_im
-                    n_fx = new_im.crop((0, 0, new_im.width, 300)) if fid == 456 else new_im
-                    rev_fixes.append((f"J{fid}[{sub_idx}]", o_fx, n_fx))
-                repl[sub_idx] = new_im
-                total_rendered += 1
+        render_manifest = {
+            **fingerprint,
+            "rendered_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "txdt_files": txdt_patched_files,
+            "jpfl_files": jpfl_patched_files,
+            "textures_rendered": total_rendered,
+        }
+        with open(os.path.join(tmp_dir, common.RENDER_MANIFEST_NAME), "w", encoding="utf-8") as mf:
+            json.dump(render_manifest, mf, indent=2)
 
-            # Fix Konami's off-by-one 0x7F -> 0x80 CLUT alpha bug on title '最強' flame mask (DATE bit 7)
-            raw_clut_overrides = None
-            if fid in (459, 728):
-                s19 = parsed["subs"][19]
-                c_raw = bytearray(s19["c_raw"])
-                n_cols = 256 if s19["psm"] == 19 else 16
-                fixed = 0
-                for ci in range(n_cols):
-                    a_off = 0x30 + ci * 4 + 3
-                    if c_raw[a_off] == 0x7F:
-                        c_raw[a_off] = 0x80
-                        fixed += 1
-                common.check(fixed == 2, f"Expected 2 CLUT 0x7F entries in J{fid}[19], got {fixed}")
-                raw_clut_overrides = {19: bytes(c_raw)}
-            rebuilt = gfx_codec.rebuild_jpfl(parsed, repl, raw_clut_overrides=raw_clut_overrides)
-            orig_total_bytes += len(raw)
-            new_total_bytes += len(rebuilt)
-            with open(os.path.join(PATCHED_DIR, f"JPFL_{fid}.bin"), "wb") as out_f:
-                out_f.write(rebuilt)
-            jpfl_patched_files += 1
+        swap_dir_atomically(tmp_dir, PATCHED_DIR)
+    except Exception:
+        if os.path.exists(tmp_dir):
+            shutil.rmtree(tmp_dir)
+        raise
 
-    # Save before/after visual review sheets!
+    # Save before/after visual review sheets
     save_ba_sheet(rev_moves, os.path.join(REVIEW_DIR, "review_moves.png"), cols=1, max_cell_w=256, max_cell_h=34)
     save_ba_sheet(rev_chars, os.path.join(REVIEW_DIR, "review_chars.png"), cols=1, max_cell_w=260, max_cell_h=66)
     save_ba_sheet(rev_profiles, os.path.join(REVIEW_DIR, "review_profiles.png"), cols=1, max_cell_w=256, max_cell_h=256)
@@ -1368,6 +1333,7 @@ def main():
     delta_mb = (new_total_bytes - orig_total_bytes) / (1024 * 1024)
     print(f"[GFX-RENDER] Rendered {total_rendered} textures across {txdt_patched_files} TXDT + {jpfl_patched_files} JPFL files!")
     print(f"  Size: {orig_total_bytes / 1024 / 1024:.2f} MB -> {new_total_bytes / 1024 / 1024:.2f} MB (delta {delta_mb:+.2f} MB)")
+    print(f"  Input fingerprint: {fingerprint['combined_sha256'][:16]}...")
     print(f"  Review sheets saved to {REVIEW_DIR}")
 
 

@@ -37,7 +37,86 @@
     "jp": "ダブルス\n第1試合",
     "en": "DOUBLES\nMatch 1",
     "kind": "banner",
-    "note": "two vertical match slot columns; blue header 'DOUBLES', subheader 'Match 1', vertical 'DOUBLES' text below"
+    "note": "two vertical match slot columns; blue header 'DOUBLES', subheader 'Match 1', vertical 'DOUBLES' text below",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "solid",
+          "rect": [
+            4,
+            4,
+            234,
+            32
+          ],
+          "rgba": [
+            51,
+            51,
+            51,
+            255
+          ]
+        },
+        {
+          "mode": "col",
+          "rect": [
+            4,
+            36,
+            234,
+            55
+          ],
+          "src_x": 4
+        }
+      ],
+      "labels": [
+        {
+          "text": "$LINE0",
+          "max_w": 226,
+          "max_h": 22,
+          "start_size": 19,
+          "min_size": 11,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 226,
+          "cy": 18,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "stroke_w": 2,
+          "stroke_fill": [
+            35,
+            115,
+            225,
+            255
+          ]
+        },
+        {
+          "text": "$LINE1",
+          "max_w": 226,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 8,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 226,
+          "cy": 45,
+          "fill": [
+            242,
+            246,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            0,
+            0,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 456,
@@ -47,7 +126,86 @@
     "jp": "シングルス2\n第2試合",
     "en": "SINGLES 2\nMatch 2",
     "kind": "banner",
-    "note": "vertical match slot column; blue header 'SINGLES 2', subheader 'Match 2', vertical 'SINGLES2' text below"
+    "note": "vertical match slot column; blue header 'SINGLES 2', subheader 'Match 2', vertical 'SINGLES2' text below",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "solid",
+          "rect": [
+            4,
+            4,
+            110,
+            32
+          ],
+          "rgba": [
+            51,
+            51,
+            51,
+            255
+          ]
+        },
+        {
+          "mode": "col",
+          "rect": [
+            4,
+            36,
+            110,
+            55
+          ],
+          "src_x": 4
+        }
+      ],
+      "labels": [
+        {
+          "text": "$LINE0",
+          "max_w": 102,
+          "max_h": 22,
+          "start_size": 19,
+          "min_size": 11,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 102,
+          "cy": 18,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "stroke_w": 2,
+          "stroke_fill": [
+            35,
+            115,
+            225,
+            255
+          ]
+        },
+        {
+          "text": "$LINE1",
+          "max_w": 102,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 8,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 102,
+          "cy": 45,
+          "fill": [
+            242,
+            246,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            0,
+            0,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 456,
@@ -57,7 +215,86 @@
     "jp": "シングルス1\n第3試合",
     "en": "SINGLES 1\nMatch 3",
     "kind": "banner",
-    "note": "vertical match slot column; blue header 'SINGLES 1', subheader 'Match 3', vertical 'SINGLES1' text below"
+    "note": "vertical match slot column; blue header 'SINGLES 1', subheader 'Match 3', vertical 'SINGLES1' text below",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "solid",
+          "rect": [
+            4,
+            4,
+            110,
+            32
+          ],
+          "rgba": [
+            51,
+            51,
+            51,
+            255
+          ]
+        },
+        {
+          "mode": "col",
+          "rect": [
+            4,
+            36,
+            110,
+            55
+          ],
+          "src_x": 4
+        }
+      ],
+      "labels": [
+        {
+          "text": "$LINE0",
+          "max_w": 102,
+          "max_h": 22,
+          "start_size": 19,
+          "min_size": 11,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 102,
+          "cy": 18,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "stroke_w": 2,
+          "stroke_fill": [
+            35,
+            115,
+            225,
+            255
+          ]
+        },
+        {
+          "text": "$LINE1",
+          "max_w": 102,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 8,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 102,
+          "cy": 45,
+          "fill": [
+            242,
+            246,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            0,
+            0,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 456,
@@ -67,7 +304,86 @@
     "jp": "リーダー\n全体指揮",
     "en": "LEADER\nTeam Cmd",
     "kind": "banner",
-    "note": "vertical slot column; blue header 'LEADER', subheader 'Team Cmd', vertical 'LEADER' text below"
+    "note": "vertical slot column; blue header 'LEADER', subheader 'Team Cmd', vertical 'LEADER' text below",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "solid",
+          "rect": [
+            4,
+            4,
+            110,
+            32
+          ],
+          "rgba": [
+            51,
+            51,
+            51,
+            255
+          ]
+        },
+        {
+          "mode": "col",
+          "rect": [
+            4,
+            36,
+            110,
+            55
+          ],
+          "src_x": 4
+        }
+      ],
+      "labels": [
+        {
+          "text": "$LINE0",
+          "max_w": 102,
+          "max_h": 22,
+          "start_size": 19,
+          "min_size": 11,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 102,
+          "cy": 18,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "stroke_w": 2,
+          "stroke_fill": [
+            35,
+            115,
+            225,
+            255
+          ]
+        },
+        {
+          "text": "$LINE1",
+          "max_w": 102,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 8,
+          "align": "center_box",
+          "box_x0": 4,
+          "box_w": 102,
+          "cy": 45,
+          "fill": [
+            242,
+            246,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            0,
+            0,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 459,
@@ -267,7 +583,46 @@
     "jp": "総合チーム力 %",
     "en": "Team Power %",
     "kind": "bar_overlay",
-    "note": "wide blue bar overlay with 'Team Power' in center-left and '%' on right"
+    "note": "wide blue bar overlay with 'Team Power' in center-left and '%' on right",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            330,
+            3,
+            490,
+            33
+          ],
+          "src_x": 260
+        }
+      ],
+      "labels": [
+        {
+          "text": "Team Power",
+          "max_w": 152,
+          "max_h": 18,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "right",
+          "x": 480,
+          "cy": 16,
+          "fill": [
+            245,
+            248,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            10,
+            40,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 953,
@@ -287,7 +642,39 @@
     "jp": "試合状況",
     "en": "Match Status",
     "kind": "bar_overlay",
-    "note": "bracket bar D-()-S2-()-S1-()-[Match Status]-()-S1-()-S2-()-D; replace center blue pill label"
+    "note": "bracket bar D-()-S2-()-S1-()-[Match Status]-()-S1-()-S2-()-D; replace center blue pill label",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            258,
+            8,
+            354,
+            25
+          ],
+          "src_x": 252
+        }
+      ],
+      "labels": [
+        {
+          "text": "Match Status",
+          "max_w": 92,
+          "max_h": 14,
+          "start_size": 11,
+          "min_size": 8,
+          "align": "center",
+          "x": 306,
+          "cy": 16,
+          "fill": [
+            245,
+            250,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 1233,
@@ -297,7 +684,39 @@
     "jp": "技一覧",
     "en": "Move List",
     "kind": "bar_overlay",
-    "note": "blue window panel with small title bar text at top-left"
+    "note": "blue window panel with small title bar text at top-left",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            6,
+            4,
+            112,
+            21
+          ],
+          "src_x": 120
+        }
+      ],
+      "labels": [
+        {
+          "text": "Move List",
+          "max_w": 100,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 8,
+          "align": "left",
+          "x": 10,
+          "cy": 12,
+          "fill": [
+            248,
+            250,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 1233,
@@ -347,7 +766,39 @@
     "jp": "練習メニューの情報",
     "en": "Practice Info",
     "kind": "bar_overlay",
-    "note": "blue info panel with title bar text at top-left"
+    "note": "blue info panel with title bar text at top-left",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            6,
+            0,
+            202,
+            20
+          ],
+          "src_x": 260
+        }
+      ],
+      "labels": [
+        {
+          "text": "Practice Info",
+          "max_w": 180,
+          "max_h": 16,
+          "start_size": 13,
+          "min_size": 9,
+          "align": "left",
+          "x": 12,
+          "cy": 11,
+          "fill": [
+            248,
+            252,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 1233,
@@ -387,7 +838,39 @@
     "jp": "補足説明",
     "en": "Details",
     "kind": "bar_overlay",
-    "note": "blue court-diagram panel with small title bar text at top-left"
+    "note": "blue court-diagram panel with small title bar text at top-left",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            6,
+            4,
+            112,
+            21
+          ],
+          "src_x": 180
+        }
+      ],
+      "labels": [
+        {
+          "text": "Details",
+          "max_w": 100,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 8,
+          "align": "left",
+          "x": 10,
+          "cy": 12,
+          "fill": [
+            248,
+            250,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 1482,
@@ -397,7 +880,39 @@
     "jp": "所持している技",
     "en": "Owned Moves",
     "kind": "bar_overlay",
-    "note": "blue window panel with small title bar text at top-left"
+    "note": "blue window panel with small title bar text at top-left",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            6,
+            4,
+            146,
+            21
+          ],
+          "src_x": 180
+        }
+      ],
+      "labels": [
+        {
+          "text": "Owned Moves",
+          "max_w": 134,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 8,
+          "align": "left",
+          "x": 10,
+          "cy": 12,
+          "fill": [
+            248,
+            250,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 1482,
@@ -497,7 +1012,23 @@
     "jp": "最強チームを結成せよ！",
     "en": "Form the Strongest Team!",
     "kind": "bar_overlay",
-    "note": "Full-width blue header bar with faded '最強チームを結成せよ！' watermark on the right"
+    "note": "Full-width blue header bar with faded '最強チームを結成せよ！' watermark on the right",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col_opaque",
+          "rect": [
+            320,
+            4,
+            636,
+            43
+          ],
+          "src_x": 200,
+          "alpha_gt": 100
+        }
+      ],
+      "labels": []
+    }
   },
   {
     "fid": 1715,
@@ -507,7 +1038,98 @@
     "jp": "リーダー技 / リーダー技名 / 消費LP",
     "en": "Leader Skill / Skill Name / Cost",
     "kind": "bar_overlay",
-    "note": "Leader Skill panel header with top tab 'リーダー技' and subheaders 'リーダー技名' (left) and cost label (right)"
+    "note": "Leader Skill panel header with top tab 'リーダー技' and subheaders 'リーダー技名' (left) and cost label (right)",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            6,
+            0,
+            196,
+            24
+          ],
+          "src_x": 200
+        },
+        {
+          "mode": "col",
+          "rect": [
+            12,
+            33,
+            120,
+            46
+          ],
+          "src_x": 150
+        },
+        {
+          "mode": "col",
+          "rect": [
+            244,
+            33,
+            311,
+            46
+          ],
+          "src_x": 150
+        }
+      ],
+      "labels": [
+        {
+          "text": "Leader Skill",
+          "max_w": 160,
+          "max_h": 16,
+          "start_size": 15,
+          "min_size": 10,
+          "align": "left",
+          "x": 12,
+          "cy": 14,
+          "fill": [
+            255,
+            236,
+            145,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            10,
+            42,
+            235
+          ]
+        },
+        {
+          "text": "Skill Name",
+          "max_w": 104,
+          "max_h": 12,
+          "start_size": 11,
+          "min_size": 8,
+          "align": "left",
+          "x": 16,
+          "cy": 39,
+          "fill": [
+            248,
+            252,
+            255,
+            255
+          ]
+        },
+        {
+          "text": "Cost",
+          "max_w": 56,
+          "max_h": 12,
+          "start_size": 11,
+          "min_size": 8,
+          "align": "center",
+          "x": 279,
+          "cy": 39,
+          "fill": [
+            248,
+            252,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 1715,
@@ -517,7 +1139,105 @@
     "jp": "初期リーダーポイント pt / リーダー技の発動回数に影響します。",
     "en": "Initial Leader Points pt / Affects how often Leader Skills activate.",
     "kind": "bar_overlay",
-    "note": "Tooltip callout bar with blue header '初期リーダーポイント pt' and explanation box below"
+    "note": "Tooltip callout bar with blue header '初期リーダーポイント pt' and explanation box below",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col_opaque",
+          "rect": [
+            22,
+            6,
+            268,
+            23
+          ],
+          "src_x": 280,
+          "alpha_gt": 180
+        },
+        {
+          "mode": "zero",
+          "rect": [
+            22,
+            0,
+            268,
+            6
+          ]
+        },
+        {
+          "mode": "col",
+          "rect": [
+            14,
+            34,
+            289,
+            53
+          ],
+          "src_x": 286
+        }
+      ],
+      "labels": [
+        {
+          "text": "Initial Leader Points",
+          "max_w": 198,
+          "max_h": 16,
+          "start_size": 14,
+          "min_size": 10,
+          "align": "left",
+          "x": 28,
+          "cy": 14,
+          "fill": [
+            245,
+            250,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            12,
+            48,
+            235
+          ]
+        },
+        {
+          "text": "pt",
+          "max_w": 24,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 9,
+          "align": "left",
+          "x": 246,
+          "cy": 17,
+          "fill": [
+            255,
+            165,
+            45,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            45,
+            15,
+            0,
+            235
+          ]
+        },
+        {
+          "text": "Affects how often Leader Skills activate.",
+          "max_w": 266,
+          "max_h": 16,
+          "start_size": 13,
+          "min_size": 9,
+          "align": "left",
+          "x": 19,
+          "cy": 43,
+          "fill": [
+            245,
+            250,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2060,
@@ -627,7 +1347,48 @@
     "jp": "作戦指示",
     "en": "Tactics",
     "kind": "bar_overlay",
-    "note": "Full-width blue header bar centered with '作戦指示' (Strategy/Orders)"
+    "note": "Full-width blue header bar centered with '作戦指示' (Strategy/Orders)",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "lerp_rgb",
+          "rect": [
+            266,
+            4,
+            374,
+            24
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Tactics",
+          "max_w": 100,
+          "max_h": 18,
+          "start_size": 15,
+          "min_size": 10,
+          "align": "center",
+          "x": 320,
+          "cy": 14,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "shadow_offset": [
+            1,
+            1
+          ],
+          "shadow_fill": [
+            0,
+            16,
+            56,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2158,
@@ -777,7 +1538,46 @@
     "jp": "総合チーム力",
     "en": "Total Team Power",
     "kind": "bar_overlay",
-    "note": "Status bar overlay with '総合チーム力' and '%' on the right"
+    "note": "Status bar overlay with '総合チーム力' and '%' on the right",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            330,
+            3,
+            490,
+            33
+          ],
+          "src_x": 260
+        }
+      ],
+      "labels": [
+        {
+          "text": "Team Power",
+          "max_w": 152,
+          "max_h": 18,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "right",
+          "x": 480,
+          "cy": 16,
+          "fill": [
+            245,
+            248,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            10,
+            40,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2198,
@@ -847,7 +1647,22 @@
     "jp": "習得アビリティ Ability learning",
     "en": "Ability Learning",
     "kind": "banner",
-    "note": "Rotated 90 deg CCW blue panel header with 'Ability learning' and small '習得アビリティ' above"
+    "note": "Rotated 90 deg CCW blue panel header with 'Ability learning' and small '習得アビリティ' above",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            457,
+            104,
+            496,
+            358
+          ],
+          "src_x": 504
+        }
+      ],
+      "labels": []
+    }
   },
   {
     "fid": 2281,
@@ -877,7 +1692,22 @@
     "jp": "友情度 Friendship",
     "en": "Friendship",
     "kind": "banner",
-    "note": "Rotated 90 deg CCW blue panel header with 'Friendship' and small '友情度' above"
+    "note": "Rotated 90 deg CCW blue panel header with 'Friendship' and small '友情度' above",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            456,
+            216,
+            496,
+            358
+          ],
+          "src_x": 504
+        }
+      ],
+      "labels": []
+    }
   },
   {
     "fid": 2283,
@@ -897,7 +1727,46 @@
     "jp": "総合チーム力",
     "en": "Total Team Power",
     "kind": "bar_overlay",
-    "note": "Status bar overlay with '総合チーム力' and '%' on the right (duplicate of J2198[17])"
+    "note": "Status bar overlay with '総合チーム力' and '%' on the right (duplicate of J2198[17])",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            330,
+            3,
+            490,
+            33
+          ],
+          "src_x": 260
+        }
+      ],
+      "labels": [
+        {
+          "text": "Team Power",
+          "max_w": 152,
+          "max_h": 18,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "right",
+          "x": 480,
+          "cy": 16,
+          "fill": [
+            245,
+            248,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            10,
+            40,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2284,
@@ -917,7 +1786,46 @@
     "jp": "総合チーム力",
     "en": "Total Team Power",
     "kind": "bar_overlay",
-    "note": "Team status top gauge bar with label on right before '%'"
+    "note": "Team status top gauge bar with label on right before '%'",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            330,
+            3,
+            490,
+            33
+          ],
+          "src_x": 260
+        }
+      ],
+      "labels": [
+        {
+          "text": "Team Power",
+          "max_w": 152,
+          "max_h": 18,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "right",
+          "x": 480,
+          "cy": 16,
+          "fill": [
+            245,
+            248,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            10,
+            40,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2285,
@@ -947,7 +1855,46 @@
     "jp": "総合チーム力",
     "en": "Total Team Power",
     "kind": "bar_overlay",
-    "note": "Team status top gauge bar with label on right before '%'"
+    "note": "Team status top gauge bar with label on right before '%'",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            330,
+            3,
+            490,
+            33
+          ],
+          "src_x": 260
+        }
+      ],
+      "labels": [
+        {
+          "text": "Team Power",
+          "max_w": 152,
+          "max_h": 18,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "right",
+          "x": 480,
+          "cy": 16,
+          "fill": [
+            245,
+            248,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            10,
+            40,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2286,
@@ -977,7 +1924,22 @@
     "jp": "パラメータ",
     "en": "Parameter",
     "kind": "banner",
-    "note": "Vertical side panel background with large English 'Parameter' and small Japanese subtitle"
+    "note": "Vertical side panel background with large English 'Parameter' and small Japanese subtitle",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            456,
+            136,
+            496,
+            358
+          ],
+          "src_x": 504
+        }
+      ],
+      "labels": []
+    }
   },
   {
     "fid": 2286,
@@ -1057,7 +2019,22 @@
     "jp": "プロフィール",
     "en": "Profile",
     "kind": "banner",
-    "note": "Vertical side panel background with large English 'Profile' and small Japanese subtitle"
+    "note": "Vertical side panel background with large English 'Profile' and small Japanese subtitle",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            457,
+            138,
+            496,
+            358
+          ],
+          "src_x": 504
+        }
+      ],
+      "labels": []
+    }
   },
   {
     "fid": 2287,
@@ -1087,7 +2064,45 @@
     "jp": "最新ミーティング発言",
     "en": "Latest Meeting Comment",
     "kind": "bar_overlay",
-    "note": "Speech-bubble text box with header on top-left"
+    "note": "Speech-bubble text box with header on top-left",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "zero",
+          "rect": [
+            28,
+            1,
+            308,
+            23
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Latest Meeting Comment",
+          "max_w": 240,
+          "max_h": 18,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "left",
+          "x": 32,
+          "cy": 12,
+          "fill": [
+            248,
+            252,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            12,
+            48,
+            235
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2288,
@@ -1107,7 +2122,22 @@
     "jp": "練習状況",
     "en": "Progress",
     "kind": "banner",
-    "note": "Vertical side panel background with large English 'Progress' and small Japanese subtitle"
+    "note": "Vertical side panel background with large English 'Progress' and small Japanese subtitle",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            456,
+            176,
+            496,
+            358
+          ],
+          "src_x": 504
+        }
+      ],
+      "labels": []
+    }
   },
   {
     "fid": 2288,
@@ -1167,7 +2197,22 @@
     "jp": "修得技",
     "en": "Skill learning",
     "kind": "banner",
-    "note": "Vertical side panel background with large English 'Skill learning' and small Japanese subtitle"
+    "note": "Vertical side panel background with large English 'Skill learning' and small Japanese subtitle",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            456,
+            218,
+            496,
+            358
+          ],
+          "src_x": 504
+        }
+      ],
+      "labels": []
+    }
   },
   {
     "fid": 2289,
@@ -1197,7 +2242,46 @@
     "jp": "総合チーム力",
     "en": "Total Team Power",
     "kind": "bar_overlay",
-    "note": "Team status top gauge bar with label on right before '%'"
+    "note": "Team status top gauge bar with label on right before '%'",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            330,
+            3,
+            490,
+            33
+          ],
+          "src_x": 260
+        }
+      ],
+      "labels": [
+        {
+          "text": "Team Power",
+          "max_w": 152,
+          "max_h": 18,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "right",
+          "x": 480,
+          "cy": 16,
+          "fill": [
+            245,
+            248,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            10,
+            40,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2290,
@@ -1217,7 +2301,82 @@
     "jp": "リーダーポイント",
     "en": "Leader Points",
     "kind": "bar_overlay",
-    "note": "Blue bar with label on left and 'pt' on right"
+    "note": "Blue bar with label on left and 'pt' on right",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "median_opaque",
+          "rect": [
+            28,
+            7,
+            242,
+            24
+          ],
+          "src_x_range": [
+            245,
+            262
+          ],
+          "alpha_gt": 180
+        },
+        {
+          "mode": "zero",
+          "rect": [
+            28,
+            0,
+            242,
+            7
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Leader Points",
+          "max_w": 174,
+          "max_h": 16,
+          "start_size": 14,
+          "min_size": 10,
+          "align": "left",
+          "x": 34,
+          "cy": 15,
+          "fill": [
+            245,
+            250,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            12,
+            48,
+            235
+          ]
+        },
+        {
+          "text": "pt",
+          "max_w": 24,
+          "max_h": 14,
+          "start_size": 12,
+          "min_size": 9,
+          "align": "left",
+          "x": 216,
+          "cy": 18,
+          "fill": [
+            255,
+            165,
+            45,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            45,
+            15,
+            0,
+            235
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2290,
@@ -1227,7 +2386,98 @@
     "jp": "リーダー技 / リーダー技名 / 消費LP",
     "en": "Leader Skills / Skill Name / LP Cost",
     "kind": "banner",
-    "note": "Window panel with tab title and two column headers"
+    "note": "Window panel with tab title and two column headers",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            6,
+            2,
+            142,
+            25
+          ],
+          "src_x": 150
+        },
+        {
+          "mode": "col",
+          "rect": [
+            12,
+            31,
+            120,
+            43
+          ],
+          "src_x": 150
+        },
+        {
+          "mode": "col",
+          "rect": [
+            236,
+            31,
+            298,
+            43
+          ],
+          "src_x": 150
+        }
+      ],
+      "labels": [
+        {
+          "text": "Leader Skills",
+          "max_w": 130,
+          "max_h": 16,
+          "start_size": 15,
+          "min_size": 10,
+          "align": "left",
+          "x": 12,
+          "cy": 14,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            12,
+            34,
+            96,
+            240
+          ]
+        },
+        {
+          "text": "Skill Name",
+          "max_w": 104,
+          "max_h": 12,
+          "start_size": 11,
+          "min_size": 8,
+          "align": "left",
+          "x": 14,
+          "cy": 37,
+          "fill": [
+            248,
+            252,
+            255,
+            255
+          ]
+        },
+        {
+          "text": "Cost",
+          "max_w": 54,
+          "max_h": 12,
+          "start_size": 11,
+          "min_size": 8,
+          "align": "center",
+          "x": 268,
+          "cy": 37,
+          "fill": [
+            248,
+            252,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2387,

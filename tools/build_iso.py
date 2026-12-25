@@ -361,6 +361,7 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
         f"missing={len(missing_gfx)} {missing_gfx[:10]}, extra={len(extra_gfx)} {extra_gfx[:10]}, "
         f"wrong_kind={len(bad_kind_gfx)} {bad_kind_gfx[:10]}). Run: py tools\\gfx_render.py",
     )
+    gfx_manifest = common.verify_gfx_render_manifest(GFX_PATCHED_DIR)
     overlap = set(gfx_by_fid) & set(manifest_by_fid)
     common.check(not overlap, f"Patched graphics overlap KSTS fids: {sorted(overlap)[:10]}")
 
@@ -465,7 +466,7 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
     print("  Top 5 largest rebuilt KSTS files:")
     for fid, osz, nsz in rebuilt_ksts_sizes[:5]:
         print(f"    fid={fid:4d}: {osz:7d} -> {nsz:7d} bytes ({nsz/1024/1024:.2f} MB)")
-    return {"size": new_pb_bytes, "sectors": new_pb_sectors}
+    return {"size": new_pb_bytes, "sectors": new_pb_sectors, "gfx_inputs": gfx_manifest}
 
 
 def write_en_iso(orig_iso: str, en_iso: str, entries: dict, patched_elf: bytes, pb_path: str, pb_info: dict):
@@ -678,6 +679,7 @@ def main():
         "disc_serial": common.ORIG_DISC_SERIAL,
         "disc_version": common.ORIG_DISC_VER,
         "source": orig_info,
+        "gfx_inputs": pb_info["gfx_inputs"],
         "output": {
             "iso_path": en_iso,
             "iso_size": en_iso_size,

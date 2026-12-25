@@ -344,6 +344,7 @@ def verify_iso(
         f"missing={len(missing_gfx)} {missing_gfx[:10]}, extra={len(extra_gfx)} {extra_gfx[:10]}, "
         f"wrong_kind={len(bad_kind_gfx)} {bad_kind_gfx[:10]}). Run: py tools\\gfx_render.py",
     )
+    common.verify_gfx_render_manifest(GFX_PATCHED_DIR)
     overlap = set(gfx_patched_files) & ksts_fids
     common.check(not overlap, f"Patched graphics overlap KSTS fids: {sorted(overlap)[:10]}")
 
