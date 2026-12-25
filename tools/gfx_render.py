@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import re
@@ -912,6 +913,12 @@ def save_ba_sheet(pairs: List[Tuple[str, Image.Image, Image.Image]], path: str, 
 
 
 def main():
+    ap = argparse.ArgumentParser(description="Render translated TXDT/JPFL graphics into translation/gfx_patched/.")
+    ap.add_argument("--orig-iso", default=common.ORIG_ISO, help="Path to original Japanese v2.01 ISO")
+    args = ap.parse_args()
+    orig_iso = os.path.abspath(args.orig_iso)
+    common.check(os.path.isfile(orig_iso), f"Missing original ISO: {orig_iso}", FileNotFoundError)
+
     os.makedirs(PATCHED_DIR, exist_ok=True)
     os.makedirs(REVIEW_DIR, exist_ok=True)
 
@@ -963,7 +970,7 @@ def main():
     for e in ui_jpfl:
         jpfl_jobs[e["fid"]].append((e["sub"], "ui", e))
 
-    entries = common.get_iso_entries(common.ORIG_ISO)
+    entries = common.get_iso_entries(orig_iso)
     pb_base = entries["/PROJECT.BIN;1"]["lba"] * common.SECTOR_SIZE
 
     rev_moves, rev_chars, rev_profiles, rev_ui_txdt, rev_ui_jpfl, rev_fixes = [], [], [], [], [], []
@@ -973,7 +980,7 @@ def main():
     orig_total_bytes = 0
     new_total_bytes = 0
 
-    with open(common.ORIG_ISO, "rb") as f:
+    with open(orig_iso, "rb") as f:
         f.seek(pb_base)
         pb = common.parse_project_bin(f.read(common.PB_DATA_START))
         order = dict(pb["order_pairs"])
@@ -1341,7 +1348,7 @@ def main():
                     if c_raw[a_off] == 0x7F:
                         c_raw[a_off] = 0x80
                         fixed += 1
-                assert fixed == 2, f"Expected 2 CLUT 0x7F entries in J{fid}[19], got {fixed}"
+                common.check(fixed == 2, f"Expected 2 CLUT 0x7F entries in J{fid}[19], got {fixed}")
                 raw_clut_overrides = {19: bytes(c_raw)}
             rebuilt = gfx_codec.rebuild_jpfl(parsed, repl, raw_clut_overrides=raw_clut_overrides)
             orig_total_bytes += len(raw)

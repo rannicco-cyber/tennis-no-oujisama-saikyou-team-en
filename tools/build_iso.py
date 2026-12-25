@@ -55,7 +55,7 @@ def udf_crc(data: bytes) -> int:
 
 
 def finalize_udf_sector(sec: bytearray, tag_loc: int) -> bytes:
-    assert len(sec) == common.SECTOR_SIZE
+    common.check(len(sec) == common.SECTOR_SIZE, f"UDF sector length {len(sec)} != {common.SECTOR_SIZE}")
     struct.pack_into("<I", sec, 12, tag_loc)
     crclen = struct.unpack_from("<H", sec, 10)[0]
     crc = udf_crc(bytes(sec[16:16 + crclen]))
@@ -178,7 +178,7 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         for dp_s in x["data_ptrs"]:
             dp_off = int(dp_s, 16)
             old_val = struct.unpack_from("<I", elf, dp_off)[0]
-            assert old_val == int(x["vaddr"], 16), f"data_ptr mismatch at {dp_s}: {hex(old_val)} != {x['vaddr']}"
+            common.check(old_val == int(x["vaddr"], 16), f"data_ptr mismatch at {dp_s}: {hex(old_val)} != {x['vaddr']}")
             struct.pack_into("<I", elf, dp_off, new_va)
 
         # Update all MIPS lui/addiu pairs
@@ -191,14 +191,14 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
             w_add = struct.unpack_from("<I", elf, addiu_off)[0]
             old_hi = w_lui & 0xFFFF
             if len(lui_users[lui_off]) > 1:
-                assert new_hi == old_hi, f"Shared lui {lui_s} changed hi {hex(old_hi)} -> {hex(new_hi)}"
+                common.check(new_hi == old_hi, f"Shared lui {lui_s} changed hi {hex(old_hi)} -> {hex(new_hi)}")
             else:
                 struct.pack_into("<I", elf, lui_off, (w_lui & 0xFFFF0000) | new_hi)
             struct.pack_into("<I", elf, addiu_off, (w_add & 0xFFFF0000) | new_lo)
 
     # Patch VWF space (0x0000) left_bearing byte at v=0x0048EBC0 (f=0x38EC40) from 20 -> EN_SPACE_WIDTH
     vwf_space_off = common.v2f(common.VWF_TABLE_VADDR)
-    assert elf[vwf_space_off] == common.ORIG_SPACE_WIDTH, f"Unexpected VWF space width: {elf[vwf_space_off]}"
+    common.check(elf[vwf_space_off] == common.ORIG_SPACE_WIDTH, f"Unexpected VWF space width: {elf[vwf_space_off]}")
     elf[vwf_space_off] = common.EN_SPACE_WIDTH
 
     # Apply verified MIPS font-engine patches (default VWF+DropShadow ON, tracking, row height)
@@ -206,11 +206,11 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     for va, orig_w, new_w, label in font_patches:
         foff = common.v2f(va)
         cur_w = struct.unpack_from("<I", elf, foff)[0]
-        assert cur_w == orig_w, f"ELF patch mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}"
+        common.check(cur_w == orig_w, f"ELF patch mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
         struct.pack_into("<I", elf, foff, new_w)
         print(f"  [ELF-FONT] 0x{va:08X}: 0x{orig_w:08X} -> 0x{new_w:08X} ({label})")
 
-    assert len(elf) == common.ELF_EXPECTED_SIZE
+    common.check(len(elf) == common.ELF_EXPECTED_SIZE, f"Unexpected patched ELF base size: {len(elf)} != {common.ELF_EXPECTED_SIZE}")
     leftover_slack = sum(e - s for s, e in pool)
     print(
         f"[ELF-PATCH] In-place={len(in_place)}, Relocated={len(reloc)}, "
@@ -219,8 +219,9 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         f"font_patches={len(font_patches)}"
     )
 
-    # Save relocation map for verify_iso.py
-    with open(os.path.join(common.TRANS_DIR, "elf_reloc_map.json"), "w", encoding="utf-8") as f:
+    # Save relocation map in build/ so the git working tree stays clean
+    os.makedirs(common.WORK_DIR, exist_ok=True)
+    with open(os.path.join(common.WORK_DIR, "elf_reloc_map.json"), "w", encoding="utf-8") as f:
         json.dump({k: [v[0], f"0x{v[1]:08X}"] for k, v in reloc_map.items()}, f, indent=2)
 
     # Relocate all translated u16 glyph strings into repurposed PH[1] at 0x005C0000
@@ -255,35 +256,42 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
             if dp_off < common.ELF_DATA_PTR_MIN_FOFF:
                 continue  # instruction word, not a pointer
             old_val = struct.unpack_from("<I", elf, dp_off)[0]
-            assert old_val == orig_va, f"u16 data_ptr mismatch for {uid} at {dp_s}: 0x{old_val:08X} != 0x{orig_va:08X}"
+            common.check(old_val == orig_va, f"u16 data_ptr mismatch for {uid} at {dp_s}: 0x{old_val:08X} != 0x{orig_va:08X}")
             struct.pack_into("<I", elf, dp_off, new_va)
 
     u16_end_off = len(u16_pool)
     jpfl_code_rel = common.ELF_JPFL_CODE_VADDR - common.ELF_U16_SEG_VADDR
     jpfl_seg_sz = common.ELF_JPFL_SEG_END_VADDR - common.ELF_U16_SEG_VADDR
-    assert u16_end_off <= jpfl_code_rel, (
-        f"u16 pool overlaps JPFL code cave: 0x{u16_end_off:X} > 0x{jpfl_code_rel:X}"
+    common.check(
+        u16_end_off <= jpfl_code_rel,
+        f"u16 pool overlaps JPFL code cave: 0x{u16_end_off:X} > 0x{jpfl_code_rel:X}",
     )
     jpfl_blob, jpfl_patches = jpfl_interp_patch.build_jpfl_interp_blob()
-    assert jpfl_code_rel + len(jpfl_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR)
+    common.check(
+        jpfl_code_rel + len(jpfl_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
+        "JPFL code cave overlaps sprite table",
+    )
     u16_pool.extend(b"\x00" * (jpfl_code_rel - len(u16_pool)))
     u16_pool.extend(jpfl_blob)
     u16_pool.extend(b"\x00" * (jpfl_seg_sz - len(u16_pool)))  # zeros 0x00612000..0x00619FFF table
-    assert len(u16_pool) == jpfl_seg_sz <= common.ELF_U16_SEG_MAX_SIZE
+    common.check(
+        len(u16_pool) == jpfl_seg_sz <= common.ELF_U16_SEG_MAX_SIZE,
+        f"PH[1] segment size invalid: {len(u16_pool)} (expected {jpfl_seg_sz}, max {common.ELF_U16_SEG_MAX_SIZE})",
+    )
     elf.extend(u16_pool)
 
     # Apply JPFL 60 FPS sub-frame interpolation hooks
     for va, orig_w, new_w, label in jpfl_patches:
         foff = common.v2f(va)
         cur_w = struct.unpack_from("<I", elf, foff)[0]
-        assert cur_w == orig_w, f"JPFL hook mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}"
+        common.check(cur_w == orig_w, f"JPFL hook mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
         struct.pack_into("<I", elf, foff, new_w)
     print(f"  [ELF-JPFL60] Code cave {len(jpfl_blob)} B @ 0x{common.ELF_JPFL_CODE_VADDR:08X}, table 32 KB @ 0x{common.ELF_JPFL_TBL_VADDR:08X}, {len(jpfl_patches)} hooks applied")
 
     # Patch heap-start references from 0x005BF900 -> ELF_NEW_HEAP_START (0x00640000)
     for foff, orig_w, new_w, label in ELF_HEAP_PATCHES:
         cur_w = struct.unpack_from("<I", elf, foff)[0]
-        assert cur_w == orig_w, f"Heap patch mismatch @ f=0x{foff:X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}"
+        common.check(cur_w == orig_w, f"Heap patch mismatch @ f=0x{foff:X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
         struct.pack_into("<I", elf, foff, new_w)
         print(f"  [ELF-HEAP] f=0x{foff:X}: 0x{orig_w:08X} -> 0x{new_w:08X} ({label})")
 
@@ -291,11 +299,11 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     e_phoff = struct.unpack_from("<I", elf, 0x1C)[0]
     e_shoff = struct.unpack_from("<I", elf, 0x20)[0]
     e_phentsize, e_phnum, e_shentsize, e_shnum = struct.unpack_from("<HHHH", elf, 0x2A)
-    assert e_phoff == 0x34 and e_phentsize == 32 and e_phnum == 2
-    assert e_shentsize == 40 and e_shnum >= 6
+    common.check(e_phoff == 0x34 and e_phentsize == 32 and e_phnum == 2, f"Unexpected ELF program header layout: {(e_phoff, e_phentsize, e_phnum)}")
+    common.check(e_shentsize == 40 and e_shnum >= 6, f"Unexpected ELF section header layout: {(e_shentsize, e_shnum)}")
     ph1_off = e_phoff + e_phentsize
     old_ph1 = struct.unpack_from("<IIIIIIII", elf, ph1_off)
-    assert old_ph1[0] == 1 and old_ph1[2] == 0x005BF900 and old_ph1[4] == 0 and old_ph1[5] == 0, f"Unexpected PH[1]: {old_ph1}"
+    common.check(old_ph1[0] == 1 and old_ph1[2] == 0x005BF900 and old_ph1[4] == 0 and old_ph1[5] == 0, f"Unexpected PH[1]: {old_ph1}")
     struct.pack_into(
         "<IIIIIIII", elf, ph1_off,
         1,                            # p_type = PT_LOAD
@@ -309,10 +317,10 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     )
     sh5_off = e_shoff + 5 * e_shentsize
     sh5_addr = struct.unpack_from("<I", elf, sh5_off + 12)[0]
-    assert sh5_addr == 0x005BF900, f"Unexpected SH[5] sh_addr: 0x{sh5_addr:08X}"
+    common.check(sh5_addr == 0x005BF900, f"Unexpected SH[5] sh_addr: 0x{sh5_addr:08X}")
     struct.pack_into("<III", elf, sh5_off + 12, common.ELF_U16_SEG_VADDR, new_seg_off, len(u16_pool))
 
-    with open(os.path.join(common.TRANS_DIR, "elf_u16_reloc_map.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(common.WORK_DIR, "elf_u16_reloc_map.json"), "w", encoding="utf-8") as f:
         json.dump(u16_reloc_map, f, indent=2)
     print(
         f"[ELF-U16] Relocated {len(u16_strs)} u16 strings into PH[1] "
@@ -339,11 +347,22 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
                 continue
             kind, fid_s = m.group(1), m.group(2)
             fid_i = int(fid_s)
-            assert fid_i not in gfx_by_fid, f"Duplicate patched gfx for fid={fid_i}"
+            common.check(fid_i not in gfx_by_fid, f"Duplicate patched gfx for fid={fid_i}")
             gfx_by_fid[fid_i] = (kind, os.path.join(GFX_PATCHED_DIR, fname))
-    assert len(gfx_by_fid) > 0, f"No patched graphics found in {GFX_PATCHED_DIR}"
+    expected_gfx = common.get_expected_gfx_fids()
+    actual_gfx = {fid: kind for fid, (kind, _) in gfx_by_fid.items()}
+    missing_gfx = sorted(set(expected_gfx) - set(actual_gfx))
+    extra_gfx = sorted(set(actual_gfx) - set(expected_gfx))
+    bad_kind_gfx = sorted(fid for fid in (set(expected_gfx) & set(actual_gfx)) if actual_gfx[fid] != expected_gfx[fid])
+    common.check(
+        not missing_gfx and not extra_gfx and not bad_kind_gfx,
+        f"Incomplete/mismatched patched graphics in {GFX_PATCHED_DIR} "
+        f"(found={len(actual_gfx)}, expected={len(expected_gfx)}, "
+        f"missing={len(missing_gfx)} {missing_gfx[:10]}, extra={len(extra_gfx)} {extra_gfx[:10]}, "
+        f"wrong_kind={len(bad_kind_gfx)} {bad_kind_gfx[:10]}). Run: py tools\\gfx_render.py",
+    )
     overlap = set(gfx_by_fid) & set(manifest_by_fid)
-    assert not overlap, f"Patched graphics overlap KSTS fids: {sorted(overlap)[:10]}"
+    common.check(not overlap, f"Patched graphics overlap KSTS fids: {sorted(overlap)[:10]}")
 
     pb_entry = entries["/PROJECT.BIN;1"]
     pb_base = pb_entry["lba"] * common.SECTOR_SIZE
@@ -372,10 +391,10 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
                 if fid in manifest_by_fid:
                     m = manifest_by_fid[fid]
                     parsed = common.parse_ksts(data)
-                    assert len(parsed["lines"]) == len(m["lines"]), f"fid={fid} line count mismatch"
+                    common.check(len(parsed["lines"]) == len(m["lines"]), f"fid={fid} line count mismatch")
                     new_glyph_lines = []
                     for (orig_rel_off, _), (man_off, uid) in zip(parsed["lines"], m["lines"]):
-                        assert orig_rel_off == man_off, f"fid={fid} offset mismatch"
+                        common.check(orig_rel_off == man_off, f"fid={fid} offset mismatch")
                         en = ksts_tr[uid]
                         gs = tuple(common.encode_text_to_glyphs(en, tables, prefer_ascii=True, add_term=True))
                         new_glyph_lines.append(gs)
@@ -388,11 +407,13 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
                     with open(gpath, "rb") as gf:
                         out_data = gf.read()
                     expected_magic = kind.encode("ascii")
-                    assert out_data[:4] == expected_magic, (
-                        f"fid={fid} patched magic {out_data[:4]!r} != {expected_magic!r}"
+                    common.check(
+                        out_data[:4] == expected_magic,
+                        f"fid={fid} patched magic {out_data[:4]!r} != {expected_magic!r}",
                     )
-                    assert data[:4] == expected_magic, (
-                        f"fid={fid} original magic {data[:4]!r} != {expected_magic!r}"
+                    common.check(
+                        data[:4] == expected_magic,
+                        f"fid={fid} original magic {data[:4]!r} != {expected_magic!r}",
                     )
                     patched_gfx_stats.append((fid, kind, len(data), len(out_data)))
                 else:
@@ -429,7 +450,7 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
 
     new_pb_bytes = os.path.getsize(out_pb_path)
     new_pb_sectors = new_pb_bytes // common.SECTOR_SIZE
-    assert new_pb_bytes % common.SECTOR_SIZE == 0
+    common.check(new_pb_bytes % common.SECTOR_SIZE == 0, f"PROJECT.BIN size not sector-aligned: {new_pb_bytes}")
     rebuilt_ksts_sizes.sort(key=lambda t: -t[2])
     n_txdt = sum(1 for _, k, _, _ in patched_gfx_stats if k == "TXDT")
     n_jpfl = sum(1 for _, k, _, _ in patched_gfx_stats if k == "JPFL")
@@ -524,7 +545,7 @@ def write_en_iso(orig_iso: str, en_iso: str, entries: dict, patched_elf: bytes, 
             for pd_sec in (UDF_MAIN_PD_SEC, UDF_RES_PD_SEC):
                 f.seek(pd_sec * common.SECTOR_SIZE)
                 pd = bytearray(f.read(common.SECTOR_SIZE))
-                assert struct.unpack_from("<H", pd, 0)[0] == 5
+                common.check(struct.unpack_from("<H", pd, 0)[0] == 5, f"Unexpected UDF PD tag at sector {pd_sec}")
                 struct.pack_into("<I", pd, 192, new_part_len)
                 f.seek(pd_sec * common.SECTOR_SIZE)
                 f.write(finalize_udf_sector(pd, pd_sec))
@@ -556,10 +577,10 @@ def write_en_iso(orig_iso: str, en_iso: str, entries: dict, patched_elf: bytes, 
         ):
             f.seek(fe_sec * common.SECTOR_SIZE)
             fe = bytearray(f.read(common.SECTOR_SIZE))
-            assert struct.unpack_from("<H", fe, 0)[0] == 261
+            common.check(struct.unpack_from("<H", fe, 0)[0] == 261, f"Unexpected UDF FE tag at sector {fe_sec}")
             old_tloc = struct.unpack_from("<I", fe, 12)[0]
             ea_len, ad_len = struct.unpack_from("<II", fe, 168)
-            assert ad_len == 8
+            common.check(ad_len == 8, f"Unexpected UDF FE allocation descriptor length at sector {fe_sec}: {ad_len}")
             struct.pack_into("<Q", fe, 56, f_size)
             struct.pack_into("<Q", fe, 64, f_sectors)
             struct.pack_into("<II", fe, 176 + ea_len, f_size, f_lba - UDF_PART_START)
@@ -567,7 +588,7 @@ def write_en_iso(orig_iso: str, en_iso: str, entries: dict, patched_elf: bytes, 
             f.write(finalize_udf_sector(fe, old_tloc))
 
     final_sz = os.path.getsize(en_iso)
-    assert final_sz == new_total_sectors * common.SECTOR_SIZE, f"ISO size mismatch: {final_sz} != {new_total_sectors*2048}"
+    common.check(final_sz == new_total_sectors * common.SECTOR_SIZE, f"ISO size mismatch: {final_sz} != {new_total_sectors * 2048}")
     print(f"[ISO] Built {en_iso} ({final_sz} bytes, {new_total_sectors} sectors).")
 
 
@@ -595,6 +616,14 @@ def main():
 
     orig_iso = os.path.abspath(args.orig_iso)
     en_iso = os.path.abspath(args.en_iso)
+    common.check(os.path.exists(orig_iso), f"Missing original ISO: {orig_iso}", FileNotFoundError)
+    if os.path.normcase(orig_iso) == os.path.normcase(en_iso) or (
+        os.path.exists(en_iso) and os.path.samefile(orig_iso, en_iso)
+    ):
+        raise ValueError(f"Output ISO path (--en-iso) must differ from source ISO: {en_iso}")
+    tmp_iso = en_iso + ".tmp"
+    if os.path.exists(tmp_iso) and os.path.samefile(orig_iso, tmp_iso):
+        raise ValueError(f"Temporary output ISO path resolves to source ISO: {tmp_iso}")
     entries = common.get_iso_entries(orig_iso)
     print(f"[ISO] Verifying original source image: {orig_iso} ...")
     orig_info = common.verify_original_iso(orig_iso, entries, check_full_iso_sha=not args.skip_orig_sha)
@@ -608,7 +637,6 @@ def main():
 
     patched_elf = patch_elf(orig_elf, tables)
     tmp_pb = os.path.join(common.WORK_DIR, "_rebuilt_project.bin")
-    tmp_iso = en_iso + ".tmp"
     os.makedirs(os.path.dirname(tmp_pb), exist_ok=True)
     os.makedirs(os.path.dirname(en_iso), exist_ok=True)
     if os.path.exists(tmp_iso):

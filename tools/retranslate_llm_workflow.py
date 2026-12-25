@@ -1,3 +1,11 @@
+"""Antigravity `run_workflow` script for resumable LLM retranslation of ELF/KSTS strings.
+
+NOTE: This file is NOT runnable as plain Python. It depends on the Antigravity
+`run_workflow` agent harness, which injects `agent`, `log`, `phase`, and
+`WORKSPACES` and consumes the top-level `yield` directives. It is kept in the
+repository only to document how the committed translations in `translation/`
+were produced; building and verifying the ISO do not run this script.
+"""
 import json
 import os
 import re

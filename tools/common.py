@@ -166,31 +166,86 @@ def load_jp_allowlist() -> Dict[str, set]:
     }
 
 
+def check(cond: bool, msg: str, exc_type=RuntimeError) -> None:
+    """Explicit runtime guard that is never stripped by `python -O`."""
+    if not cond:
+        raise exc_type(msg)
+
+
+def get_expected_gfx_fids(gfx_dir: Optional[str] = None) -> Dict[int, str]:
+    """Return expected patched graphics file IDs mapped to kind ('TXDT' or 'JPFL')."""
+    gfx_dir = gfx_dir or os.path.join(TRANS_DIR, "gfx")
+    expected: Dict[int, str] = {}
+
+    def add(fid: int, kind: str) -> None:
+        prev = expected.get(fid)
+        if prev is not None and prev != kind:
+            raise ValueError(f"Conflicting graphics kind for fid={fid}: {prev} vs {kind}")
+        expected[fid] = kind
+
+    with open(os.path.join(gfx_dir, "moves.json"), "r", encoding="utf-8") as f:
+        moves = json.load(f)
+    for fid_s, v in moves.items():
+        if not v.get("skip"):
+            add(int(fid_s), "TXDT")
+
+    with open(os.path.join(gfx_dir, "profiles.json"), "r", encoding="utf-8") as f:
+        profiles = json.load(f)
+    for fid_s in profiles:
+        add(int(fid_s), "TXDT")
+
+    with open(os.path.join(gfx_dir, "characters.json"), "r", encoding="utf-8") as f:
+        chars = json.load(f)
+    for fid_s in chars["names_856"]:
+        add(int(fid_s), "TXDT")
+    if chars.get("names_949"):
+        add(949, "TXDT")
+    if chars.get("names_2274"):
+        add(2274, "TXDT")
+    for grp in ("school_975", "gold_1557", "eyebar_1234"):
+        for fid_s in chars[grp]:
+            add(int(fid_s), "TXDT")
+
+    with open(os.path.join(gfx_dir, "ui_txdt.json"), "r", encoding="utf-8") as f:
+        ui_txdt = json.load(f)
+    for e in ui_txdt:
+        if e["fid"] == 954 and e["sub"] == 0:
+            continue
+        add(int(e["fid"]), "TXDT")
+
+    with open(os.path.join(gfx_dir, "ui_jpfl.json"), "r", encoding="utf-8") as f:
+        ui_jpfl = json.load(f)
+    for e in ui_jpfl:
+        add(int(e["fid"]), "JPFL")
+
+    return expected
+
+
 def verify_original_iso(iso_path: str, entries: Optional[dict] = None, check_full_iso_sha: bool = True) -> dict:
-    assert os.path.exists(iso_path), f"Missing original ISO: {iso_path}"
+    check(os.path.exists(iso_path), f"Missing original ISO: {iso_path}", FileNotFoundError)
     iso_size = os.path.getsize(iso_path)
-    assert iso_size == ORIG_ISO_SIZE, f"Original ISO size mismatch: {iso_size} != {ORIG_ISO_SIZE}"
+    check(iso_size == ORIG_ISO_SIZE, f"Original ISO size mismatch: {iso_size} != {ORIG_ISO_SIZE}", ValueError)
     if entries is None:
         entries = get_iso_entries(iso_path)
     sys_cnf = read_iso_file(iso_path, "/SYSTEM.CNF;1", entries).decode("ascii", "replace")
-    assert f"{ORIG_DISC_SERIAL};1" in sys_cnf, f"Unexpected disc serial in SYSTEM.CNF:\n{sys_cnf}"
-    assert f"VER ={ORIG_DISC_VER}" in sys_cnf or f"VER={ORIG_DISC_VER}" in sys_cnf, f"Unexpected disc version in SYSTEM.CNF:\n{sys_cnf}"
+    check(f"{ORIG_DISC_SERIAL};1" in sys_cnf, f"Unexpected disc serial in SYSTEM.CNF:\n{sys_cnf}", ValueError)
+    check(f"VER ={ORIG_DISC_VER}" in sys_cnf or f"VER={ORIG_DISC_VER}" in sys_cnf, f"Unexpected disc version in SYSTEM.CNF:\n{sys_cnf}", ValueError)
     elf_bytes = read_iso_file(iso_path, f"/{ORIG_DISC_SERIAL};1", entries)
     elf_sha = sha256_bytes(elf_bytes)
-    assert len(elf_bytes) == ELF_EXPECTED_SIZE, f"Original ELF size mismatch: {len(elf_bytes)} != {ELF_EXPECTED_SIZE}"
-    assert elf_sha == ORIG_ELF_SHA256, f"Original ELF SHA-256 mismatch: {elf_sha} != {ORIG_ELF_SHA256}"
+    check(len(elf_bytes) == ELF_EXPECTED_SIZE, f"Original ELF size mismatch: {len(elf_bytes)} != {ELF_EXPECTED_SIZE}", ValueError)
+    check(elf_sha == ORIG_ELF_SHA256, f"Original ELF SHA-256 mismatch: {elf_sha} != {ORIG_ELF_SHA256}", ValueError)
     pb_bytes = read_iso_file(iso_path, "/PROJECT.BIN;1", entries)
     pb_sha = sha256_bytes(pb_bytes)
-    assert len(pb_bytes) == ORIG_PBIN_SIZE, f"Original PROJECT.BIN size mismatch: {len(pb_bytes)} != {ORIG_PBIN_SIZE}"
-    assert pb_sha == ORIG_PBIN_SHA256, f"Original PROJECT.BIN SHA-256 mismatch: {pb_sha} != {ORIG_PBIN_SHA256}"
+    check(len(pb_bytes) == ORIG_PBIN_SIZE, f"Original PROJECT.BIN size mismatch: {len(pb_bytes)} != {ORIG_PBIN_SIZE}", ValueError)
+    check(pb_sha == ORIG_PBIN_SHA256, f"Original PROJECT.BIN SHA-256 mismatch: {pb_sha} != {ORIG_PBIN_SHA256}", ValueError)
     iso_sha = None
     if check_full_iso_sha:
         iso_sha = sha256_file(iso_path)
-        assert iso_sha == ORIG_ISO_SHA256, f"Original ISO SHA-256 mismatch: {iso_sha} != {ORIG_ISO_SHA256}"
+        check(iso_sha == ORIG_ISO_SHA256, f"Original ISO SHA-256 mismatch: {iso_sha} != {ORIG_ISO_SHA256}", ValueError)
     return {
         "iso_path": iso_path,
         "iso_size": iso_size,
-        "iso_sha256": iso_sha if iso_sha is not None else ORIG_ISO_SHA256,
+        "iso_sha256": iso_sha,
         "iso_sha256_verified": bool(check_full_iso_sha),
         "disc_serial": ORIG_DISC_SERIAL,
         "disc_version": ORIG_DISC_VER,

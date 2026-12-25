@@ -34,10 +34,11 @@ def main():
     tools = common.TOOLS_DIR
     results = []
 
-    results.append(("validate_translations", run_step(
+    ok_tr = run_step(
         "1/3 validate_translations",
         [py, os.path.join(tools, "validate_translations.py")],
-    )))
+    )
+    results.append(("validate_translations", "PASS" if ok_tr else "FAIL", ""))
 
     has_orig = os.path.isfile(args.orig_iso)
     has_en = os.path.isfile(args.en_iso)
@@ -47,7 +48,8 @@ def main():
         old_env = os.environ.get("TENNIS_ORIG_ISO")
         os.environ["TENNIS_ORIG_ISO"] = os.path.abspath(args.orig_iso)
         try:
-            results.append(("jpfl_interp_patch", run_step("2/3 jpfl_interp_patch", env_cmd)))
+            ok_jpfl = run_step("2/3 jpfl_interp_patch", env_cmd)
+            results.append(("jpfl_interp_patch", "PASS" if ok_jpfl else "FAIL", ""))
         finally:
             if old_env is None:
                 os.environ.pop("TENNIS_ORIG_ISO", None)
@@ -55,30 +57,41 @@ def main():
                 os.environ["TENNIS_ORIG_ISO"] = old_env
     elif args.require_iso:
         print(f"[FAIL] Missing required original ISO: {args.orig_iso}")
-        results.append(("jpfl_interp_patch", False))
+        results.append(("jpfl_interp_patch", "FAIL", "missing original ISO"))
     else:
-        print(f"\n=== [2/3 jpfl_interp_patch] SKIP (original ISO not found: {args.orig_iso}) ===")
+        reason = f"original ISO not found: {args.orig_iso}"
+        print(f"\n=== [2/3 jpfl_interp_patch] SKIP ({reason}) ===")
+        results.append(("jpfl_interp_patch", "SKIP", reason))
 
     if has_orig and has_en:
         vcmd = [py, os.path.join(tools, "verify_iso.py"), "--orig-iso", args.orig_iso, "--en-iso", args.en_iso]
         if args.skip_orig_sha:
             vcmd.append("--skip-orig-sha")
-        results.append(("verify_iso", run_step("3/3 verify_iso", vcmd)))
+        ok_ver = run_step("3/3 verify_iso", vcmd)
+        results.append(("verify_iso", "PASS" if ok_ver else "FAIL", ""))
     elif args.require_iso:
         print(f"[FAIL] Missing required ISO(s): orig={has_orig} ({args.orig_iso}), en={has_en} ({args.en_iso})")
-        results.append(("verify_iso", False))
+        results.append(("verify_iso", "FAIL", f"orig={has_orig}, en={has_en}"))
     else:
-        print(f"\n=== [3/3 verify_iso] SKIP (orig={has_orig}, en={has_en}) ===")
+        reason = f"orig={has_orig}, en={has_en}"
+        print(f"\n=== [3/3 verify_iso] SKIP ({reason}) ===")
+        results.append(("verify_iso", "SKIP", reason))
 
     print("\n=== TEST SUMMARY ===")
-    all_ok = True
-    for name, ok in results:
-        print(f"  {name:24s}: {'PASS' if ok else 'FAIL'}")
-        all_ok = all_ok and ok
+    n_pass = sum(1 for _, st, _ in results if st == "PASS")
+    n_fail = sum(1 for _, st, _ in results if st == "FAIL")
+    n_skip = sum(1 for _, st, _ in results if st == "SKIP")
+    for name, st, reason in results:
+        suffix = f" ({reason})" if reason else ""
+        print(f"  {name:24s}: {st}{suffix}")
 
-    if not all_ok:
+    if n_fail > 0:
+        print(f"\n[TEST SUITE FAILED: {n_pass}/{len(results)} passed, {n_fail} failed, {n_skip} skipped]")
         sys.exit(1)
-    print("\n[ALL TEST SUITES PASSED]")
+    if n_skip > 0:
+        print(f"\n[PARTIAL PASS: {n_pass}/{len(results)} passed, {n_skip} skipped (pass --require-iso to enforce ISO checks)]")
+    else:
+        print("\n[ALL TEST SUITES PASSED]")
 
 
 if __name__ == "__main__":

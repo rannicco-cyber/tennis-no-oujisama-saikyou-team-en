@@ -54,7 +54,8 @@ def main():
         help="xdelta3 source window size (-B bytes, default 1.5 GiB; pass 0 for xdelta3 default)",
     )
     ap.add_argument("--level", type=int, default=9, help="xdelta3 compression level (0-9, default 9)")
-    ap.add_argument("--verify-orig-sha", action="store_true", help="Also verify full 1.45 GB original ISO SHA-256")
+    ap.add_argument("--skip-orig-sha", action="store_true", help="Skip full 1.45 GB original ISO SHA-256 verification (default: verify)")
+    ap.add_argument("--verify-orig-sha", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--skip-roundtrip", action="store_true", help="Skip zero-flag decode round-trip verification")
     args = ap.parse_args()
 
@@ -63,10 +64,11 @@ def main():
     en_iso = os.path.abspath(args.en_iso)
     out_patch = os.path.abspath(args.out)
 
-    assert os.path.isfile(en_iso), f"Missing rebuilt English ISO: {en_iso}"
+    common.check(os.path.isfile(en_iso), f"Missing rebuilt English ISO: {en_iso}", FileNotFoundError)
     print(f"[XDELTA] Using xdelta3: {xdelta_exe}")
     print(f"[XDELTA] Verifying source ISO identity: {orig_iso} ...")
-    orig_info = common.verify_original_iso(orig_iso, check_full_iso_sha=args.verify_orig_sha)
+    verify_full_orig = not args.skip_orig_sha
+    orig_info = common.verify_original_iso(orig_iso, check_full_iso_sha=verify_full_orig)
 
     os.makedirs(os.path.dirname(out_patch), exist_ok=True)
     enc_cmd = [xdelta_exe, "-e", "-f", f"-{args.level}"]
@@ -96,8 +98,8 @@ def main():
                 raise RuntimeError(f"xdelta3 zero-flag decode failed with exit code {rc}")
             dec_size = os.path.getsize(tmp_decoded)
             dec_sha = common.sha256_file(tmp_decoded)
-            assert dec_size == en_size, f"Decoded size mismatch: {dec_size} != {en_size}"
-            assert dec_sha == en_sha, f"Decoded SHA-256 mismatch: {dec_sha} != {en_sha}"
+            common.check(dec_size == en_size, f"Decoded size mismatch: {dec_size} != {en_size}")
+            common.check(dec_sha == en_sha, f"Decoded SHA-256 mismatch: {dec_sha} != {en_sha}")
             print(f"[XDELTA] Round-trip PASS! Decoded SHA-256 matches EN ISO bit-for-bit ({dec_sha})")
         finally:
             if os.path.exists(tmp_decoded):
@@ -106,7 +108,10 @@ def main():
     sums_path = os.path.join(os.path.dirname(out_patch), "SHA256SUMS.txt")
     with open(sums_path, "w", encoding="utf-8") as sf:
         sf.write(f"{patch_sha}  {os.path.basename(out_patch)}\n")
-        sf.write(f"{orig_info['iso_sha256']}  {os.path.basename(orig_iso)} (required source)\n")
+        if orig_info["iso_sha256"] is not None:
+            sf.write(f"{orig_info['iso_sha256']}  {os.path.basename(orig_iso)} (required source)\n")
+        else:
+            sf.write(f"# skipped full source ISO SHA-256 (--skip-orig-sha)  {os.path.basename(orig_iso)}\n")
         sf.write(f"{en_sha}  {os.path.basename(en_iso)} (expected output)\n")
     print(f"[XDELTA] Wrote checksums -> {sums_path}")
 

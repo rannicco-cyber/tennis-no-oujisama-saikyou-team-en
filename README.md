@@ -42,41 +42,43 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 
 ### Stage 1: Extraction & Translation
 - `tools/extract.py`, `tools/extract_elf_u16.py`, `tools/gfx_catalog.py` — extract ELF, `KSTS`, and texture catalogs
-- `tools/retranslate_llm_workflow.py`, `tools/merge_llm_retrans.py` — resumable LLM localization workflow and strict merger replacing legacy machine translation across all `ELF SJIS` and `KSTS` strings (committed JSON outputs in `translation/` make ISO builds completely offline and reproducible)
+- `tools/retranslate_llm_workflow.py`, `tools/merge_llm_retrans.py` — resumable LLM localization workflow (**requires the Antigravity `run_workflow` agent harness**, which provides `agent`, `log`, `phase`, and `WORKSPACES`; not runnable as plain Python) and strict merger replacing legacy machine translation across all `ELF SJIS` and `KSTS` strings (committed JSON outputs in `translation/` make ISO builds completely offline and reproducible)
 - `tools/translate_elf.py`, `tools/translate_ksts.py`, `tools/merge_elf_u16.py`, `tools/merge_rem_ksts.py`, `tools/fix_elf_translations.py`, `tools/rewrap_ksts.py` — legacy extraction/translation helpers and exact-width VWF line wrapper
 - `translation/jp_allowlist.json` — explicit allowlist of string IDs permitted to keep Japanese characters during strict validation
 - `tools/gfx_render.py` — renders patched `TXDT` / `JPFL` textures into `translation/gfx_patched/`
 
 ### Stage 2: Reconstruction
 - `tools/jpfl_interp_patch.py` — generates and self-tests the 60 FPS `JPFL` MIPS R5900 code cave & 13 hooks
-- `tools/build_iso.py` — verifies original ISO identity, patches `SLPM_656.80` + `PROJECT.BIN`, builds **transactionally** to `<output>.iso.tmp`, runs full structural verification on the temp image before atomic rename, and writes `build/build_manifest.json`
+- `tools/build_iso.py` — verifies original ISO identity, guards against overwriting the source ISO, checks that all expected graphics are present, patches `SLPM_656.80` + `PROJECT.BIN`, writes generated relocation maps (`elf_reloc_map.json`, `elf_u16_reloc_map.json`) to `build/`, builds **transactionally** to `<output>.iso.tmp`, runs full structural verification on the temp image before atomic rename, and writes `build/build_manifest.json`
 
 ### Stage 3: Verification & Release
 - `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); writes `build/translation_report.json` and exits nonzero on any missing, empty, format-mismatched, or non-allowlisted Japanese entries
 - `tools/verify_iso.py` — verifies ISO9660 tree, UDF 1.02 CRCs/checksums, source hashes, ELF/PH[1] pointers & hooks, strict zero Japanese leftovers across ELF SJIS / `u16` / `KSTS`, all patched graphics, and SHA-256 identity of all untouched files
 - `tools/run_tests.py` — single-command test runner invoking Stage 3 checks
-- `tools/make_xdelta.py` — builds and zero-flag round-trip verifies an `xdelta3` release patch + `SHA256SUMS.txt`
+- `tools/make_xdelta.py` — builds (verifying the full source ISO SHA-256 by default) and zero-flag round-trip verifies an `xdelta3` release patch + `SHA256SUMS.txt`
 - [`docs/PCSX2_TEST_REPORT.md`](docs/PCSX2_TEST_REPORT.md) — recorded PCSX2 gameplay and visual verification results
 
 ## Applying a Release Patch (`.xdelta`)
 Use [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or `xdelta3`:
 ```powershell
-xdelta3 -d -s "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso" Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.1.xdelta "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
+xdelta3 -d -s "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso" Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.2.xdelta "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
 ```
 
 ## Build & Verify
 ```powershell
-# Rebuild graphics (only needed after modifying translation/gfx/* or tools/gfx_render.py)
+# 1. Render graphics into translation/gfx_patched/ (required on a fresh checkout and after modifying translation/gfx/* or tools/gfx_render.py)
 py tools\gfx_render.py
+# Or with an explicit original ISO path:
+py tools\gfx_render.py --orig-iso path\to\orig.iso
 
-# Transactional ISO build + built-in verification + build/build_manifest.json
+# 2. Transactional ISO build + built-in verification + build/build_manifest.json (+ build/elf*_reloc_map.json)
 py tools\build_iso.py
-# Or with explicit paths:
+# Or with explicit paths (output must differ from source):
 py tools\build_iso.py --orig-iso path\to\orig.iso --en-iso path\to\out.iso
 
-# One-command validation suite (works with or without ISOs; add --require-iso to enforce ISO checks)
+# 3. One-command validation suite (skipped stages are reported as SKIP; add --require-iso to enforce all ISO checks)
 py tools\run_tests.py
 py tools\run_tests.py --require-iso
 ```
 
-The original ISO is never modified. ISOs (`*.iso`, `*.iso.tmp`), release patches (`*.xdelta`), generated binaries (`translation/gfx_patched/`), and build reports/artifacts (`build/`) are excluded by `.gitignore`.
+The original ISO is never modified (`build_iso.py` rejects `--en-iso` if it resolves to the same file as `--orig-iso`). Generated relocation maps (`build/elf_reloc_map.json`, `build/elf_u16_reloc_map.json`), ISOs (`*.iso`, `*.iso.tmp`), release patches (`*.xdelta`), generated binaries (`translation/gfx_patched/`), and build reports/artifacts (`build/`) are excluded by `.gitignore`.

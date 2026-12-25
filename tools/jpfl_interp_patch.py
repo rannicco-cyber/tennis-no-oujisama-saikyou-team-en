@@ -39,6 +39,11 @@ F32_ONE = 0x3F800000        # 1.0f
 F32_MAX_POS_D = 0x43820000  # 260.0f
 
 
+def _check(cond: bool, msg: str) -> None:
+    if not cond:
+        raise RuntimeError(msg)
+
+
 class MipsAsm:
     def __init__(self, base_va: int):
         self.base_va = base_va
@@ -50,7 +55,7 @@ class MipsAsm:
         return self.base_va + len(self.words) * 4
 
     def label(self, name: str) -> None:
-        assert name not in self.labels, f"Duplicate label {name}"
+        _check(name not in self.labels, f"Duplicate label {name}")
         self.labels[name] = self.pc()
 
     def emit(self, w: int) -> None:
@@ -66,7 +71,7 @@ class MipsAsm:
         self.emit(((op & 63) << 26) | ((rs & 31) << 21) | ((rt & 31) << 16) | (imm & 0xFFFF))
 
     def _j(self, op: int, target_va: int) -> None:
-        assert (target_va & 3) == 0
+        _check((target_va & 3) == 0, f"Unaligned jump target: {hex(target_va)}")
         self.emit(((op & 63) << 26) | ((target_va >> 2) & 0x03FFFFFF))
 
     # Integer ALU / shifts / moves
@@ -150,15 +155,15 @@ class MipsAsm:
     def finalize(self) -> bytes:
         out = list(self.words)
         for idx, kind, lbl in self.fixups:
-            assert lbl in self.labels, f"Unknown label {lbl}"
+            _check(lbl in self.labels, f"Unknown label {lbl}")
             target_va = self.labels[lbl]
             pc = self.base_va + idx * 4
             if kind == "br":
                 delta = (target_va - (pc + 4)) >> 2
-                assert -32768 <= delta <= 32767, f"Branch out of range to {lbl}: {delta}"
+                _check(-32768 <= delta <= 32767, f"Branch out of range to {lbl}: {delta}")
                 out[idx] = (out[idx] & 0xFFFF0000) | (delta & 0xFFFF)
             elif kind == "j":
-                assert ((pc + 4) >> 28) == (target_va >> 28), f"Jump region mismatch: {hex(pc)} -> {hex(target_va)}"
+                _check(((pc + 4) >> 28) == (target_va >> 28), f"Jump region mismatch: {hex(pc)} -> {hex(target_va)}")
                 out[idx] = (out[idx] & 0xFC000000) | ((target_va >> 2) & 0x03FFFFFF)
             else:
                 raise ValueError(kind)
@@ -492,7 +497,7 @@ def build_jpfl_interp_blob() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:
     a.addiu(SP, SP, 96)
 
     blob = a.finalize()
-    assert len(blob) <= CODE_MAX_BYTES, f"JPFL interp code cave too big: {len(blob)} > {CODE_MAX_BYTES}"
+    _check(len(blob) <= CODE_MAX_BYTES, f"JPFL interp code cave too big: {len(blob)} > {CODE_MAX_BYTES}")
 
     place_va = a.labels["hook_place_apply"]
     build_va = a.labels["hook_build_interp"]
@@ -522,7 +527,7 @@ def _self_test() -> None:
     n = len(blob) // 4
     words = struct.unpack(f"<{n}I", blob)
     print(f"[JPFL-INTERP] Code cave: {len(blob)} bytes ({n} insns) @ 0x{CODE_VADDR:08X}..0x{CODE_VADDR+len(blob):08X}")
-    assert len(blob) <= CODE_MAX_BYTES
+    _check(len(blob) <= CODE_MAX_BYTES, f"JPFL interp code cave too big: {len(blob)} > {CODE_MAX_BYTES}")
 
     # Verify every branch/jump target is aligned and within code cave or known game functions
     known_ext = {ORIG_APPLY_SPRITE, ORIG_COPY_CX, ORIG_BUILD_MAT}
@@ -534,17 +539,17 @@ def _self_test() -> None:
             imm = w & 0xFFFF
             simm = imm - 0x10000 if imm >= 0x8000 else imm
             tgt = pc + 4 + simm * 4
-            assert CODE_VADDR <= tgt < CODE_VADDR + len(blob), f"Bad branch @ 0x{pc:08X} -> 0x{tgt:08X}"
+            _check(CODE_VADDR <= tgt < CODE_VADDR + len(blob), f"Bad branch @ 0x{pc:08X} -> 0x{tgt:08X}")
         elif op == 3:
             tgt = (pc & 0xF0000000) | ((w & 0x03FFFFFF) << 2)
-            assert (CODE_VADDR <= tgt < CODE_VADDR + len(blob)) or (tgt in known_ext), f"Bad jal @ 0x{pc:08X} -> 0x{tgt:08X}"
+            _check((CODE_VADDR <= tgt < CODE_VADDR + len(blob)) or (tgt in known_ext), f"Bad jal @ 0x{pc:08X} -> 0x{tgt:08X}")
         elif op == 9 and ((w >> 21) & 31) == SP and ((w >> 16) & 31) == SP:
             imm = w & 0xFFFF
             simm = imm - 0x10000 if imm >= 0x8000 else imm
             sp_adds.append((pc, simm))
 
     # Check stack symmetry: (-80, +80) and (-96, +96)
-    assert [d for _, d in sp_adds] == [-80, 80, -96, 96], f"Unexpected SP deltas: {sp_adds}"
+    _check([d for _, d in sp_adds] == [-80, 80, -96, 96], f"Unexpected SP deltas: {sp_adds}")
     print(f"[JPFL-INTERP] Verified all branches, jumps, and stack frames: {[(hex(p), d) for p, d in sp_adds]}")
 
     # Verify all 13 hook original words match SLPM_656.80
@@ -554,7 +559,7 @@ def _self_test() -> None:
     elf = common.read_iso_file(common.ORIG_ISO, "/SLPM_656.80;1")
     for va, orig_w, new_w, lbl in patches:
         got = struct.unpack_from("<I", elf, _v2f(va))[0]
-        assert got == orig_w, f"Hook mismatch @ 0x{va:08X} ({lbl}): got 0x{got:08X}, expected 0x{orig_w:08X}"
+        _check(got == orig_w, f"Hook mismatch @ 0x{va:08X} ({lbl}): got 0x{got:08X}, expected 0x{orig_w:08X}")
         print(f"  hook 0x{va:08X}: 0x{orig_w:08X} -> 0x{new_w:08X} ({lbl})")
     print("[JPFL-INTERP] ALL SELF-TESTS PASSED!")
 
