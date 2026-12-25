@@ -3,10 +3,10 @@
 English translation and visual/animation polish for the PS2 game *Tennis no Oujisama - Saikyou Team o Kessei seyo!* (`SLPM_656.80`, Japan, v2.01).
 
 ## Implemented Features
-- **Text Translation**:
-  - `1,214/1,214` `SLPM_656.80` Shift-JIS strings
+- **Text Translation (100% LLM-localized, zero Google Translate)**:
+  - `1,214/1,214` `SLPM_656.80` Shift-JIS strings (natural English UI/labels/database entries; `ELF_0420` autosave screen and 4 intentional particle/suffix entries preserved)
   - `2,001/2,001` pointer-referenced `u16` ELF glyph strings relocated into repurposed `PH[1]` (`0x005C0000`, heap shifted to `0x00640000`)
-  - `185/185` `KSTS` scripts (`24,917` unique lines)
+  - `185/185` `KSTS` scripts (`24,917/24,917` unique dialogue lines, `0` MT artifacts like `Temee`/`da-ne`/`Thank you for your hard work`, `99.96%` fitting `<= 4` VWF rows)
 - **Graphics Translation & UI Fixes**:
   - `1,197` rendered textures across `642 TXDT` + `42 JPFL` files
   - Leader Select, Options, and Status screen alignment fixes (`J2287[10]` row-aligned profile labels, all 6 `512x448` Status watermark panels, 3 rotated vertical side-tabs, and profile card copy fixes)
@@ -42,7 +42,8 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 
 ### Stage 1: Extraction & Translation
 - `tools/extract.py`, `tools/extract_elf_u16.py`, `tools/gfx_catalog.py` — extract ELF, `KSTS`, and texture catalogs
-- `tools/translate_elf.py`, `tools/translate_ksts.py`, `tools/merge_elf_u16.py`, `tools/merge_rem_ksts.py`, `tools/fix_elf_translations.py`, `tools/rewrap_ksts.py` — translation generation/merging (committed JSON outputs in `translation/` make ISO builds completely offline and reproducible without hitting external translation APIs)
+- `tools/retranslate_llm_workflow.py`, `tools/merge_llm_retrans.py` — resumable LLM localization workflow and strict merger replacing legacy machine translation across all `ELF SJIS` and `KSTS` strings (committed JSON outputs in `translation/` make ISO builds completely offline and reproducible)
+- `tools/translate_elf.py`, `tools/translate_ksts.py`, `tools/merge_elf_u16.py`, `tools/merge_rem_ksts.py`, `tools/fix_elf_translations.py`, `tools/rewrap_ksts.py` — legacy extraction/translation helpers and exact-width VWF line wrapper
 - `translation/jp_allowlist.json` — explicit allowlist of string IDs permitted to keep Japanese characters during strict validation
 - `tools/gfx_render.py` — renders patched `TXDT` / `JPFL` textures into `translation/gfx_patched/`
 

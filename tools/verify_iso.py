@@ -159,6 +159,18 @@ def verify_iso(
     with open(ELF_RELOC_PATH, encoding="utf-8") as f:
         reloc_map = json.load(f)
 
+    # Build allowed 8-byte-aligned ELF SJIS writable slot ranges (prevents clobbering adjacent "" literals)
+    allowed_elf_slots = set()
+    patched_data_ptrs = set()
+    for x in elf_strs:
+        own_slot_size = ((x["orig_bytes_len"] + 1 + 7) // 8) * 8
+        capped_safe = min(x["safe_slot_bytes"], own_slot_size - 1)
+        s0 = x["file_off"]
+        allowed_elf_slots.update(range(s0, s0 + capped_safe + 1))
+        for dp_s in x["data_ptrs"]:
+            dp_off = int(dp_s, 16)
+            patched_data_ptrs.update(range(dp_off, dp_off + 4))
+
     # Check every ELF string reads cleanly through its pointer / slot
     fmt_bad = 0
     elf_jp_leftover = 0
@@ -170,6 +182,10 @@ def verify_iso(
         if eid in reloc_map:
             pos, va_s = reloc_map[eid]
             va = int(va_s, 16)
+            for off in range(pos, pos + len(expected_bytes) + 1):
+                assert off in allowed_elf_slots, (
+                    f"Relocated {eid} writes outside allowed 8-byte-aligned .rodata slots at foff=0x{off:X}"
+                )
             for dp_s in x["data_ptrs"]:
                 assert struct.unpack_from("<I", en_elf, int(dp_s, 16))[0] == va
             for lui_s, addiu_s in x["code_refs"]:
@@ -181,6 +197,10 @@ def verify_iso(
                 assert ((hi << 16) + simm) == va, f"Bad MIPS ref for {eid}"
         else:
             pos = x["file_off"]
+            for off in range(pos, pos + len(expected_bytes) + 1):
+                assert off in allowed_elf_slots, (
+                    f"In-place {eid} writes outside allowed 8-byte-aligned .rodata slots at foff=0x{off:X}"
+                )
         end = en_elf.find(b"\x00", pos)
         actual = en_elf[pos:end]
         assert actual == expected_bytes, f"ELF mismatch for {eid}"
@@ -219,10 +239,12 @@ def verify_iso(
         va = int(va_s, 16)
         assert common.ELF_U16_SEG_VADDR <= va < common.ELF_NEW_HEAP_START
         for dp_s in rec["data_ptrs"]:
-            if int(dp_s, 16) < common.ELF_DATA_PTR_MIN_FOFF:
-                assert en_elf[int(dp_s, 16):int(dp_s, 16) + 4] == orig_elf[int(dp_s, 16):int(dp_s, 16) + 4], f"code word modified at {dp_s}"
+            dp_off = int(dp_s, 16)
+            if dp_off < common.ELF_DATA_PTR_MIN_FOFF:
+                assert en_elf[dp_off:dp_off + 4] == orig_elf[dp_off:dp_off + 4], f"code word modified at {dp_s}"
                 continue
-            assert struct.unpack_from("<I", en_elf, int(dp_s, 16))[0] == va, f"u16 ptr mismatch for {uid} at {dp_s}"
+            patched_data_ptrs.update(range(dp_off, dp_off + 4))
+            assert struct.unpack_from("<I", en_elf, dp_off)[0] == va, f"u16 ptr mismatch for {uid} at {dp_s}"
         # Read back terminated glyph sequence
         got_gs = []
         pos = foff
@@ -254,6 +276,19 @@ def verify_iso(
             else:
                 u16_jp += 1
     assert u16_jp == 0 and u16_unmapped == 0, f"u16 bad: jp={u16_jp}, unmapped={u16_unmapped}"
+    rodata_allowed = allowed_elf_slots | patched_data_ptrs
+    rodata_bad = [
+        off for off in range(0x3CD000, 0x3DE000)
+        if en_elf[off] != orig_elf[off] and off not in rodata_allowed
+    ]
+    assert not rodata_bad, (
+        f".rodata modified outside 8-byte-aligned ELF slots ({len(rodata_bad)} bytes, "
+        f"first=0x{rodata_bad[0]:X}, vaddr=0x{common.f2v(rodata_bad[0]):08X})"
+    )
+    log(
+        f"[PASS] SLPM_656.80 .rodata boundary check: 0 unexpected modified bytes in 0x3CD000..0x3DE000 "
+        f"({len(allowed_elf_slots)} slot bytes allowed)."
+    )
     log(
         f"[PASS] SLPM_656.80 PH[1]: all {len(u16_strs)} u16 strings verified via data_ptrs "
         f"(size={ph1[4]/1024:.1f} KB, heap=0x{common.ELF_NEW_HEAP_START:08X}, jp={u16_jp}, allowed={u16_jp_allowed}, unmapped={u16_unmapped})."

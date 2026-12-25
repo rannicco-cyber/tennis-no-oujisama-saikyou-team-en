@@ -210,15 +210,25 @@ async def translate_elf_shard(idx: int, items: list) -> tuple:
     return idx, len(pending) == 0, len(done), len(pending)
 
 
+QUOTA_HIT = False
+
+
+def is_quota_error(err: Exception) -> bool:
+    s = str(err)
+    return ("RESOURCE_EXHAUSTED" in s) or ("Individual quota reached" in s) or ("HTTP 429" in s) or ("code 429" in s)
+
+
 async def translate_ksts_shard(idx: int, items: list) -> tuple:
-    shard_path = KSTS_SHARD_DIR / f"shard_{idx:03d}.json"
+    global QUOTA_HIT
+    batch_name = f"batch_{items[0]['id']}.json"
+    shard_path = KSTS_SHARD_DIR / batch_name
     done = load_valid_shard(shard_path, items, check_ksts_item)
     pending = [it for it in items if it["id"] not in done]
     if not pending:
-        return idx, True, len(done), 0
+        return batch_name, True, len(done), 0
 
     for attempt in range(1, 4):
-        if not pending:
+        if not pending or QUOTA_HIT:
             break
         # Flatten line-break wraps inside orig_jp so agents see complete natural sentences
         payload = []
@@ -227,7 +237,7 @@ async def translate_ksts_shard(idx: int, items: list) -> tuple:
             payload.append({"id": it["id"], "jp": jp_flat})
 
         prompt = (
-            f"KSTS Dialogue Localization Shard {idx:03d} ({len(pending)} lines).\n"
+            f"KSTS Dialogue Localization {batch_name} ({len(pending)} lines).\n"
             "Do NOT call any file, search, or shell tools. Translate every single line directly into natural, character-appropriate English and return immediately via `finish`.\n\n"
             f"{GLOSSARY_GUIDE}\n\n"
             "DIALOGUE RULES:\n"
@@ -241,7 +251,7 @@ async def translate_ksts_shard(idx: int, items: list) -> tuple:
             res = await agent(
                 prompt,
                 schema=SCHEMA,
-                role=f"Localize KSTS #{idx:03d} (try {attempt})",
+                role=f"Localize {batch_name} (try {attempt})",
                 model="flash",
             )
             by_id = {}
@@ -256,9 +266,12 @@ async def translate_ksts_shard(idx: int, items: list) -> tuple:
             atomic_write_json(shard_path, done)
             pending = [it for it in items if it["id"] not in done]
         except Exception as e:
-            log(f"[KSTS #{idx:03d}] attempt {attempt} error: {e}")
+            log(f"[KSTS {batch_name}] attempt {attempt} error: {e}")
+            if is_quota_error(e):
+                QUOTA_HIT = True
+                break
 
-    return idx, len(pending) == 0, len(done), len(pending)
+    return batch_name, len(pending) == 0, len(done), len(pending)
 
 
 # ---------------------------------------------------------------------------
@@ -296,33 +309,71 @@ if elf_failed:
     log(f"ELF failed shards: {elf_failed}")
 
 # ---------------------------------------------------------------------------
-# Phase 2: KSTS Dialogue (24,917 unique lines in script order, 150/shard)
+# Phase 2: KSTS Dialogue (resume across all saved shards, 250/batch, waves of 8)
 # ---------------------------------------------------------------------------
 phase("Phase 2: KSTS Dialogue")
 with open(TRANS_DIR / "ksts_unique.json", "r", encoding="utf-8") as f:
     ksts_uniq = json.load(f)
 
-KSTS_BATCH = 150
-ksts_shards = [ksts_uniq[i : i + KSTS_BATCH] for i in range(0, len(ksts_uniq), KSTS_BATCH)]
-WAVE_SIZE = 12
-log(f"KSTS: {len(ksts_uniq)} unique lines across {len(ksts_shards)} shards (waves of {WAVE_SIZE})")
+item_by_id = {x["id"]: x for x in ksts_uniq}
+already_done = {}
+for p in sorted(KSTS_SHARD_DIR.glob("*.json")):
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            for k, v in data.items():
+                if k in item_by_id and check_ksts_item(item_by_id[k], v):
+                    already_done[k] = v
+    except Exception:
+        pass
+
+pending_all = [x for x in ksts_uniq if x["id"] not in already_done]
+KSTS_BATCH = 250
+ksts_shards = [pending_all[i : i + KSTS_BATCH] for i in range(0, len(pending_all), KSTS_BATCH)]
+WAVE_SIZE = 8
+log(f"KSTS: {len(already_done)}/{len(ksts_uniq)} already cached; {len(pending_all)} remaining across {len(ksts_shards)} batches (waves of {WAVE_SIZE})")
 
 ksts_failed = []
+total_waves = (len(ksts_shards) + WAVE_SIZE - 1) // WAVE_SIZE if ksts_shards else 0
 for wstart in range(0, len(ksts_shards), WAVE_SIZE):
+    if QUOTA_HIT:
+        log("Stopping remaining waves because quota limit was hit.")
+        break
     wend = min(len(ksts_shards), wstart + WAVE_SIZE)
     wave_pairs = [(i, ksts_shards[i]) for i in range(wstart, wend)]
-    # Check quickly if whole wave already cached
     wave_res = await parallel(
         wave_pairs,
         lambda pair: translate_ksts_shard(pair[0], pair[1]),
     )
     bad = [r for r in wave_res if not r[1]]
     ksts_failed.extend(bad)
-    log(f"KSTS wave {wstart//WAVE_SIZE + 1}/{(len(ksts_shards) + WAVE_SIZE - 1)//WAVE_SIZE} ({wstart}..{wend-1}): ok={len(wave_res)-len(bad)}/{len(wave_res)}" + (f" bad={bad}" if bad else ""))
+    log(
+        f"KSTS wave {wstart // WAVE_SIZE + 1}/{total_waves} ({wstart}..{wend - 1}): "
+        f"ok={len(wave_res) - len(bad)}/{len(wave_res)}"
+        + (f" bad={bad}" if bad else "")
+    )
+
+# Recount total unique completed valid KSTS IDs on disk
+final_done = set()
+for p in sorted(KSTS_SHARD_DIR.glob("*.json")):
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            for k, v in data.items():
+                if k in item_by_id and check_ksts_item(item_by_id[k], v):
+                    final_done.add(k)
+    except Exception:
+        pass
 
 print(json.dumps({
     "elf_shards": len(elf_shards),
     "elf_failed": elf_failed,
-    "ksts_shards": len(ksts_shards),
+    "ksts_total": len(ksts_uniq),
+    "ksts_done": len(final_done),
+    "ksts_remaining": len(ksts_uniq) - len(final_done),
+    "ksts_batches_run": len(ksts_shards),
     "ksts_failed": ksts_failed,
+    "quota_hit": QUOTA_HIT,
 }, indent=2))

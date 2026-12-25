@@ -4753,10 +4753,10 @@
   },
   "ELF_0528": {
     "orig_jp": "少し下がった。",
-    "en": "dropped slightly.",
+    "en": "dropped a bit.",
     "orig_bytes_len": 14,
     "safe_slot_bytes": 23,
-    "en_bytes_len": 17,
+    "en_bytes_len": 14,
     "fits_in_place": true,
     "has_refs": false
   },

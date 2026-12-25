@@ -105,10 +105,12 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         eid = x["id"]
         en = elf_tr[eid]["en"]
         en_bytes = common.encode_elf_bytes(en, tables)
+        own_slot_size = ((x["orig_bytes_len"] + 1 + 7) // 8) * 8
+        capped_safe = min(x["safe_slot_bytes"], own_slot_size - 1)
         slot_start = x["file_off"]
-        slot_end = slot_start + x["safe_slot_bytes"] + 1  # exclusive (includes null byte)
+        slot_end = slot_start + capped_safe + 1  # exclusive (includes null byte)
 
-        if len(en_bytes) <= x["safe_slot_bytes"]:
+        if len(en_bytes) <= capped_safe:
             in_place.append((x, en_bytes))
             # Zero-out whole slot first; trailing bytes become allocatable slack
             free_start = slot_start + len(en_bytes) + 1
