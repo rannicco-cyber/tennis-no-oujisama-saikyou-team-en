@@ -12,6 +12,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
 import jpfl_interp_patch
+import name14_patch
 import verify_iso
 
 ELF_STRS_PATH = os.path.join(common.TRANS_DIR, "elf_strings.json")
@@ -276,18 +277,26 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     jpfl_blob, jpfl_patches = jpfl_interp_patch.build_jpfl_interp_blob()
     no_vwf_rel = common.ELF_NO_VWF_HELPER_VADDR - common.ELF_U16_SEG_VADDR
     no_vwf_blob, no_vwf_patches = common.get_elf_no_vwf_helper()
+    name14_rel = common.ELF_NAME14_CODE_VADDR - common.ELF_U16_SEG_VADDR
+    name14_blob, name14_patches = name14_patch.build_name14_blob()
     common.check(
         jpfl_code_rel + len(jpfl_blob) <= no_vwf_rel,
         f"JPFL code cave overlaps no-VWF helper: 0x{jpfl_code_rel + len(jpfl_blob):X} > 0x{no_vwf_rel:X}",
     )
     common.check(
-        no_vwf_rel + len(no_vwf_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
-        "no-VWF helper overlaps JPFL sprite table",
+        no_vwf_rel + len(no_vwf_blob) <= name14_rel,
+        f"no-VWF helper overlaps name14 code cave: 0x{no_vwf_rel + len(no_vwf_blob):X} > 0x{name14_rel:X}",
+    )
+    common.check(
+        name14_rel + len(name14_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
+        "name14 code cave overlaps JPFL sprite table",
     )
     u16_pool.extend(b"\x00" * (jpfl_code_rel - len(u16_pool)))
     u16_pool.extend(jpfl_blob)
     u16_pool.extend(b"\x00" * (no_vwf_rel - len(u16_pool)))
     u16_pool.extend(no_vwf_blob)
+    u16_pool.extend(b"\x00" * (name14_rel - len(u16_pool)))
+    u16_pool.extend(name14_blob)
     u16_pool.extend(b"\x00" * (jpfl_seg_sz - len(u16_pool)))  # zeros 0x00612000..0x00619FFF table
     common.check(
         len(u16_pool) == jpfl_seg_sz <= common.ELF_U16_SEG_MAX_SIZE,
@@ -310,6 +319,14 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         common.check(cur_w == orig_w, f"no-VWF hook mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
         struct.pack_into("<I", elf, foff, new_w)
     print(f"  [ELF-NOVWF] Helper {len(no_vwf_blob)} B @ 0x{common.ELF_NO_VWF_HELPER_VADDR:08X}, {len(no_vwf_patches)} hooks applied")
+
+    # Apply save-compatible 14-char packed-ASCII Name Entry patches
+    for va, orig_w, new_w, label in name14_patches:
+        foff = common.v2f(va)
+        cur_w = struct.unpack_from("<I", elf, foff)[0]
+        common.check(cur_w == orig_w, f"name14 hook mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
+        struct.pack_into("<I", elf, foff, new_w)
+    print(f"  [ELF-NAME14] Code cave {len(name14_blob)} B @ 0x{common.ELF_NAME14_CODE_VADDR:08X}, {len(name14_patches)} patches applied")
 
     # Patch heap-start references from 0x005BF900 -> ELF_NEW_HEAP_START (0x00640000)
     for foff, orig_w, new_w, label in ELF_HEAP_PATCHES:

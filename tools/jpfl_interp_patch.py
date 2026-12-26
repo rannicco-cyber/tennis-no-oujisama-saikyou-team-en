@@ -82,6 +82,7 @@ class MipsAsm:
     def sll(self, rd, rt, sh): self._r(0, rt, rd, sh, 0x00)
     def srl(self, rd, rt, sh): self._r(0, rt, rd, sh, 0x02)
     def slti(self, rt, rs, imm): self._i(0x0A, rs, rt, imm)
+    def sltiu(self, rt, rs, imm): self._i(0x0B, rs, rt, imm)
     def addiu(self, rt, rs, imm): self._i(0x09, rs, rt, imm)
     def andi(self, rt, rs, imm): self._i(0x0C, rs, rt, imm)
     def ori(self, rt, rs, imm): self._i(0x0D, rs, rt, imm)
@@ -100,6 +101,9 @@ class MipsAsm:
     # Loads / stores
     def lh(self, rt, imm, rs): self._i(0x21, rs, rt, imm)
     def lw(self, rt, imm, rs): self._i(0x23, rs, rt, imm)
+    def lbu(self, rt, imm, rs): self._i(0x24, rs, rt, imm)
+    def lhu(self, rt, imm, rs): self._i(0x25, rs, rt, imm)
+    def sb(self, rt, imm, rs): self._i(0x28, rs, rt, imm)
     def sh(self, rt, imm, rs): self._i(0x29, rs, rt, imm)
     def sw(self, rt, imm, rs): self._i(0x2B, rs, rt, imm)
     def ld(self, rt, imm, rs): self._i(0x37, rs, rt, imm)
@@ -126,6 +130,7 @@ class MipsAsm:
 
     # Branches / jumps
     def jr(self, rs): self._r(rs, 0, 0, 0, 0x08)
+    def j_abs(self, target_va: int): self._j(2, target_va)
     def jal_abs(self, target_va: int): self._j(3, target_va)
 
     def _br(self, kind: str, rs: int, rt: int, target_label: str):

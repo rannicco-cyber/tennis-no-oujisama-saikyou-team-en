@@ -24,6 +24,9 @@ jobs:
       - name: Build and self-test JPFL 60 FPS MIPS blob (no ISO)
         run: python -O tools/jpfl_interp_patch.py --no-iso
 
+      - name: Build and self-test 14-char Name Entry MIPS blob (no ISO)
+        run: python -O tools/name14_patch.py --no-iso
+
       - name: Synthetic TXDT/JPFL/ENCD codec round-trip test (no ISO)
         run: python -O tools/gfx_codec.py --no-iso
 

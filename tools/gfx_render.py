@@ -659,6 +659,39 @@ def render_naming_curved_tab(orig_im: Image.Image, entry: dict) -> Image.Image:
     return out
 
 
+def render_j2070_name_bar(orig_im: Image.Image) -> Image.Image:
+    """Redraw JPFL_2070[19] (512x64) with 14 recessed 20x40 boxes across x=110..417 (pitch 22 px)."""
+    arr = np.asarray(orig_im).copy()
+    common.check(arr.shape[:2] == (64, 512), f"Unexpected JPFL_2070[19] shape: {arr.shape}")
+    box_col = arr[10:52, 127].copy()   # Konami vertical dark-gray box gradient (y=10..51)
+    div_col = arr[10:52, 147].copy()   # Konami vertical slate-blue metallic divider
+    bevel_r = arr[10:52, 418].copy()   # Clean right bevel transition edge
+    black = np.array([0, 0, 0, 255], dtype=np.uint8)
+
+    for i in range(common.NAME14_MAX_CHARS):
+        bx = 110 + i * 22
+        arr[10:52, bx + 1:bx + 19] = box_col[:, None, :]
+        arr[10:52, bx] = box_col
+        arr[10:52, bx + 19] = box_col
+        arr[11:51, bx] = black
+        arr[11:51, bx + 19] = black
+        if i < common.NAME14_MAX_CHARS - 1:
+            arr[10:52, bx + 20:bx + 22] = div_col[:, None, :]
+    arr[10:52, 416:418] = bevel_r[:, None, :]
+    return Image.fromarray(arr, mode="RGBA")
+
+
+def render_j2070_name_cursor(orig_im: Image.Image) -> Image.Image:
+    """Resize JPFL_2070[3] (64x64) white selection frame from 35x41 to 20x41."""
+    arr = np.asarray(orig_im)
+    common.check(arr.shape[:2] == (64, 64), f"Unexpected JPFL_2070[3] shape: {arr.shape}")
+    out = np.zeros_like(arr)
+    out[:, 0:4] = arr[:, 0:4]
+    out[:, 4:16] = arr[:, 10:22]
+    out[:, 16:20] = arr[:, 31:35]
+    return Image.fromarray(out, mode="RGBA")
+
+
 def render_txdt_ui_entry(orig_im: Image.Image, entry: dict) -> Image.Image:
     """Dispatch TXDT UI entry to its bespoke helper or generic style renderer."""
     fid = entry["fid"]
@@ -1385,6 +1418,16 @@ def main():
                         rev_fixes.append((f"J{fid}[{sub_idx}]", o_fx, n_fx))
                     repl[sub_idx] = new_im
                     total_rendered += 1
+
+                # Expand Name Entry input bar (14 boxes @ 22 px pitch) and selection cursor (20x41)
+                if fid == 2070:
+                    s3 = parsed["subs"][3]
+                    im3, _ = gfx_codec.decode_ps2_tex(s3["p_raw"], s3["c_raw"], s3["w"], s3["h"])
+                    repl[3] = render_j2070_name_cursor(im3)
+                    s19 = parsed["subs"][19]
+                    im19, _ = gfx_codec.decode_ps2_tex(s19["p_raw"], s19["c_raw"], s19["w"], s19["h"])
+                    repl[19] = render_j2070_name_bar(im19)
+                    total_rendered += 2
 
                 # Fix Konami's off-by-one 0x7F -> 0x80 CLUT alpha bug on title '最強' flame mask (DATE bit 7)
                 raw_clut_overrides = None

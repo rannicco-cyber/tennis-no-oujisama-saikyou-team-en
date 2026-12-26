@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
 import jpfl_interp_patch as jp
+import name14_patch as n14
 
 
 def _s16(v: int) -> int:
@@ -49,6 +50,7 @@ class MiniMipsEE:
         self.regs = [0] * 32
         self.fpr = [0] * 32  # raw IEEE-754 float32 bits
         self.fp_cond = False
+        self.lo = 0
         self.stubs = {}
 
     def map_region(self, base: int, size: int, data: bytes = b"") -> None:
@@ -63,6 +65,10 @@ class MiniMipsEE:
             if base <= addr and addr + width <= base + len(buf):
                 return buf, addr - base
         raise MemoryError(f"Unmapped memory access at 0x{addr:08X} (width={width})")
+
+    def read_u8(self, addr: int) -> int:
+        buf, off = self._locate(addr, 1)
+        return buf[off]
 
     def read_u16(self, addr: int) -> int:
         buf, off = self._locate(addr, 2)
@@ -82,6 +88,10 @@ class MiniMipsEE:
 
     def read_f32(self, addr: int) -> float:
         return struct.unpack("<f", struct.pack("<I", self.read_u32(addr)))[0]
+
+    def write_u8(self, addr: int, val: int) -> None:
+        buf, off = self._locate(addr, 1)
+        buf[off] = val & 0xFF
 
     def write_u16(self, addr: int, val: int) -> None:
         buf, off = self._locate(addr, 2)
@@ -119,6 +129,10 @@ class MiniMipsEE:
                 self.regs[rd] = _u32((self.regs[rt] & 0xFFFFFFFF) >> sh)
             elif fn == 0x08:    # jr
                 return self.regs[rs] & 0xFFFFFFFF
+            elif fn == 0x12:    # mflo
+                self.regs[rd] = _u32(self.lo)
+            elif fn == 0x18:    # mult
+                self.lo = _u32(_s32(self.regs[rs]) * _s32(self.regs[rt]))
             elif fn == 0x21:    # addu
                 self.regs[rd] = _u32(self.regs[rs] + self.regs[rt])
             elif fn == 0x23:    # subu
@@ -131,6 +145,8 @@ class MiniMipsEE:
                 self.regs[rd] = (self.regs[rs] + self.regs[rt]) & 0xFFFFFFFFFFFFFFFF
             else:
                 raise NotImplementedError(f"R-type fn=0x{fn:02X} @ 0x{pc:08X}")
+        elif op == 0x02:  # j
+            return ((pc + 4) & 0xF0000000) | ((w & 0x03FFFFFF) << 2)
         elif op == 0x03:  # jal
             self.regs[jp.RA] = _u32(pc + 8)
             return ((pc + 4) & 0xF0000000) | ((w & 0x03FFFFFF) << 2)
@@ -150,6 +166,8 @@ class MiniMipsEE:
             self.regs[rt] = _u32(self.regs[rs] + simm)
         elif op == 0x0A:  # slti
             self.regs[rt] = 1 if _s32(self.regs[rs]) < simm else 0
+        elif op == 0x0B:  # sltiu
+            self.regs[rt] = 1 if (self.regs[rs] & 0xFFFFFFFF) < (simm & 0xFFFFFFFF) else 0
         elif op == 0x0C:  # andi
             self.regs[rt] = self.regs[rs] & imm
         elif op == 0x0D:  # ori
@@ -160,6 +178,12 @@ class MiniMipsEE:
             self.regs[rt] = self.read_s16(_u32(self.regs[rs] + simm))
         elif op == 0x23:  # lw
             self.regs[rt] = _s32(self.read_u32(_u32(self.regs[rs] + simm))) & 0xFFFFFFFF
+        elif op == 0x24:  # lbu
+            self.regs[rt] = self.read_u8(_u32(self.regs[rs] + simm))
+        elif op == 0x25:  # lhu
+            self.regs[rt] = self.read_u16(_u32(self.regs[rs] + simm))
+        elif op == 0x28:  # sb
+            self.write_u8(_u32(self.regs[rs] + simm), self.regs[rt])
         elif op == 0x29:  # sh
             self.write_u16(_u32(self.regs[rs] + simm), self.regs[rt])
         elif op == 0x2B:  # sw
@@ -535,11 +559,113 @@ def _test_no_vwf_helper():
     print("[TEST-EMU] create_text_no_vwf wrapper & 5 callsites: PASS")
 
 
+def _test_name14_patch():
+    blob, patches = n14.build_name14_blob()
+    n14._self_test_structure(blob, patches)
+    unpack_va, pack_va = n14.get_entry_vaddrs()
+
+    # Build a bijective 95-entry ASCII->glyph table matching SLPM_656.80 (space -> 0x0000)
+    ascii_tbl = [0x0000] + [0x0001 + i for i in range(94)]
+    ch_to_g = {chr(0x20 + i): ascii_tbl[i] for i in range(95)}
+    tbl_bytes = struct.pack("<95H", *ascii_tbl)
+
+    emu = MiniMipsEE()
+    emu.map_region(n14.CODE_VADDR, n14.CODE_MAX_BYTES, blob)
+    emu.map_region(common.ASCII_TABLE_VADDR, len(tbl_bytes), tbl_bytes)
+    emu.map_region(0x007FF000, 0x1000)
+    emu.map_region(0x00800000, 0x10000)
+    emu.regs[jp.SP] = 0x007FFF00
+    sp0 = emu.regs[jp.SP]
+
+    assigned = []
+
+    def stub_assign(e: MiniMipsEE):
+        obj_p, src_p = e.regs[jp.A0], e.regs[jp.A1]
+        out = []
+        for i in range(32):
+            g = e.read_u16(src_p + i * 2)
+            if g == 0x7FFF:
+                break
+            out.append(g)
+        assigned.append((obj_p, out))
+
+    emu.stubs[n14.MYSTR_ASSIGN_U16] = stub_assign
+
+    def write_u16_str(addr: int, glyphs):
+        for i, g in enumerate(glyphs):
+            emu.write_u16(addr + i * 2, g)
+        emu.write_u16(addr + len(glyphs) * 2, 0x7FFF)
+
+    def read_u16_raw(addr: int, count: int):
+        return [emu.read_u16(addr + i * 2) for i in range(count)]
+
+    src_addr, dst_addr = 0x00801000, 0x00802000
+
+    def round_trip(glyphs, label: str):
+        # Fill 20-byte dst with 0xAA guard pattern (offset 18..19 must stay untouched!)
+        for k in range(20):
+            emu.write_u8(dst_addr + k, 0xAA)
+        write_u16_str(src_addr, glyphs)
+        emu.regs[jp.A0] = dst_addr
+        emu.regs[jp.A1] = src_addr
+        emu.call(pack_va)
+        common.check(emu.regs[jp.SP] == sp0, f"{label}: SP clobbered on pack")
+        common.check(
+            emu.read_u8(dst_addr + 18) == 0xAA and emu.read_u8(dst_addr + 19) == 0xAA,
+            f"{label}: pack overwrote past 18-byte slot!",
+        )
+        emu.regs[jp.A0] = 0x12345678
+        emu.regs[jp.A1] = dst_addr
+        emu.call(unpack_va)
+        common.check(emu.regs[jp.SP] == sp0, f"{label}: SP clobbered on unpack")
+        common.check(assigned[-1][0] == 0x12345678, f"{label}: a0 not preserved to MyString assign")
+        return assigned[-1][1]
+
+    # 1. <= 8 chars -> native uint16_t format (no 0x7FFE sentinel)
+    g7 = [ch_to_g[c] for c in "TeamEch"]
+    out7 = round_trip(g7, "len7")
+    common.check(emu.read_u16(dst_addr) == g7[0], "len7 should use native glyph encoding")
+    common.check(out7 == g7, f"len7 mismatch: {out7} != {g7}")
+
+    # 2. 11-char ASCII -> packed 0x7FFE + zero-padded bytes + 0x7FFF
+    g11 = [ch_to_g[c] for c in "TeamEchizen"]
+    out11 = round_trip(g11, "len11")
+    common.check(emu.read_u16(dst_addr) == 0x7FFE and emu.read_u16(dst_addr + 16) == 0x7FFF, "len11 framing bad")
+    common.check(bytes(emu.read_u8(dst_addr + 2 + i) for i in range(14)) == b"TeamEchizen\x00\x00\x00", "len11 bytes bad")
+    common.check(out11 == g11, f"len11 mismatch: {out11} != {g11}")
+
+    # 3. 14-char ASCII with space (0x20 <-> 0x0000) -> full packed slot
+    g14 = [ch_to_g[c] for c in "Team Echizen!!"]
+    out14 = round_trip(g14, "len14")
+    common.check(emu.read_u16(dst_addr) == 0x7FFE and emu.read_u16(dst_addr + 16) == 0x7FFF, "len14 framing bad")
+    common.check(bytes(emu.read_u8(dst_addr + 2 + i) for i in range(14)) == b"Team Echizen!!", "len14 bytes bad")
+    common.check(out14 == g14, f"len14 mismatch: {out14} != {g14}")
+
+    # 4. 10-char mixed JP+ASCII -> safely falls back to 8 native glyphs + 0x7FFF
+    g_mix = [ch_to_g[c] for c in "Team"] + [0x0300] + [ch_to_g[c] for c in "ABCDE"]
+    out_mix = round_trip(g_mix, "mixed10")
+    common.check(read_u16_raw(dst_addr, 9) == g_mix[:8] + [0x7FFF], "mixed10 did not fall back to 8 native glyphs")
+    common.check(out_mix == g_mix[:8], f"mixed10 mismatch: {out_mix} != {g_mix[:8]}")
+
+    # 5. Cursor X = slot * 22 patch snippet executed directly
+    cursor_va = 0x00820000
+    cursor_words = [w for va, _, w, _ in patches if 0x0031B294 <= va <= 0x0031B2A0] + [0x03E00008, 0x00000000]
+    common.check(len(cursor_words) == 6, f"Unexpected cursor snippet length: {len(cursor_words)}")
+    emu.map_region(cursor_va, 64, struct.pack(f"<{len(cursor_words)}I", *cursor_words))
+    for slot in range(14):
+        emu.regs[jp.A0] = slot
+        emu.call(cursor_va)
+        common.check(emu.regs[jp.V1] == slot * 22, f"Cursor X bad for slot {slot}: {emu.regs[jp.V1]}")
+
+    print("[TEST-EMU] name14 pack/unpack (7, 11, 14, mixed JP fallback) & cursor*22: PASS")
+
+
 def main():
     _test_interp_math_and_fallback()
     _test_guards_and_linked_list()
     _test_collision_reuse_and_eviction()
     _test_no_vwf_helper()
+    _test_name14_patch()
     print("[TEST-EMU] ALL MIPS INTERPOLATOR EMULATOR TESTS PASSED!")
 
 
