@@ -274,12 +274,20 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         f"u16 pool overlaps JPFL code cave: 0x{u16_end_off:X} > 0x{jpfl_code_rel:X}",
     )
     jpfl_blob, jpfl_patches = jpfl_interp_patch.build_jpfl_interp_blob()
+    no_vwf_rel = common.ELF_NO_VWF_HELPER_VADDR - common.ELF_U16_SEG_VADDR
+    no_vwf_blob, no_vwf_patches = common.get_elf_no_vwf_helper()
     common.check(
-        jpfl_code_rel + len(jpfl_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
-        "JPFL code cave overlaps sprite table",
+        jpfl_code_rel + len(jpfl_blob) <= no_vwf_rel,
+        f"JPFL code cave overlaps no-VWF helper: 0x{jpfl_code_rel + len(jpfl_blob):X} > 0x{no_vwf_rel:X}",
+    )
+    common.check(
+        no_vwf_rel + len(no_vwf_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
+        "no-VWF helper overlaps JPFL sprite table",
     )
     u16_pool.extend(b"\x00" * (jpfl_code_rel - len(u16_pool)))
     u16_pool.extend(jpfl_blob)
+    u16_pool.extend(b"\x00" * (no_vwf_rel - len(u16_pool)))
+    u16_pool.extend(no_vwf_blob)
     u16_pool.extend(b"\x00" * (jpfl_seg_sz - len(u16_pool)))  # zeros 0x00612000..0x00619FFF table
     common.check(
         len(u16_pool) == jpfl_seg_sz <= common.ELF_U16_SEG_MAX_SIZE,
@@ -294,6 +302,14 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         common.check(cur_w == orig_w, f"JPFL hook mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
         struct.pack_into("<I", elf, foff, new_w)
     print(f"  [ELF-JPFL60] Code cave {len(jpfl_blob)} B @ 0x{common.ELF_JPFL_CODE_VADDR:08X}, table 32 KB @ 0x{common.ELF_JPFL_TBL_VADDR:08X}, {len(jpfl_patches)} hooks applied")
+
+    # Apply no-VWF wrapper hooks for fixed-width Name/Password Entry grids and slot boxes
+    for va, orig_w, new_w, label in no_vwf_patches:
+        foff = common.v2f(va)
+        cur_w = struct.unpack_from("<I", elf, foff)[0]
+        common.check(cur_w == orig_w, f"no-VWF hook mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
+        struct.pack_into("<I", elf, foff, new_w)
+    print(f"  [ELF-NOVWF] Helper {len(no_vwf_blob)} B @ 0x{common.ELF_NO_VWF_HELPER_VADDR:08X}, {len(no_vwf_patches)} hooks applied")
 
     # Patch heap-start references from 0x005BF900 -> ELF_NEW_HEAP_START (0x00640000)
     for foff, orig_w, new_w, label in ELF_HEAP_PATCHES:

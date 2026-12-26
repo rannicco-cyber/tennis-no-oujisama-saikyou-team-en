@@ -582,10 +582,89 @@ def render_t2145_bowling_bar(orig_im: Image.Image, entry: dict) -> Image.Image:
     return out
 
 
+def render_naming_curved_tab(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """Erase JP text on curved Name Entry sidebar tabs/buttons without touching bevels or borders."""
+    arr = np.asarray(orig_im).copy()
+    h, w = arr.shape[:2]
+    orig_alpha = arr[:, :, 3]
+    op_mask = orig_alpha > 128
+    ys = np.where(op_mask.any(axis=1))[0]
+    if len(ys) == 0:
+        return render_transparent_ui(orig_im, entry)
+    y0, y1 = int(ys[0]), int(ys[-1])
+    rx = {}
+    for y in range(y0, y1 + 1):
+        xs = np.where(op_mask[y])[0]
+        if len(xs):
+            rx[y] = int(xs[-1])
+
+    fid = entry["fid"]
+    sub = entry["sub"]
+    is_back = (fid == 2072 and sub in (6, 13)) or (fid == 2070 and sub == 8)
+    is_confirm = (fid == 2072 and sub in (5, 12)) or (fid == 2070 and sub == 9)
+    y_er0, y_er1 = (14, 41) if is_confirm else (4, 29)
+    x_er0, x_er1 = (15, 88) if is_back else (26, 77)
+
+    y_ref = min(y1, y0 + 3)
+    ref_row = arr[y_ref, :, :3].astype(np.float32)
+    l_ref = np.median(ref_row[2:12], axis=0)
+
+    for y in range(max(y0, y_er0), min(y1, y_er1) + 1):
+        if y not in rx:
+            continue
+        bevel_limit = rx[y] - 11
+        x_r = min(x_er1, bevel_limit)
+        if x_r < x_er0:
+            continue
+        c_l = np.median(arr[y, max(2, x_er0 - 6):max(3, x_er0 - 1), :3].astype(np.float32), axis=0)
+        if x_r + 4 <= rx[y] - 10:
+            c_r = np.median(arr[y, x_r + 1:min(rx[y] - 10, x_r + 7), :3].astype(np.float32), axis=0)
+            t = np.linspace(0.0, 1.0, x_r - x_er0 + 1, dtype=np.float32)[:, None]
+            fill = c_l[None, :] * (1.0 - t) + c_r[None, :] * t
+        else:
+            fill = ref_row[x_er0:x_r + 1] + (c_l - l_ref)[None, :]
+        arr[y, x_er0:x_r + 1, :3] = np.clip(np.rint(fill), 0, 255).astype(np.uint8)
+
+    mid_y = (y0 + y1) // 2
+    rx_mid = rx[mid_y]
+    tx_l, tx_r = 6, rx_mid - 14
+    ty_t, ty_b = y0 + 3, y1 - 3
+    text = entry["en"]
+    font, tbb = fit_font(text, FONT_BOLD, max(16, tx_r - tx_l), max(10, ty_b - ty_t), start_size=15, min_size=10)
+    tw, th = tbb[2] - tbb[0], tbb[3] - tbb[1]
+    tx = tx_l + (tx_r - tx_l - tw) // 2 - tbb[0]
+    ty = ty_t + (ty_b - ty_t - th) // 2 - tbb[1]
+
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    is_selected = (fid == 2072 and sub <= 6)
+    if is_selected:
+        d.text((tx, ty + 1), text, font=font, fill=(235, 250, 255, 220))
+        d.text((tx, ty), text, font=font, fill=(12, 26, 70, 255))
+    else:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)):
+            d.text((tx + dx, ty + dy), text, font=font, fill=(10, 18, 52, 240))
+        d.text((tx, ty), text, font=font, fill=(242, 248, 255, 255))
+
+    ov_arr = np.asarray(ov).copy()
+    allow = np.zeros((h, w), dtype=bool)
+    for y, r_val in rx.items():
+        lim = max(0, r_val - 10)
+        allow[y, :lim] = True
+    allow &= (orig_alpha > 200)
+    ov_arr[~allow, 3] = 0
+
+    out = Image.fromarray(arr, mode="RGBA")
+    out.alpha_composite(Image.fromarray(ov_arr, mode="RGBA"))
+    return out
+
+
 def render_txdt_ui_entry(orig_im: Image.Image, entry: dict) -> Image.Image:
     """Dispatch TXDT UI entry to its bespoke helper or generic style renderer."""
     fid = entry["fid"]
     kind = entry.get("kind", "transparent_text")
+    if fid == 2072 and entry["sub"] in range(14):
+        return render_naming_curved_tab(orig_im, entry)
     if fid == 2278:
         return render_t2278_option_value(orig_im, entry)
     if fid == 2388:
@@ -1118,6 +1197,8 @@ def render_jpfl_entry(orig_im: Image.Image, payload: dict) -> Image.Image:
         return render_j2287_profile_labels(orig_im, payload)
     if key in {(2281, 19), (2286, 21), (2289, 19)}:
         return render_vertical_tab(orig_im, payload)
+    if payload["fid"] == 2070 and payload["sub"] in range(8, 15):
+        return render_naming_curved_tab(orig_im, payload)
     kind = payload.get("kind", "transparent_text")
     if kind in ("button", "tab", "badge", "bar_overlay"):
         return render_button_ui(orig_im, payload)

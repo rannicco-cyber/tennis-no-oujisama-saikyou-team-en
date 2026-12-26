@@ -86,8 +86,38 @@ ELF_U16_SEG_VADDR = 0x005C0000
 ELF_U16_SEG_MAX_SIZE = 0x80000
 ELF_NEW_HEAP_START = 0x00640000
 ELF_JPFL_CODE_VADDR = 0x00610000
+ELF_NO_VWF_HELPER_VADDR = 0x00611000
 ELF_JPFL_TBL_VADDR = 0x00612000
 ELF_JPFL_SEG_END_VADDR = 0x0061A000
+
+
+def get_elf_no_vwf_helper() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:
+    """Return MIPS R5900 create_text_no_vwf wrapper blob at ELF_NO_VWF_HELPER_VADDR and 5 callsite patches."""
+    words = [
+        0x27BDFFF0,  # 0x00611000: addiu sp, sp, -16
+        0xFFBF0000,  # 0x00611004: sd    ra, 0(sp)
+        0x0C0C23B8,  # 0x00611008: jal   0x00308EE0 (create_text)
+        0x00000000,  # 0x0061100C: nop
+        0x10400006,  # 0x00611010: beq   v0, zero, 0x0061102C
+        0xDFBF0000,  # 0x00611014: ld    ra, 0(sp) (delay slot)
+        0x8C430180,  # 0x00611018: lw    v1, 384(v0)
+        0x3C017FFF,  # 0x0061101C: lui   at, 0x7FFF
+        0x3421FFFF,  # 0x00611020: ori   at, at, 0xFFFF
+        0x00611824,  # 0x00611024: and   v1, v1, at (clear VWF bit 31)
+        0xAC430180,  # 0x00611028: sw    v1, 384(v0)
+        0x03E00008,  # 0x0061102C: jr    ra
+        0x27BD0010,  # 0x00611030: addiu sp, sp, 16 (delay slot)
+    ]
+    blob = struct.pack(f"<{len(words)}I", *words)
+    jal_helper = (3 << 26) | ((ELF_NO_VWF_HELPER_VADDR >> 2) & 0x03FFFFFF)
+    patches = [
+        (0x003197F8, 0x0C0C23B8, jal_helper, "Name Entry grid text no-VWF"),
+        (0x00319980, 0x0C0C23B8, jal_helper, "Name Entry name-slot text no-VWF"),
+        (0x0033D7A8, 0x0C0C23B8, jal_helper, "Password Entry grid text no-VWF"),
+        (0x0033D858, 0x0C0C23B8, jal_helper, "Password Entry slot text no-VWF"),
+        (0x0033F000, 0x0C0C23B8, jal_helper, "Password Entry extra grid text no-VWF"),
+    ]
+    return blob, patches
 UDF_ELF_FE_SEC = 312
 # Words below this file offset are MIPS code (false-positive "pointers" are instruction encodings)
 ELF_DATA_PTR_MIN_FOFF = 0x2BB000

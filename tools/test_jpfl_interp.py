@@ -123,6 +123,8 @@ class MiniMipsEE:
                 self.regs[rd] = _u32(self.regs[rs] + self.regs[rt])
             elif fn == 0x23:    # subu
                 self.regs[rd] = _u32(self.regs[rs] - self.regs[rt])
+            elif fn == 0x24:    # and
+                self.regs[rd] = (self.regs[rs] & self.regs[rt]) & 0xFFFFFFFFFFFFFFFF
             elif fn == 0x26:    # xor
                 self.regs[rd] = (self.regs[rs] ^ self.regs[rt]) & 0xFFFFFFFF
             elif fn == 0x2D:    # daddu
@@ -486,10 +488,58 @@ def _test_collision_reuse_and_eviction():
     print("[TEST-EMU] Hash-collision probing, inactive reuse & slot-0 eviction: PASS")
 
 
+def _test_no_vwf_helper():
+    blob, patches = common.get_elf_no_vwf_helper()
+    common.check(len(patches) == 5, f"Expected 5 no-VWF callsites, got {len(patches)}")
+    for va, orig_w, new_w, label in patches:
+        tgt = (new_w & 0x03FFFFFF) << 2
+        common.check(
+            (new_w >> 26) == 3 and tgt == common.ELF_NO_VWF_HELPER_VADDR,
+            f"Bad no-VWF jal @ 0x{va:08X} ({label}): 0x{new_w:08X} -> 0x{tgt:08X}",
+        )
+        common.check(orig_w == 0x0C0C23B8, f"Unexpected orig word @ 0x{va:08X}: 0x{orig_w:08X}")
+
+    create_text_va = 0x00308EE0
+    mock_obj = 0x00805000
+    emu = MiniMipsEE()
+    emu.map_region(common.ELF_NO_VWF_HELPER_VADDR, 0x1000, blob)
+    emu.map_region(0x007FF000, 0x1000)
+    emu.map_region(0x00800000, 0x10000)
+    emu.regs[jp.SP] = 0x007FFF00
+    captured = []
+    return_val = [mock_obj]
+
+    def stub_create_text(e: MiniMipsEE):
+        captured.append((e.regs[jp.A0], e.regs[jp.A1], e.regs[jp.A2], e.regs[jp.A3], e.regs[jp.T0]))
+        if return_val[0]:
+            e.write_u32(return_val[0] + 384, 0x88000000)
+        e.regs[jp.V0] = return_val[0]
+
+    emu.stubs[create_text_va] = stub_create_text
+
+    # Non-NULL path: clears VWF bit 31 while preserving DropShadow bit 27 and forwarding args
+    args = (0x11111111, 0x22222222, 0x33333333, 0x44444444, 0xFFFFFFFF)
+    emu.regs[jp.A0], emu.regs[jp.A1], emu.regs[jp.A2], emu.regs[jp.A3], emu.regs[jp.T0] = args
+    sp0 = emu.regs[jp.SP]
+    emu.call(common.ELF_NO_VWF_HELPER_VADDR)
+    common.check(captured[-1] == args, f"Args not forwarded unchanged: {captured[-1]} != {args}")
+    common.check(emu.regs[jp.V0] == mock_obj, f"Unexpected v0: 0x{emu.regs[jp.V0]:X}")
+    common.check(emu.read_u32(mock_obj + 384) == 0x08000000, f"Bad flags: 0x{emu.read_u32(mock_obj + 384):08X}")
+    common.check(emu.regs[jp.SP] == sp0, f"SP clobbered: 0x{sp0:X} -> 0x{emu.regs[jp.SP]:X}")
+
+    # NULL path: returns 0 cleanly without dereferencing NULL
+    return_val[0] = 0
+    emu.call(common.ELF_NO_VWF_HELPER_VADDR)
+    common.check(emu.regs[jp.V0] == 0, f"Expected NULL return, got 0x{emu.regs[jp.V0]:X}")
+    common.check(emu.regs[jp.SP] == sp0, f"SP clobbered on NULL path: 0x{sp0:X} -> 0x{emu.regs[jp.SP]:X}")
+    print("[TEST-EMU] create_text_no_vwf wrapper & 5 callsites: PASS")
+
+
 def main():
     _test_interp_math_and_fallback()
     _test_guards_and_linked_list()
     _test_collision_reuse_and_eviction()
+    _test_no_vwf_helper()
     print("[TEST-EMU] ALL MIPS INTERPOLATOR EMULATOR TESTS PASSED!")
 
 

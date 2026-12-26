@@ -1285,7 +1285,7 @@
     "w": 256,
     "h": 64,
     "jp": "英数",
-    "en": "A-Z / 0-9",
+    "en": "Alphanum",
     "kind": "tab",
     "note": "Name-entry character-mode tab ('Alphanumeric')"
   },
