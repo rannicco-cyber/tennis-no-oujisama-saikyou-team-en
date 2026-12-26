@@ -8326,10 +8326,10 @@
   },
   "ELF_0925": {
     "orig_jp": "チーム",
-    "en": "Team",
+    "en": "Team ",
     "orig_bytes_len": 6,
     "safe_slot_bytes": 7,
-    "en_bytes_len": 4,
+    "en_bytes_len": 5,
     "fits_in_place": true,
     "has_refs": true
   },
@@ -9118,10 +9118,10 @@
   },
   "ELF_1013": {
     "orig_jp": "チーム",
-    "en": "Team",
+    "en": "Team ",
     "orig_bytes_len": 6,
     "safe_slot_bytes": 15,
-    "en_bytes_len": 4,
+    "en_bytes_len": 5,
     "fits_in_place": true,
     "has_refs": true
   },
