@@ -27,7 +27,50 @@
     "jp": "友情度 %",
     "en": "Bond %",
     "kind": "badge",
-    "note": "blue rounded pill badge with 'Bond' on left and '%' on right"
+    "note": "blue rounded pill badge with 'Bond' on left and '%' on right",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            25,
+            4,
+            86,
+            26
+          ],
+          "src_x": 96
+        }
+      ],
+      "labels": [
+        {
+          "text": "Bond",
+          "max_w": 58,
+          "max_h": 16,
+          "start_size": 14,
+          "min_size": 10,
+          "align": "center_box",
+          "box_x0": 26,
+          "box_w": 62,
+          "cy": 15,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "shadow_offset": [
+            1,
+            1
+          ],
+          "shadow_fill": [
+            0,
+            8,
+            35,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 456,
@@ -960,7 +1003,7 @@
     "w": 64,
     "h": 32,
     "jp": "週",
-    "en": "Week",
+    "en": "wks",
     "kind": "transparent_text",
     "note": "Small italicized 'Week' label (calendar/schedule UI)"
   },
@@ -970,7 +1013,7 @@
     "w": 64,
     "h": 32,
     "jp": "週",
-    "en": "Weeks",
+    "en": "Week",
     "kind": "transparent_text",
     "note": "Larger italicized '週' label; likely paired with J1614[6] countdown or week counter"
   },
@@ -1021,7 +1064,7 @@
             320,
             4,
             636,
-            43
+            47
           ],
           "src_x": 200,
           "alpha_gt": 100
@@ -1247,7 +1290,45 @@
     "jp": "説明",
     "en": "Info",
     "kind": "badge",
-    "note": "Square button icon next to '説明' (Help/Info)"
+    "note": "Square button icon next to '説明' (Help/Info)",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "zero",
+          "rect": [
+            24,
+            0,
+            64,
+            30
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Info",
+          "max_w": 37,
+          "max_h": 16,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "left",
+          "x": 25,
+          "cy": 14,
+          "fill": [
+            255,
+            240,
+            245,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2070,
@@ -1327,7 +1408,47 @@
     "jp": "やじで妨害",
     "en": "Heckle",
     "kind": "badge",
-    "note": "HUD prompt with R1 button icon and 'やじで妨害' (Distract/Heckle with jeers)"
+    "note": "HUD prompt with R1 button icon and 'やじで妨害' (Distract/Heckle with jeers)",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            34,
+            3,
+            128,
+            21
+          ],
+          "src_x": 129
+        }
+      ],
+      "labels": [
+        {
+          "text": "Heckle",
+          "max_w": 88,
+          "max_h": 15,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "center_box",
+          "box_x0": 34,
+          "box_w": 93,
+          "cy": 12,
+          "fill": [
+            45,
+            205,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            8,
+            18,
+            52,
+            240
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2146,
@@ -1337,7 +1458,45 @@
     "jp": "ボール変更",
     "en": "Switch Ball",
     "kind": "badge",
-    "note": "Bowling minigame HUD prompt between L2 and R2 button icons ('Change Ball')"
+    "note": "Bowling minigame HUD prompt between L2 and R2 button icons ('Change Ball')",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "solid",
+          "rect": [
+            31,
+            47,
+            102,
+            62
+          ],
+          "rgba": [
+            6,
+            6,
+            13,
+            255
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Switch Ball",
+          "max_w": 68,
+          "max_h": 12,
+          "start_size": 11,
+          "min_size": 8,
+          "align": "center_box",
+          "box_x0": 31,
+          "box_w": 71,
+          "cy": 54,
+          "fill": [
+            242,
+            246,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2158,
@@ -1398,7 +1557,46 @@
     "jp": "プレイスタイル",
     "en": "Play Style",
     "kind": "badge",
-    "note": "Rounded dark-blue pill label 'プレイスタイル'"
+    "note": "Rounded dark-blue pill label 'プレイスタイル'",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "zero",
+          "rect": [
+            12,
+            3,
+            172,
+            23
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Play Style",
+          "max_w": 150,
+          "max_h": 16,
+          "start_size": 15,
+          "min_size": 10,
+          "align": "center_box",
+          "box_x0": 14,
+          "box_w": 156,
+          "cy": 13,
+          "fill": [
+            110,
+            195,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            8,
+            20,
+            50,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2158,
@@ -1408,7 +1606,46 @@
     "jp": "技",
     "en": "Skills",
     "kind": "badge",
-    "note": "Rounded dark-blue pill label '技' (Techniques/Skills)"
+    "note": "Rounded dark-blue pill label '技' (Techniques/Skills)",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "zero",
+          "rect": [
+            12,
+            3,
+            172,
+            23
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Skills",
+          "max_w": 150,
+          "max_h": 16,
+          "start_size": 15,
+          "min_size": 10,
+          "align": "center_box",
+          "box_x0": 14,
+          "box_w": 156,
+          "cy": 13,
+          "fill": [
+            110,
+            195,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            8,
+            20,
+            50,
+            220
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2161,
@@ -1418,7 +1655,50 @@
     "jp": "試合スキップ中",
     "en": "Skipping Match",
     "kind": "badge",
-    "note": "Dark-blue pill with fast-forward '>>' arrows and '試合スキップ中'"
+    "note": "Dark-blue pill with fast-forward '>>' arrows and '試合スキップ中'",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col",
+          "rect": [
+            50,
+            3,
+            166,
+            21
+          ],
+          "src_x": 168
+        }
+      ],
+      "labels": [
+        {
+          "text": "Skipping Match",
+          "max_w": 112,
+          "max_h": 15,
+          "start_size": 13,
+          "min_size": 9,
+          "align": "center_box",
+          "box_x0": 50,
+          "box_w": 116,
+          "cy": 12,
+          "fill": [
+            248,
+            250,
+            255,
+            255
+          ],
+          "shadow_offset": [
+            1,
+            1
+          ],
+          "shadow_fill": [
+            8,
+            12,
+            38,
+            230
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2164,
@@ -1476,7 +1756,7 @@
     "w": 64,
     "h": 32,
     "jp": "週",
-    "en": "Week",
+    "en": "wks",
     "kind": "transparent_text",
     "note": "Small italicized 'Week' label (duplicate of J1614[2])"
   },
@@ -1486,7 +1766,7 @@
     "w": 64,
     "h": 32,
     "jp": "週",
-    "en": "Weeks",
+    "en": "Week",
     "kind": "transparent_text",
     "note": "Larger italicized '週' label (duplicate of J1614[3])"
   },
@@ -2112,7 +2392,47 @@
     "jp": "チーム入り",
     "en": "Joined Team",
     "kind": "bar_overlay",
-    "note": "Blue gradient bar overlay with label"
+    "note": "Blue gradient bar overlay with label",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "col_opaque",
+          "rect": [
+            18,
+            0,
+            120,
+            26
+          ],
+          "src_x": 180,
+          "alpha_gt": 240
+        }
+      ],
+      "labels": [
+        {
+          "text": "Joined Team",
+          "max_w": 140,
+          "max_h": 16,
+          "start_size": 14,
+          "min_size": 9,
+          "align": "left",
+          "x": 24,
+          "cy": 13,
+          "fill": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            6,
+            24,
+            72,
+            245
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2288,
@@ -2291,7 +2611,45 @@
     "jp": "信頼度",
     "en": "Trust",
     "kind": "bar_overlay",
-    "note": "Label above blue gauge block"
+    "note": "Label above blue gauge block",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "solid",
+          "rect": [
+            2,
+            2,
+            50,
+            20
+          ],
+          "rgba": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "Trust",
+          "max_w": 44,
+          "max_h": 14,
+          "start_size": 13,
+          "min_size": 9,
+          "align": "center_box",
+          "box_x0": 2,
+          "box_w": 48,
+          "cy": 11,
+          "fill": [
+            75,
+            160,
+            255,
+            255
+          ]
+        }
+      ]
+    }
   },
   {
     "fid": 2290,

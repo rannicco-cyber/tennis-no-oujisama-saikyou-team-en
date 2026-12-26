@@ -692,11 +692,178 @@ def render_j2070_name_cursor(orig_im: Image.Image) -> Image.Image:
     return Image.fromarray(out, mode="RGBA")
 
 
+def build_t855_clean_templates(parsed_txdt: dict) -> Dict[str, Image.Image]:
+    """Build pixel-perfect selected/unselected hub button blanks from T855[12] and T855[25]."""
+    tpls: Dict[str, Image.Image] = {}
+    for key, sub_idx in (("sel", 12), ("uns", 25)):
+        s = parsed_txdt["subs"][sub_idx]
+        im, _ = gfx_codec.decode_ps2_tex(s["p_raw"], s["c_raw"], s["w"], s["h"])
+        arr = np.asarray(im).copy()
+        x0, x1 = 68, 113
+        c_l = arr[3:25, x0 - 1, :3].astype(np.float32)
+        c_r = arr[3:25, x1, :3].astype(np.float32)
+        t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
+        arr[3:25, x0:x1, :3] = np.clip(np.rint(c_l[:, None, :] * (1.0 - t) + c_r[:, None, :] * t), 0, 255).astype(np.uint8)
+        tpls[key] = Image.fromarray(arr, mode="RGBA")
+    return tpls
+
+
+def render_t855_hub_button(templates: Dict[str, Image.Image], entry: dict) -> Image.Image:
+    """Render TXDT_855 main hub button over clean OEM gradient template with zero JP ghosting."""
+    is_sel = entry["sub"] <= 12
+    out = templates["sel" if is_sel else "uns"].copy()
+    text = entry["en"]
+    sw = 1 if is_sel else 0
+    font, tbb = fit_font(text, FONT_BOLD, 122, 17, start_size=15, min_size=10, stroke_w=sw)
+    tw = tbb[2] - tbb[0]
+    th = tbb[3] - tbb[1]
+    tx = 36 + (126 - tw) // 2 - tbb[0]
+    ty = 13 - th // 2 - tbb[1]
+
+    ov = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    if is_sel:
+        d.text((tx + 1, ty + 1), text, font=font, fill=(8, 18, 56, 200), stroke_width=1, stroke_fill=(8, 18, 56, 200))
+        d.text((tx, ty), text, font=font, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(12, 28, 82, 240))
+    else:
+        d.text((tx + 1, ty + 1), text, font=font, fill=(8, 14, 44, 235))
+        d.text((tx, ty), text, font=font, fill=(212, 224, 246, 255))
+    return Image.alpha_composite(out, ov)
+
+
+def render_week_bar_sprite(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """Render crisp, properly spaced top-bar week sprites for JPFL_1614[2,3,6,7] & JPFL_2198[3,4,7,8]."""
+    key = (entry["fid"], entry["sub"])
+    if key in ((1614, 3), (2198, 4)):
+        return Image.new("RGBA", orig_im.size, (0, 0, 0, 0))
+    text = entry["en"]
+    if key in ((1614, 7), (2198, 8)):
+        font, tbb = fit_font(text, FONT_COND, 24, 20, start_size=18, min_size=12, stroke_w=1)
+        th = tbb[3] - tbb[1]
+        tx = 1 - tbb[0]
+        ty = 13 - th // 2 - tbb[1]
+        return draw_glow_text(
+            orig_im.size, text, font, (tx, ty),
+            fill=(248, 252, 255, 255), glow_rgb=(55, 130, 255),
+            radius=1.5, glow_strength=2, stroke_w=1, stroke_fill=(12, 34, 88, 220),
+        )
+    if key in ((1614, 6), (2198, 7)):
+        font, tbb = fit_font(text, FONT_BOLD, 112, 18, start_size=16, min_size=11, stroke_w=1)
+        tw, th = tbb[2] - tbb[0], tbb[3] - tbb[1]
+        tx = 114 - tw - tbb[0]
+        ty = 11 - th // 2 - tbb[1]
+    else:  # (1614, 2) / (2198, 3) -> "wks"
+        font, tbb = fit_font(text, FONT_BOLD, 48, 18, start_size=16, min_size=11, stroke_w=1)
+        th = tbb[3] - tbb[1]
+        tx = 7 - tbb[0]
+        ty = 11 - th // 2 - tbb[1]
+    return draw_glow_text(
+        orig_im.size, text, font, (tx, ty),
+        fill=(244, 248, 255, 255), glow_rgb=(65, 140, 255),
+        radius=1.4, glow_strength=1, stroke_w=1, stroke_fill=(10, 24, 68, 200),
+    )
+
+
+def render_gradient_pill_button(
+    orig_im: Image.Image,
+    entry: dict,
+    inset_l: int,
+    inset_r: int,
+    inset_t: int,
+    inset_b: int,
+    start_size: int = 16,
+    flatten_alpha: bool = False,
+) -> Image.Image:
+    """Erase JP text on horizontal-gradient pill/tab buttons via row-wise lerp_rgb."""
+    arr = np.asarray(orig_im).copy()
+    bb = vis_bbox(arr, alpha_thresh=100)
+    if bb is None:
+        return render_transparent_ui(orig_im, entry)
+    bx0, by0, bx1, by1 = bb
+    x0 = max(0, bx0 + inset_l)
+    x1 = min(orig_im.width - 1, bx1 - inset_r)
+    y0 = max(0, by0 + inset_t)
+    y1 = min(orig_im.height - 1, by1 - inset_b)
+    if x1 <= x0 + 2 or y1 <= y0 + 1:
+        return render_button_ui(orig_im, entry)
+
+    span = x1 - x0 + 1
+    t = np.linspace(0.0, 1.0, span, dtype=np.float32)[:, None]
+    for y in range(y0, y1 + 1):
+        c_l = arr[y, x0, :3].astype(np.float32)
+        c_r = arr[y, x1, :3].astype(np.float32)
+        interp = np.clip(np.rint(c_l[None, :] * (1.0 - t) + c_r[None, :] * t), 0, 255).astype(np.uint8)
+        mask = arr[y, x0:x1 + 1, 3] > 150
+        arr[y, x0:x1 + 1, :3][mask] = interp[mask]
+        if flatten_alpha:
+            arr[y, x0:x1 + 1, 3][mask] = arr[y, x0, 3]
+
+    out = Image.fromarray(arr, mode="RGBA")
+    mid_px = arr[(y0 + y1) // 2, (x0 + x1) // 2, :3].astype(float)
+    bg_lum = 0.299 * mid_px[0] + 0.587 * mid_px[1] + 0.114 * mid_px[2]
+
+    text = entry["en"]
+    avail_w = max(16, (x1 - x0 + 1) - 4)
+    avail_h = max(10, (y1 - y0 + 1) - 1)
+    sw = 1 if (90 <= bg_lum < 165) else 0
+    font, tbb = fit_font(text, FONT_BOLD, avail_w, avail_h, start_size=start_size, min_size=7, stroke_w=sw)
+    tw, th = tbb[2] - tbb[0], tbb[3] - tbb[1]
+    tx = x0 + ((x1 - x0 + 1) - tw) // 2 - tbb[0]
+    ty = y0 + ((y1 - y0 + 1) - th) // 2 - tbb[1]
+
+    d = ImageDraw.Draw(out)
+    if bg_lum >= 165:
+        d.text((tx, ty + 1), text, font=font, fill=(240, 250, 255, 200))
+        d.text((tx, ty), text, font=font, fill=(14, 26, 62, 255))
+    elif bg_lum >= 90:
+        d.text((tx, ty), text, font=font, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(8, 20, 62, 235))
+    else:
+        d.text((tx + 1, ty + 1), text, font=font, fill=(8, 12, 30, 230))
+        d.text((tx, ty), text, font=font, fill=(225, 230, 238, 255))
+    return out
+
+
+def render_t2145_circle_badge(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """Render readable outlined Light/Med/Heavy labels on small TXDT_2145[0..2] circles."""
+    arr = np.asarray(orig_im).copy()
+    bb = vis_bbox(arr, alpha_thresh=100)
+    if bb is None:
+        return render_button_ui(orig_im, entry)
+    bx0, by0, bx1, by1 = bb
+    inner_x0, inner_x1 = bx0 + 6, bx1 - 6
+    inner_y0, inner_y1 = by0 + 6, by1 - 6
+    inner = arr[inner_y0:inner_y1 + 1, inner_x0:inner_x1 + 1]
+    for ry in range(inner.shape[0]):
+        row = inner[ry]
+        op = row[:, 3] > 180
+        if not np.any(op):
+            continue
+        edges = np.concatenate([row[:3], row[-3:]], axis=0)
+        e_op = edges[edges[:, 3] > 180][:, :3].astype(np.float32)
+        if len(e_op) > 0:
+            bg_est = np.median(e_op, axis=0)
+            dist = np.abs(row[:, :3].astype(np.float32) - bg_est).sum(axis=1)
+            clean = op & (dist < 48)
+            fill_bg = np.median(row[clean][:, :3], axis=0) if clean.sum() >= 3 else bg_est
+            row[op, :3] = np.clip(fill_bg, 0, 255).astype(np.uint8)
+    arr[inner_y0:inner_y1 + 1, inner_x0:inner_x1 + 1] = inner
+    out = Image.fromarray(arr, mode="RGBA")
+    d = ImageDraw.Draw(out)
+    text = entry["en"]
+    font, tbb = fit_font(text, FONT_BOLD, max(18, (bx1 - bx0) - 6), 18, start_size=13, min_size=9, stroke_w=1)
+    tw, th = tbb[2] - tbb[0], tbb[3] - tbb[1]
+    tx = (bx0 + bx1 + 1 - tw) // 2 - tbb[0]
+    ty = (by0 + by1 + 1 - th) // 2 - tbb[1]
+    d.text((tx, ty), text, font=font, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(10, 14, 28, 240))
+    return out
+
+
 def render_txdt_ui_entry(orig_im: Image.Image, entry: dict) -> Image.Image:
     """Dispatch TXDT UI entry to its bespoke helper or generic style renderer."""
     fid = entry["fid"]
+    sub = entry["sub"]
     kind = entry.get("kind", "transparent_text")
-    if fid == 2072 and entry["sub"] in range(14):
+    if fid == 2072 and sub in range(14):
         return render_naming_curved_tab(orig_im, entry)
     if fid == 2278:
         return render_t2278_option_value(orig_im, entry)
@@ -706,8 +873,22 @@ def render_txdt_ui_entry(orig_im: Image.Image, entry: dict) -> Image.Image:
         return render_t2061_icon_label(orig_im, entry)
     if fid == 2679 and not _is_solid_black_bg(np.asarray(orig_im)):
         return render_t2679_block_badge(orig_im, entry)
-    if fid == 2145 and entry["sub"] in (31, 32, 33, 34, 35, 36) and kind in ("button", "tab", "badge", "bar_overlay"):
+    if fid == 2145 and sub in (31, 32, 33, 34, 35, 36) and kind in ("button", "tab", "badge", "bar_overlay"):
         return render_t2145_bowling_bar(orig_im, entry)
+    if fid == 2145 and sub in (0, 1, 2):
+        return render_t2145_circle_badge(orig_im, entry)
+    if fid == 1359 and sub in range(4):
+        return render_gradient_pill_button(orig_im, entry, 3, 3, 3, 3, start_size=13)
+    if fid == 1536 and sub in range(6):
+        return render_gradient_pill_button(orig_im, entry, 3, 4, 3, 4, start_size=16)
+    if fid in (2168, 2169, 2350) and kind == "tab":
+        return render_gradient_pill_button(orig_im, entry, 4, 4, 3, 4, start_size=15)
+    if fid == 2712 and sub in range(8):
+        return render_gradient_pill_button(orig_im, entry, 5, 5, 4, 4, start_size=20)
+    if fid == 793 and kind == "tab":
+        return render_gradient_pill_button(orig_im, entry, 3, 3, 2, 2, start_size=14)
+    if fid == 851 and kind == "button":
+        return render_gradient_pill_button(orig_im, entry, 4, 4, 3, 3, start_size=15)
     if kind in ("button", "tab", "badge", "bar_overlay"):
         return render_button_ui(orig_im, entry)
     return render_transparent_ui(orig_im, entry)
@@ -925,31 +1106,16 @@ def render_button_ui(orig_im: Image.Image, entry: dict) -> Image.Image:
     bw = bx1 - bx0 + 1
     bh = by1 - by0 + 1
 
-    # Detect special glowing left orb (e.g. fid=855: bright cyan orb on x=0..34)
-    has_left_orb = False
+    # Use tighter vertical inset on short flat tabs (<= 32px) so top/bottom JP pixels never poke out!
     inner_x0 = bx0 + 6
     inner_x1 = bx1 - 6
-    # Use tighter vertical inset on short flat tabs (<= 32px) so top/bottom JP pixels never poke out!
     inner_y0 = by0 + (2 if bh <= 28 else 4)
     inner_y1 = by1 - (2 if bh <= 28 else 5)
-    if entry["fid"] == 855 and w == 256 and h == 32:
-        has_left_orb = True
-        inner_x0 = 36
-        inner_x1 = 160
-        inner_y0 = 4
-        inner_y1 = 22
-    elif entry["fid"] in (793, 790) or (bh <= 24 and bw >= 48):
+    if entry["fid"] in (793, 790) or (bh <= 24 and bw >= 48):
         inner_x0 = bx0 + 4
         inner_x1 = bx1 - 4
         inner_y0 = by0 + 2
         inner_y1 = by1 - 2
-    elif bw >= 40 and bh >= 16:
-        left_slice = arr[by0:by1 + 1, bx0:min(bx1, bx0 + 28)]
-        cyan_px = (left_slice[:, :, 3] > 200) & (left_slice[:, :, 1] > 200) & (left_slice[:, :, 2] > 230) & (left_slice[:, :, 0] < 120)
-        if cyan_px.sum() > 140 and entry["fid"] == 855:
-            has_left_orb = True
-            inner_x0 = 36
-            inner_x1 = max(inner_x0 + 60, bx1 - 16)
 
     inner_x0 = max(0, min(w - 2, inner_x0))
     inner_x1 = max(inner_x0 + 4, min(w - 1, inner_x1))
@@ -983,22 +1149,8 @@ def render_button_ui(orig_im: Image.Image, entry: dict) -> Image.Image:
                 lum = 0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]
                 fill_bg = np.median(rgb[lum <= np.percentile(lum, 50)], axis=0)
             # Erase only text-region pixels (inside inner box where row alpha > 160)
-            # Avoid overwriting slanted transparent corners!
-            if entry["fid"] == 855:
-                # For slanted right edge, only overwrite pixels matching non-transparent interior
-                mask_row = row[:, 3] > 200
-                # Stay left of dark outer right bevel (dist from border blue)
-                row_r, row_g, row_b = row[:, 0].astype(int), row[:, 1].astype(int), row[:, 2].astype(int)
-                is_bevel_edge = (row_b < 90) & (row_r < 30)
-                if np.any(is_bevel_edge):
-                    # Clip to left of rightmost bevel inside text zone
-                    edge_xs = np.where(is_bevel_edge & (np.arange(len(row)) > inner.shape[1] // 2))[0]
-                    if len(edge_xs):
-                        mask_row[edge_xs[0]:] = False
-                row[mask_row, :3] = np.clip(fill_bg, 0, 255).astype(np.uint8)
-            else:
-                mask_row = row[:, 3] > 180
-                row[mask_row, :3] = np.clip(fill_bg, 0, 255).astype(np.uint8)
+            mask_row = row[:, 3] > 180
+            row[mask_row, :3] = np.clip(fill_bg, 0, 255).astype(np.uint8)
         arr[inner_y0:inner_y1 + 1, inner_x0:inner_x1 + 1] = inner
 
     out = Image.fromarray(arr, mode="RGBA")
@@ -1220,6 +1372,8 @@ def render_vertical_tab(orig_im: Image.Image, payload: dict) -> Image.Image:
 
 def render_jpfl_entry(orig_im: Image.Image, payload: dict) -> Image.Image:
     key = (payload["fid"], payload["sub"])
+    if key in {(1614, 2), (1614, 3), (1614, 6), (1614, 7), (2198, 3), (2198, 4), (2198, 7), (2198, 8)}:
+        return render_week_bar_sprite(orig_im, payload)
     if "strip_overlay" in payload:
         return render_strip_overlay(orig_im, payload)
     if key == (448, 3) and orig_im.size == (256, 32):
@@ -1232,6 +1386,12 @@ def render_jpfl_entry(orig_im: Image.Image, payload: dict) -> Image.Image:
         return render_vertical_tab(orig_im, payload)
     if payload["fid"] == 2070 and payload["sub"] in range(8, 15):
         return render_naming_curved_tab(orig_im, payload)
+    if payload["fid"] == 790 and payload["sub"] in (12, 13, 14):
+        return render_gradient_pill_button(orig_im, payload, 3, 3, 2, 2, start_size=14)
+    if key == (791, 8):
+        return render_gradient_pill_button(orig_im, payload, 4, 4, 3, 3, start_size=15)
+    if key == (1482, 22):
+        return render_gradient_pill_button(orig_im, payload, 4, 4, 3, 4, start_size=14, flatten_alpha=True)
     kind = payload.get("kind", "transparent_text")
     if kind in ("button", "tab", "badge", "bar_overlay"):
         return render_button_ui(orig_im, payload)
@@ -1249,6 +1409,7 @@ def render_txdt_entry(
     rev_profiles: list,
     rev_ui_txdt: list,
     rev_fixes: list,
+    t855_templates: Optional[Dict[str, Image.Image]] = None,
 ) -> Image.Image:
     if style == "move":
         new_im = render_move_glow(orig_im, payload)
@@ -1276,7 +1437,10 @@ def render_txdt_entry(
             rev_chars.append((f"eye {fid} {payload}", orig_im.crop((0, 0, 260, 32)), new_im.crop((0, 0, 260, 32))))
     elif style == "ui":
         kind = payload.get("kind", "transparent_text")
-        new_im = render_txdt_ui_entry(orig_im, payload)
+        if fid == 855 and t855_templates is not None:
+            new_im = render_t855_hub_button(t855_templates, payload)
+        else:
+            new_im = render_txdt_ui_entry(orig_im, payload)
         if len(rev_ui_txdt) < 28 and fid in (
             733, 793, 851, 854, 855, 951, 952, 1134, 1359, 1536, 1696,
             2061, 2145, 2168, 2169, 2278, 2383, 2388, 2679, 2691, 2707, 2712, 2715,
@@ -1384,6 +1548,7 @@ def main():
                 f.seek(pb_base + common.PB_DATA_START + order[fid] * common.SECTOR_SIZE)
                 raw = f.read(pb["recs"][fid][6])
                 parsed = gfx_codec.parse_txdt(raw)
+                t855_templates = build_t855_clean_templates(parsed) if fid == 855 else None
                 repl = {}
                 for sub_idx, style, payload in txdt_jobs[fid]:
                     s = parsed["subs"][sub_idx]
@@ -1391,6 +1556,7 @@ def main():
                     repl[sub_idx] = render_txdt_entry(
                         orig_im, fid, sub_idx, style, payload,
                         rev_moves, rev_chars, rev_profiles, rev_ui_txdt, rev_fixes,
+                        t855_templates=t855_templates,
                     )
                     total_rendered += 1
                 rebuilt = gfx_codec.rebuild_txdt(parsed, repl)
