@@ -282,6 +282,8 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     name14_blob, name14_patches = name14_patch.build_name14_blob()
     font_glyph_rel = common.ELF_FONT_GLYPH_PATCH_VADDR - common.ELF_U16_SEG_VADDR
     font_glyph_blob, font_glyph_tbl_patches, font_glyph_vwf_patches = common.get_elf_font_glyph_patches()
+    scout_bio_rel = common.ELF_SCOUT_BIO_HELPER_VADDR - common.ELF_U16_SEG_VADDR
+    scout_bio_blob, scout_bio_patches = common.get_elf_scout_bio_helper()
     common.check(
         jpfl_code_rel + len(jpfl_blob) <= no_vwf_rel,
         f"JPFL code cave overlaps no-VWF helper: 0x{jpfl_code_rel + len(jpfl_blob):X} > 0x{no_vwf_rel:X}",
@@ -295,8 +297,12 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         f"name14 code cave overlaps font glyph patch: 0x{name14_rel + len(name14_blob):X} > 0x{font_glyph_rel:X}",
     )
     common.check(
-        font_glyph_rel + len(font_glyph_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
-        "font glyph patch overlaps JPFL sprite table",
+        font_glyph_rel + len(font_glyph_blob) <= scout_bio_rel,
+        f"font glyph patch overlaps scout bio helper: 0x{font_glyph_rel + len(font_glyph_blob):X} > 0x{scout_bio_rel:X}",
+    )
+    common.check(
+        scout_bio_rel + len(scout_bio_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
+        "scout bio helper overlaps JPFL sprite table",
     )
     u16_pool.extend(b"\x00" * (jpfl_code_rel - len(u16_pool)))
     u16_pool.extend(jpfl_blob)
@@ -306,6 +312,8 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     u16_pool.extend(name14_blob)
     u16_pool.extend(b"\x00" * (font_glyph_rel - len(u16_pool)))
     u16_pool.extend(font_glyph_blob)
+    u16_pool.extend(b"\x00" * (scout_bio_rel - len(u16_pool)))
+    u16_pool.extend(scout_bio_blob)
     u16_pool.extend(b"\x00" * (jpfl_seg_sz - len(u16_pool)))  # zeros 0x00612000..0x00619FFF table
     common.check(
         len(u16_pool) == jpfl_seg_sz <= common.ELF_U16_SEG_MAX_SIZE,
@@ -352,6 +360,14 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         f"  [ELF-GLYPH] Patched glyphs {len(font_glyph_blob)} B @ 0x{common.ELF_FONT_GLYPH_PATCH_VADDR:08X}, "
         f"{len(font_glyph_tbl_patches)} tbl + {len(font_glyph_vwf_patches)} vwf patches"
     )
+
+    # Apply Scout Menu bio 0.85x scale helper & status y-offset patches
+    for va, orig_w, new_w, label in scout_bio_patches:
+        foff = common.v2f(va)
+        cur_w = struct.unpack_from("<I", elf, foff)[0]
+        common.check(cur_w == orig_w, f"Scout bio hook mismatch @ 0x{va:08X} ({label}): got 0x{cur_w:08X}, expected 0x{orig_w:08X}")
+        struct.pack_into("<I", elf, foff, new_w)
+    print(f"  [ELF-SCOUTBIO] Helper {len(scout_bio_blob)} B @ 0x{common.ELF_SCOUT_BIO_HELPER_VADDR:08X}, {len(scout_bio_patches)} patches applied")
 
     # Patch heap-start references from 0x005BF900 -> ELF_NEW_HEAP_START (0x00640000)
     for foff, orig_w, new_w, label in ELF_HEAP_PATCHES:

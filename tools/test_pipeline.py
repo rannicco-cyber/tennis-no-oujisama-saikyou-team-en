@@ -364,7 +364,21 @@ def _test_font_glyph_codec_and_patches() -> None:
     common.check(comma_bmp != period_bmp, "Patched comma and period bitmaps must differ")
     common.check(any(period_bmp[16 * 10:18 * 10]) and not any(period_bmp[18 * 10:20 * 10]), "Period must sit on rows 16..17")
     common.check(any(comma_bmp[15 * 10:16 * 10]) and any(comma_bmp[19 * 10:20 * 10]), "Comma must span rows 15..19")
-    print("[TEST-PIPE] Font glyph codec & comma/period patches: PASS")
+
+    # Verify Scout bio 0.85x helper layout and jal encoding
+    sb_blob, sb_patches = common.get_elf_scout_bio_helper()
+    common.check(len(sb_blob) == 76 and len(sb_blob) % 4 == 0, f"Unexpected scout bio helper size: {len(sb_blob)}")
+    common.check(
+        common.ELF_FONT_GLYPH_PATCH_VADDR + len(blob) <= common.ELF_SCOUT_BIO_HELPER_VADDR,
+        "Scout bio helper overlaps font glyph patch",
+    )
+    common.check(
+        common.ELF_SCOUT_BIO_HELPER_VADDR + len(sb_blob) <= common.ELF_JPFL_TBL_VADDR,
+        "Scout bio helper overlaps JPFL table",
+    )
+    exp_jal = (3 << 26) | ((common.ELF_SCOUT_BIO_HELPER_VADDR >> 2) & 0x03FFFFFF)
+    common.check(len(sb_patches) == 3 and sb_patches[0][2] == exp_jal, "Scout bio helper jal mismatch")
+    print("[TEST-PIPE] Font glyph codec & comma/period/scout-bio patches: PASS")
 
 
 def main() -> None:

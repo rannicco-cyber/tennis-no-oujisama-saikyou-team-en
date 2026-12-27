@@ -89,6 +89,7 @@ ELF_JPFL_CODE_VADDR = 0x00610000
 ELF_NO_VWF_HELPER_VADDR = 0x00611000
 ELF_NAME14_CODE_VADDR = 0x00611080
 ELF_FONT_GLYPH_PATCH_VADDR = 0x00611400
+ELF_SCOUT_BIO_HELPER_VADDR = 0x00611480
 ELF_JPFL_TBL_VADDR = 0x00612000
 ELF_JPFL_SEG_END_VADDR = 0x0061A000
 NAME14_MAX_CHARS = 14
@@ -246,6 +247,39 @@ def get_elf_font_glyph_patches() -> Tuple[bytes, List[Tuple[int, int, int, str]]
         (VWF_TABLE_VADDR + 3 * 2, bytes([2, 3]), bytes(EN_COMMA_VWF), "comma VWF width 3->4"),
     ]
     return bytes(blob), tbl_patches, vwf_patches
+
+
+def get_elf_scout_bio_helper() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:
+    """Return MIPS R5900 helper at ELF_SCOUT_BIO_HELPER_VADDR scaling Scout bio MyText to 0.85x."""
+    words = [
+        0x27BDFFE0,  # addiu sp, sp, -32
+        0xFFBF0010,  # sd    ra, 16(sp)
+        0xFFB00000,  # sd    s0, 0(sp)
+        0x0080802D,  # daddu s0, a0, zero
+        0x0C0C2EC8,  # jal   0x0030BB20 (SetMaxWidth(bio, 27))
+        0x00000000,  # nop
+        0x3C023F59,  # lui   v0, 0x3F59
+        0x3442999A,  # ori   v0, v0, 0x999A (0.85f)
+        0x3C033F80,  # lui   v1, 0x3F80     (1.0f)
+        0xAE0200D0,  # sw    v0, 0xD0(s0)   (scale.x = 0.85f)
+        0xAE0200D4,  # sw    v0, 0xD4(s0)   (scale.y = 0.85f)
+        0xAE0300D8,  # sw    v1, 0xD8(s0)   (scale.z = 1.0f)
+        0xAE0300DC,  # sw    v1, 0xDC(s0)   (scale.w = 1.0f)
+        0x3C024000,  # lui   v0, 0x4000     (+2.0f)
+        0xAE0200B4,  # sw    v0, 0xB4(s0)   (pos.y = +2.0f)
+        0xDFBF0010,  # ld    ra, 16(sp)
+        0xDFB00000,  # ld    s0, 0(sp)
+        0x03E00008,  # jr    ra
+        0x27BD0020,  # addiu sp, sp, 32
+    ]
+    blob = struct.pack(f"<{len(words)}I", *words)
+    jal_helper = (3 << 26) | ((ELF_SCOUT_BIO_HELPER_VADDR >> 2) & 0x03FFFFFF)
+    patches = [
+        (0x00321F08, 0x0C0C2EC8, jal_helper, "Scout bio scale+pos helper"),
+        (0x00321F0C, 0x24050017, 0x2405001B, "Scout bio max_width 23->27"),
+        (0x00321F84, 0x3C03C250, 0x3C03C260, "Scout status pos.y -52->-56"),
+    ]
+    return blob, patches
 
 
 def get_elf_no_vwf_helper() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:
