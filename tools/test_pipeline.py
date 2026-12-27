@@ -212,8 +212,8 @@ def _test_project_bin_and_gfx_manifest() -> None:
     expected = common.get_expected_gfx_fids()
     n_txdt = sum(1 for k in expected.values() if k == "TXDT")
     n_jpfl = sum(1 for k in expected.values() if k == "JPFL")
-    common.check(len(expected) == 684 and n_txdt == 642 and n_jpfl == 42, f"Unexpected GFX set: {(len(expected), n_txdt, n_jpfl)}")
-    print("[TEST-PIPE] PROJECT.BIN parser & expected GFX set (684): PASS")
+    common.check(len(expected) == 685 and n_txdt == 642 and n_jpfl == 43, f"Unexpected GFX set: {(len(expected), n_txdt, n_jpfl)}")
+    print("[TEST-PIPE] PROJECT.BIN parser & expected GFX set (685): PASS")
 
 
 def _test_ksts_sec1_choices_and_vm_remap() -> None:

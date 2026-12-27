@@ -875,7 +875,7 @@
     "w": 64,
     "h": 64,
     "jp": "1年",
-    "en": "1st Yr",
+    "en": "1st",
     "kind": "transparent_text",
     "note": "white grade label"
   },
@@ -885,7 +885,7 @@
     "w": 64,
     "h": 64,
     "jp": "2年",
-    "en": "2nd Yr",
+    "en": "2nd",
     "kind": "transparent_text",
     "note": "white grade label"
   },
@@ -895,7 +895,7 @@
     "w": 64,
     "h": 64,
     "jp": "3年",
-    "en": "3rd Yr",
+    "en": "3rd",
     "kind": "transparent_text",
     "note": "white grade label"
   },

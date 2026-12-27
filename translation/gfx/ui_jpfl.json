@@ -1690,6 +1690,70 @@
     }
   },
   {
+    "fid": 2162,
+    "sub": 4,
+    "w": 128,
+    "h": 448,
+    "jp": "次へ",
+    "en": "Next",
+    "kind": "strip_overlay",
+    "note": "Bowling Result screen cyan-bordered ○ Next pill at top of vertical RESULT strip",
+    "strip_overlay": {
+      "erases": [
+        {
+          "mode": "solid",
+          "rect": [
+            43,
+            11,
+            69,
+            31
+          ],
+          "rgba": [
+            18,
+            184,
+            252,
+            202
+          ]
+        },
+        {
+          "mode": "col",
+          "rect": [
+            69,
+            11,
+            84,
+            31
+          ],
+          "src_x": 85
+        }
+      ],
+      "labels": [
+        {
+          "text": "$LINE0",
+          "max_w": 48,
+          "max_h": 18,
+          "start_size": 17,
+          "min_size": 13,
+          "align": "left",
+          "x": 44,
+          "cy": 21,
+          "fill": [
+            242,
+            244,
+            252,
+            255
+          ],
+          "stroke_w": 2,
+          "stroke_fill": [
+            2,
+            2,
+            2,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  {
     "fid": 2164,
     "sub": 0,
     "w": 256,
