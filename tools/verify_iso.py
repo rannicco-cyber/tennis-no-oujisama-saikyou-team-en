@@ -506,7 +506,14 @@ def verify_iso(
                     op = gfx_codec.parse_jpfl(odata)
                     ep = gfx_codec.parse_jpfl(edata)
                     common.check(len(ep["subs"]) == len(op["subs"]), f"JPFL fid={efid} n_tex mismatch")
-                    common.check(ep["tail"] == op["tail"], f"JPFL fid={efid} tail modified")
+                    if efid == 790:
+                        expected_tail = bytearray(op["tail"])
+                        t_off = 0x1584C - (len(odata) - len(op["tail"]))
+                        common.check(struct.unpack_from("<f", expected_tail, t_off)[0] == -47.25, "JPFL fid=790 orig School tx mismatch")
+                        struct.pack_into("<f", expected_tail, t_off, -54.0)
+                        common.check(ep["tail"] == bytes(expected_tail), "JPFL fid=790 tail modified outside School tx")
+                    else:
+                        common.check(ep["tail"] == op["tail"], f"JPFL fid={efid} tail modified")
                     for os_sub, es in zip(op["subs"], ep["subs"]):
                         common.check(
                             (es["w"], es["h"], es["psm"]) == (

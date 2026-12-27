@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import sys
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
@@ -174,7 +175,7 @@ def draw_glow_text(
 # ---------------------------------------------------------------------------
 # Style 1: Teal Nameplate (856..908, 2237..2240, 949, 2274)
 # ---------------------------------------------------------------------------
-def render_teal_nameplate(orig_im: Image.Image, text: str) -> Image.Image:
+def render_teal_nameplate(orig_im: Image.Image, text: str, cx_override: Optional[int] = None, max_w_override: Optional[int] = None) -> Image.Image:
     w, h = orig_im.size
     arr = np.asarray(orig_im)
     fill_rgb = sample_fill_color(arr, default=(92, 178, 165))
@@ -183,15 +184,18 @@ def render_teal_nameplate(orig_im: Image.Image, text: str) -> Image.Image:
     bb = vis_bbox(arr)
     # Match vertical center & left/center placement within safe margins
     cy = ((bb[1] + bb[3]) // 2) if bb else (h // 2 - 2)
-    max_w = w - 6
+    max_w = max_w_override if max_w_override is not None else (w - 6)
     max_h = max(14, h - 8)
     font, tbb = fit_font(text, FONT_ARIAL_B, max_w, max_h, start_size=15, min_size=8, stroke_w=2)
     tw = tbb[2] - tbb[0]
     th = tbb[3] - tbb[1]
-    x = max(2, (w - tw) // 2 - tbb[0])
-    # If original name was left-aligned (like 949/2274), keep left margin clean
-    if bb and bb[0] <= 12 and bb[2] < w - 16:
-        x = max(2, bb[0] - tbb[0])
+    if cx_override is not None:
+        x = max(0, min(w - tw, cx_override - tw // 2)) - tbb[0]
+    else:
+        x = max(2, (w - tw) // 2 - tbb[0])
+        # If original name was left-aligned (like 949/2274), keep left margin clean
+        if bb and bb[0] <= 12 and bb[2] < w - 16:
+            x = max(2, bb[0] - tbb[0])
     y = max(1, min(h - th - 2, cy - th // 2 - tbb[1]))
 
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -1465,7 +1469,10 @@ def render_txdt_entry(
         if len(rev_profiles) < 6:
             rev_profiles.append((f"fid={fid}", orig_im, new_im))
     elif style == "teal":
-        new_im = render_teal_nameplate(orig_im, payload)
+        if fid == 949:
+            new_im = render_teal_nameplate(orig_im, payload, cx_override=55, max_w_override=112)
+        else:
+            new_im = render_teal_nameplate(orig_im, payload)
         if fid in (856, 857, 896, 949) and len([x for x in rev_chars if x[0].startswith("teal")]) < 4:
             rev_chars.append((f"teal {fid}[{sub_idx}] {payload}", orig_im, new_im))
     elif style == "school":
@@ -1655,6 +1662,16 @@ def main():
                     common.check(fixed == 2, f"Expected 2 CLUT 0x7F entries in J{fid}[19], got {fixed}")
                     raw_clut_overrides = {19: bytes(c_raw)}
                 rebuilt = gfx_codec.rebuild_jpfl(parsed, repl, raw_clut_overrides=raw_clut_overrides)
+                if fid == 790:
+                    rb = bytearray(rebuilt)
+                    tx_off = 0x1584C + (len(rb) - len(raw))
+                    orig_tx = struct.unpack_from("<f", rb, tx_off)[0]
+                    common.check(
+                        orig_tx == -47.25,
+                        f"Unexpected JPFL_790 School matrix tx @ 0x{tx_off:X}: {orig_tx} != -47.25",
+                    )
+                    struct.pack_into("<f", rb, tx_off, -54.0)
+                    rebuilt = bytes(rb)
                 orig_total_bytes += len(raw)
                 new_total_bytes += len(rebuilt)
                 with open(os.path.join(tmp_dir, f"JPFL_{fid}.bin"), "wb") as out_f:

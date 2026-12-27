@@ -263,20 +263,13 @@ def get_elf_scout_bio_helper() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:
         0xDFB00000,  # ld    s0, 0(sp)
         0x03E00008,  # jr    ra
         0x27BD0020,  # addiu sp, sp, 32
-        # +76 (0x006114CC): shift Scout School sprite child CNode left by -8.0f
-        0x3C02C100,  # lui   v0, 0xC100     (-8.0f)
-        0xAC8200B0,  # sw    v0, 0xB0(a0)   (child_node->pos.x = -8.0f)
-        0x03E00008,  # jr    ra
-        0x0080102D,  # daddu v0, a0, zero   (return child_node, matching 0x003003F0)
     ]
     blob = struct.pack(f"<{len(words)}I", *words)
     jal_helper = (3 << 26) | ((ELF_SCOUT_BIO_HELPER_VADDR >> 2) & 0x03FFFFFF)
-    jal_school = (3 << 26) | (((ELF_SCOUT_BIO_HELPER_VADDR + 76) >> 2) & 0x03FFFFFF)
     patches = [
         (0x00321F08, 0x0C0C2EC8, jal_helper, "Scout bio scale+pos helper"),
         (0x00321F0C, 0x24050017, 0x2405001B, "Scout bio max_width 23->27"),
         (0x00321F84, 0x3C03C250, 0x3C03C260, "Scout status pos.y -52->-56"),
-        (0x00322A98, 0x0C0C00FC, jal_school, "Scout school sprite pos.x -8.0f"),
     ]
     return blob, patches
 
