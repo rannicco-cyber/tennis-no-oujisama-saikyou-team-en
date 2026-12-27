@@ -137,6 +137,9 @@ def verify_iso(
     name14_blob, name14_patches = name14_patch.build_name14_blob()
     name14_foff = ph1[1] + (common.ELF_NAME14_CODE_VADDR - common.ELF_U16_SEG_VADDR)
     common.check(en_elf[name14_foff:name14_foff + len(name14_blob)] == name14_blob, "name14 code cave mismatch!")
+    font_glyph_blob, font_glyph_tbl_patches, font_glyph_vwf_patches = common.get_elf_font_glyph_patches()
+    font_glyph_foff = ph1[1] + (common.ELF_FONT_GLYPH_PATCH_VADDR - common.ELF_U16_SEG_VADDR)
+    common.check(en_elf[font_glyph_foff:font_glyph_foff + len(font_glyph_blob)] == font_glyph_blob, "Patched font glyph blob mismatch!")
     jpfl_tbl_foff = ph1[1] + (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR)
     common.check(en_elf[jpfl_tbl_foff:jpfl_tbl_foff + 0x8000] == b"\x00" * 0x8000, "JPFL60 table not zero-init!")
     for va, _, exp_w, label in jpfl_patches:
@@ -148,6 +151,13 @@ def verify_iso(
     for va, _, exp_w, label in name14_patches:
         got_w = struct.unpack_from("<I", en_elf, common.v2f(va))[0]
         common.check(got_w == exp_w, f"name14 hook mismatch @ 0x{va:08X} ({label}): got 0x{got_w:08X}, expected 0x{exp_w:08X}")
+    for va, _, exp_u32, label in font_glyph_tbl_patches:
+        got_u32 = struct.unpack_from("<I", en_elf, common.v2f(va))[0]
+        common.check(got_u32 == exp_u32, f"Font glyph table mismatch @ 0x{va:08X} ({label}): got 0x{got_u32:08X}, expected 0x{exp_u32:08X}")
+    for va, _, exp_b, label in font_glyph_vwf_patches:
+        foff = common.v2f(va)
+        got_b = en_elf[foff:foff + len(exp_b)]
+        common.check(got_b == exp_b, f"Font glyph VWF mismatch @ 0x{va:08X} ({label}): got {got_b.hex()}, expected {exp_b.hex()}")
     e_shoff = struct.unpack_from("<I", en_elf, 0x20)[0]
     sh5_addr, sh5_off, sh5_sz = struct.unpack_from("<III", en_elf, e_shoff + 5 * 40 + 12)
     common.check((sh5_addr, sh5_off, sh5_sz) == (common.ELF_U16_SEG_VADDR, ph1[1], ph1[4]), "SH[5] mismatch")

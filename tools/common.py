@@ -88,9 +88,164 @@ ELF_NEW_HEAP_START = 0x00640000
 ELF_JPFL_CODE_VADDR = 0x00610000
 ELF_NO_VWF_HELPER_VADDR = 0x00611000
 ELF_NAME14_CODE_VADDR = 0x00611080
+ELF_FONT_GLYPH_PATCH_VADDR = 0x00611400
 ELF_JPFL_TBL_VADDR = 0x00612000
 ELF_JPFL_SEG_END_VADDR = 0x0061A000
 NAME14_MAX_CHARS = 14
+
+# Embedded 20x20 4bpp RLE-compressed font table & data base in SLPM_656.80
+FONT_GLYPH_TBL_VADDR = 0x0041CCC4
+FONT_GLYPH_DATA_VADDR = 0x00420604
+EN_COMMA_VWF = (2, 4)
+
+
+def _rows_to_font_bmp(rows: List[str]) -> bytes:
+    """Convert 20 rows of 20 hex-or-'.' characters to 200-byte 4bpp LE-nibble glyph bitmap."""
+    check(len(rows) == 20, f"Expected 20 glyph rows, got {len(rows)}", ValueError)
+    out = bytearray(200)
+    for y, row in enumerate(rows):
+        check(len(row) == 20, f"Row {y} length {len(row)} != 20", ValueError)
+        for bx in range(10):
+            c_lo = row[bx * 2]
+            c_hi = row[bx * 2 + 1]
+            lo = 0 if c_lo == "." else int(c_lo, 16)
+            hi = 0 if c_hi == "." else int(c_hi, 16)
+            out[y * 10 + bx] = (hi << 4) | lo
+    return bytes(out)
+
+
+def decode_font_glyph(raw: bytes) -> bytes:
+    """Decode a SLPM_656.80 compressed 20x20 4bpp glyph (matches 0x0030A5C0)."""
+    check(len(raw) >= 1, "Empty compressed glyph data", ValueError)
+    n_mask = raw[0]
+    check(1 + n_mask <= len(raw), "Truncated glyph bitmask", ValueError)
+    mask = raw[1:1 + n_mask]
+    cmd = raw[1 + n_mask:]
+    ci = mi = bit = 0
+    rem = [0] * 10
+    val = [0] * 10
+    out = bytearray(200)
+    oi = 0
+    for _y in range(20):
+        for x in range(10):
+            if rem[x] > 0:
+                out[oi] = val[x]
+                rem[x] -= 1
+            else:
+                b = (mask[mi] >> (7 - bit)) & 1 if mi < len(mask) else 0
+                bit += 1
+                if bit == 8:
+                    bit = 0
+                    mi += 1
+                if b:
+                    check(ci + 2 <= len(cmd), "Truncated glyph rect command", ValueError)
+                    wh = cmd[ci]
+                    v = cmd[ci + 1]
+                    ci += 2
+                    w = (wh >> 4) or 16
+                    h = (wh & 0xF) or 16
+                    check(x + w <= 10, f"Glyph rect width overflow at x={x}, w={w}", ValueError)
+                    for dx in range(w):
+                        rem[x + dx] = h
+                        val[x + dx] = v
+                    out[oi] = val[x]
+                    rem[x] -= 1
+                else:
+                    check(ci + 1 <= len(cmd), "Truncated glyph literal command", ValueError)
+                    out[oi] = cmd[ci]
+                    ci += 1
+            oi += 1
+    check(ci == len(cmd), f"Trailing glyph command bytes: used {ci} of {len(cmd)}", ValueError)
+    return bytes(out)
+
+
+def encode_font_glyph(bmp: bytes) -> bytes:
+    """Encode a 200-byte 20x20 4bpp glyph into SLPM_656.80 format (0x0030A5C0)."""
+    check(len(bmp) == 200, f"Expected 200-byte glyph bitmap, got {len(bmp)}", ValueError)
+    rem = [0] * 10
+    val = [0] * 10
+    bits: List[int] = []
+    cmd = bytearray()
+    for y in range(20):
+        for x in range(10):
+            if rem[x] > 0:
+                rem[x] -= 1
+                continue
+            v = bmp[y * 10 + x]
+            max_w = 0
+            while x + max_w < 10 and rem[x + max_w] == 0 and bmp[y * 10 + x + max_w] == v:
+                max_w += 1
+            best_area = 1
+            best_w = 1
+            best_h = 1
+            h_limit = min(16, 20 - y)
+            for w in range(1, max_w + 1):
+                h = 1
+                while h < h_limit and all(bmp[(y + h) * 10 + x + dx] == v for dx in range(w)):
+                    h += 1
+                area = w * h
+                if area > best_area:
+                    best_area = area
+                    best_w = w
+                    best_h = h
+            if best_area >= 3 or best_h >= 2 or (best_w >= 3):
+                bits.append(1)
+                cmd.append(((best_w & 0xF) << 4) | (best_h & 0xF))
+                cmd.append(v)
+                for dx in range(best_w):
+                    rem[x + dx] = best_h
+                    val[x + dx] = v
+                rem[x] -= 1
+            else:
+                bits.append(0)
+                cmd.append(v)
+    n_mask = (len(bits) + 7) // 8
+    mask = bytearray(n_mask)
+    for i, b in enumerate(bits):
+        if b:
+            mask[i >> 3] |= 1 << (7 - (i & 7))
+    encoded = bytes([n_mask]) + bytes(mask) + bytes(cmd)
+    check(decode_font_glyph(encoded) == bmp, "Font glyph encode/decode round-trip failed", ValueError)
+    return encoded
+
+
+def get_elf_font_glyph_patches() -> Tuple[bytes, List[Tuple[int, int, int, str]], List[Tuple[int, bytes, bytes, str]]]:
+    """Return patched comma/period glyph blob for ELF_FONT_GLYPH_PATCH_VADDR, offset-table patches, and VWF patches."""
+    empty_row = "...................."
+    comma_rows = [empty_row] * 15 + [
+        "...FF4..............",  # row 15
+        "...FF5..............",  # row 16
+        "....E7..............",  # row 17
+        "...9E2..............",  # row 18
+        "..7B................",  # row 19
+    ]
+    period_rows = [empty_row] * 16 + [
+        "..FF5...............",  # row 16
+        "..FF5...............",  # row 17
+        empty_row,               # row 18
+        empty_row,               # row 19
+    ]
+    comma_enc = encode_font_glyph(_rows_to_font_bmp(comma_rows))
+    period_enc = encode_font_glyph(_rows_to_font_bmp(period_rows))
+
+    blob = bytearray()
+    comma_va = ELF_FONT_GLYPH_PATCH_VADDR + len(blob)
+    blob.extend(comma_enc)
+    while len(blob) % 4 != 0:
+        blob.append(0)
+    period_va = ELF_FONT_GLYPH_PATCH_VADDR + len(blob)
+    blob.extend(period_enc)
+    while len(blob) % 4 != 0:
+        blob.append(0)
+
+    tbl_patches = [
+        (FONT_GLYPH_TBL_VADDR + 3 * 4, 0x00000042, comma_va - FONT_GLYPH_DATA_VADDR, "glyph 3 (,) offset"),
+        (FONT_GLYPH_TBL_VADDR + 4 * 4, 0x00000053, period_va - FONT_GLYPH_DATA_VADDR, "glyph 4 (.) offset"),
+    ]
+    vwf_patches = [
+        (VWF_TABLE_VADDR + 3 * 2, bytes([2, 3]), bytes(EN_COMMA_VWF), "comma VWF width 3->4"),
+    ]
+    return bytes(blob), tbl_patches, vwf_patches
 
 
 def get_elf_no_vwf_helper() -> Tuple[bytes, List[Tuple[int, int, int, str]]]:

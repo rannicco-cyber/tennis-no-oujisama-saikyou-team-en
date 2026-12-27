@@ -320,11 +320,59 @@ def _test_ksts_sec1_choices_and_vm_remap() -> None:
     print("[TEST-PIPE] KSTS sec[1] choices & VM/sec[6] remapping: PASS")
 
 
+def _test_font_glyph_codec_and_patches() -> None:
+    # Build synthetic 20x20 4bpp test bitmap covering literals, horizontal/vertical runs, and full 10x16 rects
+    bmp = bytearray(200)
+    for y in range(2, 6):
+        for x in range(1, 5):
+            bmp[y * 10 + x] = 0xAF
+    bmp[19 * 10 + 9] = 0x5C
+    bmp_b = bytes(bmp)
+    enc = common.encode_font_glyph(bmp_b)
+    common.check(common.decode_font_glyph(enc) == bmp_b, "Synthetic font glyph round-trip failed")
+
+    # Verify patched comma/period blob, offsets, and PH[1] bounds
+    blob, tbl_patches, vwf_patches = common.get_elf_font_glyph_patches()
+    common.check(len(blob) > 0 and len(blob) % 4 == 0, f"Unexpected font glyph blob size: {len(blob)}")
+    common.check(
+        common.ELF_NAME14_CODE_VADDR < common.ELF_FONT_GLYPH_PATCH_VADDR,
+        "ELF_FONT_GLYPH_PATCH_VADDR must follow ELF_NAME14_CODE_VADDR",
+    )
+    common.check(
+        common.ELF_FONT_GLYPH_PATCH_VADDR + len(blob) <= common.ELF_JPFL_TBL_VADDR,
+        "Font glyph blob overflows into JPFL table",
+    )
+    common.check(len(tbl_patches) == 2 and len(vwf_patches) == 1, "Unexpected font glyph patch counts")
+    for va, orig_u32, new_u32, label in tbl_patches:
+        target_va = common.FONT_GLYPH_DATA_VADDR + new_u32
+        off = target_va - common.ELF_FONT_GLYPH_PATCH_VADDR
+        common.check(0 <= off < len(blob), f"Patch {label} target out of blob bounds: 0x{target_va:08X}")
+        common.check(new_u32 != orig_u32, f"Patch {label} is a no-op")
+    # Check the comma/period segments decode cleanly (accounting for 4-byte alignment padding)
+    def _decode_padded(seg: bytes) -> bytes:
+        for pad in range(4):
+            try:
+                return common.decode_font_glyph(seg[:len(seg) - pad])
+            except ValueError:
+                continue
+        raise AssertionError("Could not decode font glyph blob segment")
+
+    comma_off = (common.FONT_GLYPH_DATA_VADDR + tbl_patches[0][2]) - common.ELF_FONT_GLYPH_PATCH_VADDR
+    period_off = (common.FONT_GLYPH_DATA_VADDR + tbl_patches[1][2]) - common.ELF_FONT_GLYPH_PATCH_VADDR
+    comma_bmp = _decode_padded(blob[comma_off:period_off])
+    period_bmp = _decode_padded(blob[period_off:])
+    common.check(comma_bmp != period_bmp, "Patched comma and period bitmaps must differ")
+    common.check(any(period_bmp[16 * 10:18 * 10]) and not any(period_bmp[18 * 10:20 * 10]), "Period must sit on rows 16..17")
+    common.check(any(comma_bmp[15 * 10:16 * 10]) and any(comma_bmp[19 * 10:20 * 10]), "Comma must span rows 15..19")
+    print("[TEST-PIPE] Font glyph codec & comma/period patches: PASS")
+
+
 def main() -> None:
     _test_elf_relocation()
     _test_ksts_heuristic_and_rebuild()
     _test_ksts_sec1_choices_and_vm_remap()
     _test_project_bin_and_gfx_manifest()
+    _test_font_glyph_codec_and_patches()
     print("[TEST-PIPE] ALL SYNTHETIC PIPELINE TESTS PASSED!")
 
 
