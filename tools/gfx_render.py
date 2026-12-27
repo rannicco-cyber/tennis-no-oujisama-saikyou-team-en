@@ -862,18 +862,36 @@ def render_t2145_circle_badge(orig_im: Image.Image, entry: dict) -> Image.Image:
 
 
 def render_t951_school_label(orig_im: Image.Image, entry: dict) -> Image.Image:
-    """Render Scout Menu school label centered inside x=0..43, y=0..20 to fit the purple column box."""
+    """Render Scout Menu school label enlarged across x=0..52, y=0..20 to fill the shifted purple box."""
     w, h = orig_im.size
     text = entry["en"]
-    font, tbb = fit_font(text, FONT_COND, max_w=43, max_h=18, start_size=15, min_size=8, stroke_w=0)
+    max_w, max_h = 52, 18
+    cx, cy = 26, 10
+    font, tbb = fit_font(text, FONT_BOLD, max_w=max_w, max_h=max_h, start_size=15, min_size=12, stroke_w=0)
     tw = tbb[2] - tbb[0]
     th = tbb[3] - tbb[1]
-    x = max(0, 21 - tw // 2) - tbb[0]
-    y = max(0, 10 - th // 2) - tbb[1]
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(out)
-    d.text((x + 1, y + 1), text, font=font, fill=(0, 0, 0, 175))
-    d.text((x, y), text, font=font, fill=(255, 255, 255, 255))
+    if tw <= max_w:
+        x = max(0, cx - tw // 2) - tbb[0]
+        y = max(0, cy - th // 2) - tbb[1]
+        d = ImageDraw.Draw(out)
+        d.text((x + 1, y + 1), text, font=font, fill=(0, 0, 0, 175))
+        d.text((x, y), text, font=font, fill=(255, 255, 255, 255))
+    else:
+        # Keep crisp full height for long names by gently condensing horizontally to max_w
+        f_big = ImageFont.truetype(FONT_BOLD, 13)
+        bb = f_big.getbbox(text)
+        sw, sh = (bb[2] - bb[0]) + 4, (bb[3] - bb[1]) + 4
+        strip = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(strip)
+        sd.text((1 - bb[0] + 1, 1 - bb[1] + 1), text, font=f_big, fill=(0, 0, 0, 175))
+        sd.text((1 - bb[0], 1 - bb[1]), text, font=f_big, fill=(255, 255, 255, 255))
+        tight = strip.getbbox()
+        if tight:
+            strip = strip.crop(tight)
+        target_h = min(max_h, strip.height)
+        cond = strip.resize((max_w, target_h), Image.LANCZOS)
+        out.alpha_composite(cond, (max(0, cx - cond.width // 2), max(0, cy - cond.height // 2)))
     return out
 
 

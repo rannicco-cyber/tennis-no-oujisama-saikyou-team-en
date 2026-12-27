@@ -369,9 +369,9 @@ def _test_font_glyph_codec_and_patches() -> None:
     common.check(max(comma_rows) >= max(period_rows) + 2, f"Comma must descend >=2 rows below period: {comma_rows} vs {period_rows}")
     common.check(fdict["-"]["new_vwf"][1] <= 10, f"Expected narrow hyphen <= 10px, got {fdict['-']['new_vwf']}")
 
-    # Verify Scout bio 0.85x helper layout and jal encoding
+    # Verify Scout bio 0.85x + School X-shift helper layout and jal encoding
     sb_blob, sb_patches = common.get_elf_scout_bio_helper()
-    common.check(len(sb_blob) == 76 and len(sb_blob) % 4 == 0, f"Unexpected scout bio helper size: {len(sb_blob)}")
+    common.check(len(sb_blob) == 92 and len(sb_blob) % 4 == 0, f"Unexpected scout bio helper size: {len(sb_blob)}")
     common.check(
         common.ELF_NAME14_CODE_VADDR < common.ELF_SCOUT_BIO_HELPER_VADDR,
         "Scout bio helper must follow ELF_NAME14_CODE_VADDR",
@@ -381,7 +381,11 @@ def _test_font_glyph_codec_and_patches() -> None:
         "Scout bio helper overlaps JPFL table",
     )
     exp_jal = (3 << 26) | ((common.ELF_SCOUT_BIO_HELPER_VADDR >> 2) & 0x03FFFFFF)
-    common.check(len(sb_patches) == 3 and sb_patches[0][2] == exp_jal, "Scout bio helper jal mismatch")
+    exp_jal_school = (3 << 26) | (((common.ELF_SCOUT_BIO_HELPER_VADDR + 76) >> 2) & 0x03FFFFFF)
+    common.check(
+        len(sb_patches) == 4 and sb_patches[0][2] == exp_jal and sb_patches[3][2] == exp_jal_school,
+        "Scout bio/school helper jal mismatch",
+    )
     print("[TEST-PIPE] Font glyph codec & 94-glyph ASCII/scout-bio patches: PASS")
 
 
