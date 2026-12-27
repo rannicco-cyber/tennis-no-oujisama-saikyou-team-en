@@ -271,6 +271,7 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     u16_end_off = len(u16_pool)
     jpfl_code_rel = common.ELF_JPFL_CODE_VADDR - common.ELF_U16_SEG_VADDR
     jpfl_seg_sz = common.ELF_JPFL_SEG_END_VADDR - common.ELF_U16_SEG_VADDR
+    ph1_total_sz = common.ELF_PH1_END_VADDR - common.ELF_U16_SEG_VADDR
     common.check(
         u16_end_off <= jpfl_code_rel,
         f"u16 pool overlaps JPFL code cave: 0x{u16_end_off:X} > 0x{jpfl_code_rel:X}",
@@ -280,10 +281,10 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     no_vwf_blob, no_vwf_patches = common.get_elf_no_vwf_helper()
     name14_rel = common.ELF_NAME14_CODE_VADDR - common.ELF_U16_SEG_VADDR
     name14_blob, name14_patches = name14_patch.build_name14_blob()
-    font_glyph_rel = common.ELF_FONT_GLYPH_PATCH_VADDR - common.ELF_U16_SEG_VADDR
-    font_glyph_blob, font_glyph_tbl_patches, font_glyph_vwf_patches = common.get_elf_font_glyph_patches()
     scout_bio_rel = common.ELF_SCOUT_BIO_HELPER_VADDR - common.ELF_U16_SEG_VADDR
     scout_bio_blob, scout_bio_patches = common.get_elf_scout_bio_helper()
+    font_glyph_rel = common.ELF_FONT_GLYPH_PATCH_VADDR - common.ELF_U16_SEG_VADDR
+    font_glyph_blob, font_glyph_tbl_patches, font_glyph_vwf_patches = common.get_elf_font_glyph_patches()
     common.check(
         jpfl_code_rel + len(jpfl_blob) <= no_vwf_rel,
         f"JPFL code cave overlaps no-VWF helper: 0x{jpfl_code_rel + len(jpfl_blob):X} > 0x{no_vwf_rel:X}",
@@ -293,16 +294,20 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
         f"no-VWF helper overlaps name14 code cave: 0x{no_vwf_rel + len(no_vwf_blob):X} > 0x{name14_rel:X}",
     )
     common.check(
-        name14_rel + len(name14_blob) <= font_glyph_rel,
-        f"name14 code cave overlaps font glyph patch: 0x{name14_rel + len(name14_blob):X} > 0x{font_glyph_rel:X}",
-    )
-    common.check(
-        font_glyph_rel + len(font_glyph_blob) <= scout_bio_rel,
-        f"font glyph patch overlaps scout bio helper: 0x{font_glyph_rel + len(font_glyph_blob):X} > 0x{scout_bio_rel:X}",
+        name14_rel + len(name14_blob) <= scout_bio_rel,
+        f"name14 code cave overlaps scout bio helper: 0x{name14_rel + len(name14_blob):X} > 0x{scout_bio_rel:X}",
     )
     common.check(
         scout_bio_rel + len(scout_bio_blob) <= (common.ELF_JPFL_TBL_VADDR - common.ELF_U16_SEG_VADDR),
         "scout bio helper overlaps JPFL sprite table",
+    )
+    common.check(
+        jpfl_seg_sz <= font_glyph_rel,
+        f"font glyph patch overlaps JPFL sprite table: 0x{font_glyph_rel:X} < 0x{jpfl_seg_sz:X}",
+    )
+    common.check(
+        font_glyph_rel + len(font_glyph_blob) <= ph1_total_sz,
+        f"font glyph patch overflows PH[1]: 0x{font_glyph_rel + len(font_glyph_blob):X} > 0x{ph1_total_sz:X}",
     )
     u16_pool.extend(b"\x00" * (jpfl_code_rel - len(u16_pool)))
     u16_pool.extend(jpfl_blob)
@@ -310,14 +315,15 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
     u16_pool.extend(no_vwf_blob)
     u16_pool.extend(b"\x00" * (name14_rel - len(u16_pool)))
     u16_pool.extend(name14_blob)
-    u16_pool.extend(b"\x00" * (font_glyph_rel - len(u16_pool)))
-    u16_pool.extend(font_glyph_blob)
     u16_pool.extend(b"\x00" * (scout_bio_rel - len(u16_pool)))
     u16_pool.extend(scout_bio_blob)
     u16_pool.extend(b"\x00" * (jpfl_seg_sz - len(u16_pool)))  # zeros 0x00612000..0x00619FFF table
+    u16_pool.extend(b"\x00" * (font_glyph_rel - len(u16_pool)))
+    u16_pool.extend(font_glyph_blob)
+    u16_pool.extend(b"\x00" * (ph1_total_sz - len(u16_pool)))
     common.check(
-        len(u16_pool) == jpfl_seg_sz <= common.ELF_U16_SEG_MAX_SIZE,
-        f"PH[1] segment size invalid: {len(u16_pool)} (expected {jpfl_seg_sz}, max {common.ELF_U16_SEG_MAX_SIZE})",
+        len(u16_pool) == ph1_total_sz <= common.ELF_U16_SEG_MAX_SIZE,
+        f"PH[1] segment size invalid: {len(u16_pool)} (expected {ph1_total_sz}, max {common.ELF_U16_SEG_MAX_SIZE})",
     )
     elf.extend(u16_pool)
 

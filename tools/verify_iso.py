@@ -124,7 +124,7 @@ def verify_iso(
     ph1 = struct.unpack_from("<IIIIIIII", en_elf, 0x54)
     common.check(ph1[0] == 1 and ph1[2] == common.ELF_U16_SEG_VADDR and ph1[3] == common.ELF_U16_SEG_VADDR, f"PH[1] type/addr mismatch: {ph1}")
     common.check(
-        ph1[4] == ph1[5] and ph1[4] == (common.ELF_JPFL_SEG_END_VADDR - common.ELF_U16_SEG_VADDR) and ph1[6] == 7 and ph1[7] == 0x80,
+        ph1[4] == ph1[5] and ph1[4] == (common.ELF_PH1_END_VADDR - common.ELF_U16_SEG_VADDR) and ph1[6] == 7 and ph1[7] == 0x80,
         f"PH[1] size/flags/align mismatch: {ph1}",
     )
     common.check(ph1[1] + ph1[4] == len(en_elf), "PH[1] segment does not match ELF EOF")

@@ -331,46 +331,50 @@ def _test_font_glyph_codec_and_patches() -> None:
     enc = common.encode_font_glyph(bmp_b)
     common.check(common.decode_font_glyph(enc) == bmp_b, "Synthetic font glyph round-trip failed")
 
-    # Verify patched comma/period blob, offsets, and PH[1] bounds
+    # Verify 94-glyph ASCII font block, table/VWF patches, and PH[1] bounds
     blob, tbl_patches, vwf_patches = common.get_elf_font_glyph_patches()
     common.check(len(blob) > 0 and len(blob) % 4 == 0, f"Unexpected font glyph blob size: {len(blob)}")
     common.check(
-        common.ELF_NAME14_CODE_VADDR < common.ELF_FONT_GLYPH_PATCH_VADDR,
-        "ELF_FONT_GLYPH_PATCH_VADDR must follow ELF_NAME14_CODE_VADDR",
+        common.ELF_JPFL_SEG_END_VADDR <= common.ELF_FONT_GLYPH_PATCH_VADDR,
+        "ELF_FONT_GLYPH_PATCH_VADDR must follow ELF_JPFL_SEG_END_VADDR",
     )
     common.check(
-        common.ELF_FONT_GLYPH_PATCH_VADDR + len(blob) <= common.ELF_JPFL_TBL_VADDR,
-        "Font glyph blob overflows into JPFL table",
+        common.ELF_FONT_GLYPH_PATCH_VADDR + len(blob) <= common.ELF_PH1_END_VADDR,
+        "Font glyph blob overflows ELF_PH1_END_VADDR",
     )
-    common.check(len(tbl_patches) == 2 and len(vwf_patches) == 1, "Unexpected font glyph patch counts")
-    for va, orig_u32, new_u32, label in tbl_patches:
+    common.check(len(tbl_patches) == 94 and len(vwf_patches) == 94, f"Expected 94 glyph patches, got {len(tbl_patches)}/{len(vwf_patches)}")
+    by_label_tbl = {}
+    by_label_vwf = {}
+    for (va, orig_u32, new_u32, label), (v_va, orig_v, new_v, v_label) in zip(tbl_patches, vwf_patches):
         target_va = common.FONT_GLYPH_DATA_VADDR + new_u32
         off = target_va - common.ELF_FONT_GLYPH_PATCH_VADDR
         common.check(0 <= off < len(blob), f"Patch {label} target out of blob bounds: 0x{target_va:08X}")
         common.check(new_u32 != orig_u32, f"Patch {label} is a no-op")
-    # Check the comma/period segments decode cleanly (accounting for 4-byte alignment padding)
-    def _decode_padded(seg: bytes) -> bytes:
-        for pad in range(4):
-            try:
-                return common.decode_font_glyph(seg[:len(seg) - pad])
-            except ValueError:
-                continue
-        raise AssertionError("Could not decode font glyph blob segment")
+        common.check(len(orig_v) == 2 and len(new_v) == 2 and new_v[1] >= 1, f"Bad VWF for {v_label}")
+        by_label_tbl[label] = off
+        by_label_vwf[v_label] = tuple(new_v)
 
-    comma_off = (common.FONT_GLYPH_DATA_VADDR + tbl_patches[0][2]) - common.ELF_FONT_GLYPH_PATCH_VADDR
-    period_off = (common.FONT_GLYPH_DATA_VADDR + tbl_patches[1][2]) - common.ELF_FONT_GLYPH_PATCH_VADDR
-    comma_bmp = _decode_padded(blob[comma_off:period_off])
-    period_bmp = _decode_padded(blob[period_off:])
+    # Verify all 94 glyphs decode cleanly, comma != period, and hyphen is narrow (<= 10 px)
+    import json
+    with open(common.EN_FONT_GLYPHS_PATH, "r", encoding="utf-8") as f:
+        fdict = {r["char"]: r for r in json.load(f)["glyphs"]}
+    common.check(len(fdict) == 94, f"Expected 94 entries in {common.EN_FONT_GLYPHS_PATH}")
+    for ch, rec in fdict.items():
+        common.check(len(common.decode_font_glyph(bytes.fromhex(rec["enc_hex"]))) == 200, f"Decode failed for {ch!r}")
+    comma_bmp = common.decode_font_glyph(bytes.fromhex(fdict[","]["enc_hex"]))
+    period_bmp = common.decode_font_glyph(bytes.fromhex(fdict["."]["enc_hex"]))
     common.check(comma_bmp != period_bmp, "Patched comma and period bitmaps must differ")
-    common.check(any(period_bmp[16 * 10:18 * 10]) and not any(period_bmp[18 * 10:20 * 10]), "Period must sit on rows 16..17")
-    common.check(any(comma_bmp[15 * 10:16 * 10]) and any(comma_bmp[19 * 10:20 * 10]), "Comma must span rows 15..19")
+    comma_rows = [y for y in range(20) if any(comma_bmp[y * 10:(y + 1) * 10])]
+    period_rows = [y for y in range(20) if any(period_bmp[y * 10:(y + 1) * 10])]
+    common.check(max(comma_rows) >= max(period_rows) + 2, f"Comma must descend >=2 rows below period: {comma_rows} vs {period_rows}")
+    common.check(fdict["-"]["new_vwf"][1] <= 10, f"Expected narrow hyphen <= 10px, got {fdict['-']['new_vwf']}")
 
     # Verify Scout bio 0.85x helper layout and jal encoding
     sb_blob, sb_patches = common.get_elf_scout_bio_helper()
     common.check(len(sb_blob) == 76 and len(sb_blob) % 4 == 0, f"Unexpected scout bio helper size: {len(sb_blob)}")
     common.check(
-        common.ELF_FONT_GLYPH_PATCH_VADDR + len(blob) <= common.ELF_SCOUT_BIO_HELPER_VADDR,
-        "Scout bio helper overlaps font glyph patch",
+        common.ELF_NAME14_CODE_VADDR < common.ELF_SCOUT_BIO_HELPER_VADDR,
+        "Scout bio helper must follow ELF_NAME14_CODE_VADDR",
     )
     common.check(
         common.ELF_SCOUT_BIO_HELPER_VADDR + len(sb_blob) <= common.ELF_JPFL_TBL_VADDR,
@@ -378,7 +382,7 @@ def _test_font_glyph_codec_and_patches() -> None:
     )
     exp_jal = (3 << 26) | ((common.ELF_SCOUT_BIO_HELPER_VADDR >> 2) & 0x03FFFFFF)
     common.check(len(sb_patches) == 3 and sb_patches[0][2] == exp_jal, "Scout bio helper jal mismatch")
-    print("[TEST-PIPE] Font glyph codec & comma/period/scout-bio patches: PASS")
+    print("[TEST-PIPE] Font glyph codec & 94-glyph ASCII/scout-bio patches: PASS")
 
 
 def main() -> None:

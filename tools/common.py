@@ -88,16 +88,17 @@ ELF_NEW_HEAP_START = 0x00640000
 ELF_JPFL_CODE_VADDR = 0x00610000
 ELF_NO_VWF_HELPER_VADDR = 0x00611000
 ELF_NAME14_CODE_VADDR = 0x00611080
-ELF_FONT_GLYPH_PATCH_VADDR = 0x00611400
 ELF_SCOUT_BIO_HELPER_VADDR = 0x00611480
 ELF_JPFL_TBL_VADDR = 0x00612000
 ELF_JPFL_SEG_END_VADDR = 0x0061A000
+ELF_FONT_GLYPH_PATCH_VADDR = 0x0061A000
+ELF_PH1_END_VADDR = 0x0061C000
 NAME14_MAX_CHARS = 14
 
 # Embedded 20x20 4bpp RLE-compressed font table & data base in SLPM_656.80
 FONT_GLYPH_TBL_VADDR = 0x0041CCC4
 FONT_GLYPH_DATA_VADDR = 0x00420604
-EN_COMMA_VWF = (2, 4)
+EN_FONT_GLYPHS_PATH = os.path.join(TRANS_DIR, "en_font_glyphs.json")
 
 
 def _rows_to_font_bmp(rows: List[str]) -> bytes:
@@ -211,41 +212,32 @@ def encode_font_glyph(bmp: bytes) -> bytes:
 
 
 def get_elf_font_glyph_patches() -> Tuple[bytes, List[Tuple[int, int, int, str]], List[Tuple[int, bytes, bytes, str]]]:
-    """Return patched comma/period glyph blob for ELF_FONT_GLYPH_PATCH_VADDR, offset-table patches, and VWF patches."""
-    empty_row = "...................."
-    comma_rows = [empty_row] * 15 + [
-        "...FF4..............",  # row 15
-        "...FF5..............",  # row 16
-        "....E7..............",  # row 17
-        "...9E2..............",  # row 18
-        "..7B................",  # row 19
-    ]
-    period_rows = [empty_row] * 16 + [
-        "..FF5...............",  # row 16
-        "..FF5...............",  # row 17
-        empty_row,               # row 18
-        empty_row,               # row 19
-    ]
-    comma_enc = encode_font_glyph(_rows_to_font_bmp(comma_rows))
-    period_enc = encode_font_glyph(_rows_to_font_bmp(period_rows))
+    """Load pre-rendered 94 ASCII glyphs from EN_FONT_GLYPHS_PATH for ELF_FONT_GLYPH_PATCH_VADDR."""
+    check(os.path.isfile(EN_FONT_GLYPHS_PATH), f"Missing font glyph file: {EN_FONT_GLYPHS_PATH}", FileNotFoundError)
+    with open(EN_FONT_GLYPHS_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    records = data["glyphs"]
+    check(len(records) == 94, f"Expected 94 ASCII glyphs in {EN_FONT_GLYPHS_PATH}, got {len(records)}", ValueError)
 
     blob = bytearray()
-    comma_va = ELF_FONT_GLYPH_PATCH_VADDR + len(blob)
-    blob.extend(comma_enc)
-    while len(blob) % 4 != 0:
-        blob.append(0)
-    period_va = ELF_FONT_GLYPH_PATCH_VADDR + len(blob)
-    blob.extend(period_enc)
-    while len(blob) % 4 != 0:
-        blob.append(0)
+    tbl_patches: List[Tuple[int, int, int, str]] = []
+    vwf_patches: List[Tuple[int, bytes, bytes, str]] = []
+    for rec in records:
+        ch = rec["char"]
+        gid = int(rec["glyph_id"])
+        orig_tbl_off = int(rec["orig_tbl_off"])
+        orig_vwf = bytes(rec["orig_vwf"])
+        new_vwf = bytes(rec["new_vwf"])
+        enc = bytes.fromhex(rec["enc_hex"])
+        glyph_va = ELF_FONT_GLYPH_PATCH_VADDR + len(blob)
+        blob.extend(enc)
+        while len(blob) % 4 != 0:
+            blob.append(0)
+        tbl_patches.append((FONT_GLYPH_TBL_VADDR + gid * 4, orig_tbl_off, glyph_va - FONT_GLYPH_DATA_VADDR, f"glyph {gid} ({ch!r}) offset"))
+        vwf_patches.append((VWF_TABLE_VADDR + gid * 2, orig_vwf, new_vwf, f"glyph {gid} ({ch!r}) VWF"))
 
-    tbl_patches = [
-        (FONT_GLYPH_TBL_VADDR + 3 * 4, 0x00000042, comma_va - FONT_GLYPH_DATA_VADDR, "glyph 3 (,) offset"),
-        (FONT_GLYPH_TBL_VADDR + 4 * 4, 0x00000053, period_va - FONT_GLYPH_DATA_VADDR, "glyph 4 (.) offset"),
-    ]
-    vwf_patches = [
-        (VWF_TABLE_VADDR + 3 * 2, bytes([2, 3]), bytes(EN_COMMA_VWF), "comma VWF width 3->4"),
-    ]
+    budget = ELF_PH1_END_VADDR - ELF_FONT_GLYPH_PATCH_VADDR
+    check(len(blob) <= budget, f"Font glyph blob {len(blob)} B exceeds budget {budget} B", ValueError)
     return bytes(blob), tbl_patches, vwf_patches
 
 

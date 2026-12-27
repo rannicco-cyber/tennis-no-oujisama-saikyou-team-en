@@ -1,0 +1,1324 @@
+{
+  "font": "seguisb.ttf",
+  "base_size": 18,
+  "baseline_y": 16,
+  "gamma": 0.85,
+  "glyphs": [
+    {
+      "char": "!",
+      "glyph_id": 9,
+      "orig_tbl_off": 258,
+      "orig_vwf": [
+        6,
+        8
+      ],
+      "new_vwf": [
+        8,
+        3
+      ],
+      "enc_hex": "02fffe4000630012f6130b400013f5140a12f412f31209220012e5120b64004100"
+    },
+    {
+      "char": "\"",
+      "glyph_id": 40,
+      "orig_tbl_off": 1612,
+      "orig_vwf": [
+        1,
+        6
+      ],
+      "new_vwf": [
+        7,
+        6
+      ],
+      "enc_hex": "02ffc0300073001470143f14f5140630004d0034003100"
+    },
+    {
+      "char": "#",
+      "glyph_id": 83,
+      "orig_tbl_off": 4141,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        4,
+        11
+      ],
+      "enc_hex": "08e1000504004100c0200083001400106f800e3400403fb00b701fd009a00df106e041ff032d0040f549e9441c0000f304ca0042f845bd34fa31ff8f00ad503f1800106f900e503fc00a45002400"
+    },
+    {
+      "char": "$",
+      "glyph_id": 79,
+      "orig_tbl_off": 3734,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "07fc20600220003f3000710012001270120a420020eaef2c3000e2dfbd3df977130a1400fb73f979e3ef0b30fcbf03130090ff4e13708acf0aee483adffaddee5fb4fdbe0444001270120a140022003100"
+    },
+    {
+      "char": "%",
+      "glyph_id": 82,
+      "orig_tbl_off": 4025,
+      "orig_vwf": [
+        2,
+        16
+      ],
+      "new_vwf": [
+        2,
+        15
+      ],
+      "enc_hex": "0bc040800020018048120060a300100020eb8d0000d7012800b06ef905205e1500f207d00aa00af405c00be502f306d0197d1200c05df9840c30eb6de373ed2b1a001400009cf668be601dcb1300f8011900e205adf602aa1700ccf81700402ef7589ed10780ee1a2400340000"
+    },
+    {
+      "char": "&",
+      "glyph_id": 84,
+      "orig_tbl_off": 4242,
+      "orig_vwf": [
+        3,
+        15
+      ],
+      "new_vwf": [
+        3,
+        13
+      ],
+      "enc_hex": "0ac21c8100200101000020a300290000b3ee2b420030eea9df1280128f1200fc023400fd0130efa39f120000f9ef0850fdcf01e00d2b00f54dfc1bf20bfd03d1bff807180020ff0020fddf011700fe0600f7af00f7bfdaeffe0760ecdf18f46f6400"
+    },
+    {
+      "char": "'",
+      "glyph_id": 38,
+      "orig_tbl_off": 1562,
+      "orig_vwf": [
+        1,
+        2
+      ],
+      "new_vwf": [
+        8,
+        3
+      ],
+      "enc_hex": "01ff4000630014f8140340002d0044004100"
+    },
+    {
+      "char": "(",
+      "glyph_id": 41,
+      "orig_tbl_off": 1641,
+      "orig_vwf": [
+        12,
+        7
+      ],
+      "new_vwf": [
+        8,
+        5
+      ],
+      "enc_hex": "05c4801804244000630000f508300010ce1e00805fe00df409f806fa0412fb1202fa04f806f409e10d4400805f20ce1200f5085100"
+    },
+    {
+      "char": ")",
+      "glyph_id": 42,
+      "orig_tbl_off": 1704,
+      "orig_vwf": [
+        1,
+        6
+      ],
+      "new_vwf": [
+        7,
+        5
+      ],
+      "enc_hex": "05c8c00c020430007300805f510010ed0140001d00f608d00ea04f608f40af123012bf40af608f904fd01e3400f508ec02805f12000000"
+    },
+    {
+      "char": "*",
+      "glyph_id": 85,
+      "orig_tbl_off": 4354,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "04e408004e300073001200d00b4200c009d1b89a0c3f0093fbbf1900ba7d00603ff5041b0003301b002a003400"
+    },
+    {
+      "char": "+",
+      "glyph_id": 59,
+      "orig_tbl_off": 2494,
+      "orig_vwf": [
+        3,
+        15
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "03fa83a0a7002d00230013f85300e031ff8f3a007088fb8848280012f82800841500"
+    },
+    {
+      "char": ",",
+      "glyph_id": 3,
+      "orig_tbl_off": 66,
+      "orig_vwf": [
+        2,
+        3
+      ],
+      "new_vwf": [
+        8,
+        4
+      ],
+      "enc_hex": "02c810ae004600d02f4600f10bf507f9022200"
+    },
+    {
+      "char": "-",
+      "glyph_id": 60,
+      "orig_tbl_off": 2537,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        7,
+        6
+      ],
+      "enc_hex": "02c620aa003a00c0ffff12013a006088884800"
+    },
+    {
+      "char": ".",
+      "glyph_id": 4,
+      "orig_tbl_off": 83,
+      "orig_vwf": [
+        2,
+        3
+      ],
+      "new_vwf": [
+        8,
+        4
+      ],
+      "enc_hex": "01daae004600c0124e4600c12400"
+    },
+    {
+      "char": "/",
+      "glyph_id": 30,
+      "orig_tbl_off": 1238,
+      "orig_vwf": [
+        1,
+        18
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "06f201002041c03000730019001400807f3000d01ef50afb0420cf1d00807fd01ef509fb0320cf1800806fe01ef609240000fb0330cf130022003100"
+    },
+    {
+      "char": "0",
+      "glyph_id": 146,
+      "orig_tbl_off": 8842,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "08e1000493803000c020008300140020eace043300e2cffb4ff90a90bffe0320ff012e0030ef2500fe031350dffd130512cf12fc40effe0310ff0220ef18001700fb09909fe3cffc2e40ecae0224004400"
+    },
+    {
+      "char": "1",
+      "glyph_id": 147,
+      "orig_tbl_off": 8926,
+      "orig_vwf": [
+        5,
+        6
+      ],
+      "new_vwf": [
+        6,
+        6
+      ],
+      "enc_hex": "03c487c03000730000407d400020f91c7ff4efb5a51d0019a0340024004100"
+    },
+    {
+      "char": "2",
+      "glyph_id": 148,
+      "orig_tbl_off": 8960,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "06c20900104a033e00730081fdbe033000fabdfe2e591400d18f1500909fa08ff33f30fe08e59f140060ff07f55e1200fd0626002012ffcccc9c30ffffcf54003100"
+    },
+    {
+      "char": "3",
+      "glyph_id": 149,
+      "orig_tbl_off": 9051,
+      "orig_vwf": [
+        2,
+        14
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "06c2090004c00330007300b4fead023000e7bbfe1d021200e24f1200d03f31f90ba0ff8f0070cbff092300e36f128012af0700d27fdebbfe0cd7fe8d0174003100"
+    },
+    {
+      "char": "4",
+      "glyph_id": 150,
+      "orig_tbl_off": 9155,
+      "orig_vwf": [
+        2,
+        15
+      ],
+      "new_vwf": [
+        4,
+        10
+      ],
+      "enc_hex": "05f7081107e020008300160013004013ff18033000c0f620ce15fdb03ff80750bf1200e31df941ffb7bbbbfebc370013fd1303240024003100"
+    },
+    {
+      "char": "5",
+      "glyph_id": 151,
+      "orig_tbl_off": 9228,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "06c2040022000c30007300f0ffff4f3000f2cecc3cf30b2300f40af509f6ffbe03b5cbff3e2300d2af6012cf701400d28feabbfe1dd7fe9d0174003100"
+    },
+    {
+      "char": "6",
+      "glyph_id": 152,
+      "orig_tbl_off": 9321,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "08e10224404d00086020008300160000a3fe6d370040febd9de16f130020f80a1200fc0414ffc5ef191220ceebaf0930ff032a001003120012fc061800fd0405f80b40ef01d1dffc7f160020eacf0524004400"
+    },
+    {
+      "char": "7",
+      "glyph_id": 153,
+      "orig_tbl_off": 9432,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "06d41c020104c0200083007041ff01200050ccccdccf100028001300c05ff50cfc0540df1c00a07ff12ff60cfb07170010ff0340ef160070bf240024000000"
+    },
+    {
+      "char": "8",
+      "glyph_id": 154,
+      "orig_tbl_off": 9495,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "08c21200007d0108403b00730040ebbe043800f4bffb4f12fb088012bf0550f52cc25f70ffff07e4affa4efd0550df2900123012df220012fd0229000310fe0450ef011600f6bffb7f160050ecce054400"
+    },
+    {
+      "char": "9",
+      "glyph_id": 155,
+      "orig_tbl_off": 9607,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "08e10061430090007020008300130040ecbe033400f5cffd2efe0690af3012df120020ef400013ff022d0010ff056012031b00f8cffc70fd5dfe02220020ef190070af0300e44fe9cbff08d6ef5c150024003400"
+    },
+    {
+      "char": ":",
+      "glyph_id": 6,
+      "orig_tbl_off": 117,
+      "orig_vwf": [
+        9,
+        2
+      ],
+      "new_vwf": [
+        8,
+        4
+      ],
+      "enc_hex": "02daa0a7004d00c0124e4d00c12500c0124ec12400"
+    },
+    {
+      "char": ";",
+      "glyph_id": 7,
+      "orig_tbl_off": 143,
+      "orig_vwf": [
+        9,
+        2
+      ],
+      "new_vwf": [
+        8,
+        4
+      ],
+      "enc_hex": "02fc02a7004d0012c0124e4d002500d02ff20cf507f9022200"
+    },
+    {
+      "char": "<",
+      "glyph_id": 66,
+      "orig_tbl_off": 2852,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "06e20010084480a6002e00220000303a3e0020f93e0010e89f0210e7af021300a0df030040fb7d01180040fb8e01170040fb3e1600303b2500"
+    },
+    {
+      "char": "=",
+      "glyph_id": 64,
+      "orig_tbl_off": 2759,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "03d55280a8002c00e031ff8f3c00703188485200e031ff8f703177475600"
+    },
+    {
+      "char": ">",
+      "glyph_id": 67,
+      "orig_tbl_off": 2933,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "05e98c401960a6002e001290076100df0651001500c5cf0541001300d6bf043b0000f73fa3ef18b4ef1818001290ef1817001716002500"
+    },
+    {
+      "char": "?",
+      "glyph_id": 8,
+      "orig_tbl_off": 180,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "05c20b00807c3000730081edae023000f3cdfe1d621300e2125f1e00b0e21e10fc08a09f1b00f50bf805f706000012e6120a340024003100"
+    },
+    {
+      "char": "@",
+      "glyph_id": 86,
+      "orig_tbl_off": 4432,
+      "orig_vwf": [
+        2,
+        16
+      ],
+      "new_vwf": [
+        2,
+        15
+      ],
+      "enc_hex": "0ee081201000002100000080030020a3001000130000a5fdde293100b1cf5796ed062200ec052200a16f805f0000eb021e00e10a50fdbb0df308f605f36cf90cd00bf901ea02f00b12c00dea00be1300e0090cfa109ff208e00bf803bef709f406f408fa67dc6dcd1700c03eb2ce63ee1a30de0300002015001400d4bf57867d10c7fede39520000"
+    },
+    {
+      "char": "A",
+      "glyph_id": 156,
+      "orig_tbl_off": 9709,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        4,
+        12
+      ],
+      "enc_hex": "08e4080000540200603b0073001200f67f4200fbcf10dffe033600709ffa08c04ff50df30ee04ff809a09ffd0450ef29004041ff05290090dfbbbbfd0ae15f2700f51ef50ee06ffb0a90bf24002400"
+    },
+    {
+      "char": "B",
+      "glyph_id": 157,
+      "orig_tbl_off": 9808,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "07e10c0006790080200083001d70ffffbe033800dfbbfe3e13af1200d18fc07f10f71dffffcf02dfbbfe3d14af1400a1cf124012ff12012900b1cf1700dfbbfd4effffbe037400"
+    },
+    {
+      "char": "C",
+      "glyph_id": 158,
+      "orig_tbl_off": 9883,
+      "orig_vwf": [
+        4,
+        13
+      ],
+      "new_vwf": [
+        4,
+        11
+      ],
+      "enc_hex": "08e08041240020060020008300120010c7febe032000d3ffdeff0610fd5d1900710590df022700e06f1500f31f12f40e1ff15fb0cf0140ff3c71051600f6ffdeff0630daef8d02240054000000"
+    },
+    {
+      "char": "D",
+      "glyph_id": 159,
+      "orig_tbl_off": 9972,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        4,
+        12
+      ],
+      "enc_hex": "06e10c60000046200083001df7ffef8c023200cedcff6e190a1900b3ff042f001600fc0bf60ef22ff13ff32ff70d10fd08c4cf01ceecff2b1600ffdf5b15006400"
+    },
+    {
+      "char": "E",
+      "glyph_id": 160,
+      "orig_tbl_off": 10039,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "04e2303030300073001df7ffff6f3000cecc5c130a2300ffff0fcecc0c140a2400cecc8cffffaf74003100"
+    },
+    {
+      "char": "F",
+      "glyph_id": 161,
+      "orig_tbl_off": 10082,
+      "orig_vwf": [
+        5,
+        11
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "03e2303c300073001df7ffff6f3000cecc5c140a2400ffff0fcecc0c150a290054003100"
+    },
+    {
+      "char": "G",
+      "glyph_id": 162,
+      "orig_tbl_off": 10125,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        3,
+        12
+      ],
+      "enc_hex": "09e0804608381c002180a300100015000070ebef8c360020fcefedffd1df051400b3f92d13001300fe0630ff011240ef0060ffff16072b0012ff0150ccfe1005220012fb1800fb0be3af0210fc50fedffdff150092fddf6b1500440000"
+    },
+    {
+      "char": "H",
+      "glyph_id": 163,
+      "orig_tbl_off": 10213,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        4,
+        11
+      ],
+      "enc_hex": "03ff87c0200083001df7150a250015f71d0b200041ffdeddddfe160a2a0016f7440024000000"
+    },
+    {
+      "char": "I",
+      "glyph_id": 164,
+      "orig_tbl_off": 10257,
+      "orig_vwf": [
+        8,
+        2
+      ],
+      "new_vwf": [
+        8,
+        3
+      ],
+      "enc_hex": "01fe400063001df81d0b400064004100"
+    },
+    {
+      "char": "J",
+      "glyph_id": 165,
+      "orig_tbl_off": 10275,
+      "orig_vwf": [
+        5,
+        7
+      ],
+      "new_vwf": [
+        6,
+        6
+      ],
+      "enc_hex": "03f820604e006300187019bf400080a09fe35f3600dbff0cfb9e0134004100"
+    },
+    {
+      "char": "K",
+      "glyph_id": 166,
+      "orig_tbl_off": 10304,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "06f89010202018200083001d7015af130040ff062000d19f1a00fb0b70df02f44e1500bffd06efef0216affb0ce29f40ff061700f83eb0df0120fe0b440034000000"
+    },
+    {
+      "char": "L",
+      "glyph_id": 167,
+      "orig_tbl_off": 10380,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "02f888300073001df71b0a5b00cecc7c3600ffff9f7400"
+    },
+    {
+      "char": "M",
+      "glyph_id": 168,
+      "orig_tbl_off": 10409,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        2,
+        15
+      ],
+      "enc_hex": "08eb984020080844e0a30010001df7bf3100e112ff1d021000ff0215001200f6fe08fc12fefa0d30bfc84f905f19ff68afe00e18ee01f5091608fa06fb03f42ccf1900d09f6f7012ff1e10091500fa042400240024000000"
+    },
+    {
+      "char": "N",
+      "glyph_id": 169,
+      "orig_tbl_off": 10493,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        4,
+        12
+      ],
+      "enc_hex": "05e78040102c200083001df75f00150018c01d5f2000df01ff09ea3f79cf1809fc07f32e80bf10fdc51800f5cda0ff20fe1500f6440024000000"
+    },
+    {
+      "char": "O",
+      "glyph_id": 170,
+      "orig_tbl_off": 10556,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        3,
+        13
+      ],
+      "enc_hex": "0ae0810080084040002180a300100015000092edce18310050fedffedf022000e3bf0240fd0cfa0c2700f35ffe05a0af30ff0170cf1240ef0060df12ff0170cf1005a09f1800fb0bf35ff4af0240fd0b60ffdffecf021500a3fdce171500440000"
+    },
+    {
+      "char": "P",
+      "glyph_id": 171,
+      "orig_tbl_off": 10654,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "05e10c0043e0200083001d70ffffae033000efcbfe3e15af1400d2af60df50ef90cf20f76f31ff09efbb49190014af280044003100"
+    },
+    {
+      "char": "Q",
+      "glyph_id": 172,
+      "orig_tbl_off": 10708,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        2,
+        14
+      ],
+      "enc_hex": "0ae0804224080000600448a3001000120020d9ee7c013300e5ffedff2d30fe3b1900d4cfa0df170030ff052e00e05f1500fa0af31ff70c12f40ef60d1ff70cf15ffa09b0cf30ff0430ff2ad4bf13001600f6ffedff1c30daeffd5e340090ff071300f99f220000"
+    },
+    {
+      "char": "R",
+      "glyph_id": 173,
+      "orig_tbl_off": 10815,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        11
+      ],
+      "enc_hex": "06e10c80044066200083001d70ffffae033b00efcbfe3e14af1400d1af1280cfbfe26fefcbfe09ffff7f0015af50fe051800f52eb0bf20fe0626001500f82e44002400"
+    },
+    {
+      "char": "S",
+      "glyph_id": 174,
+      "orig_tbl_off": 10887,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "07c20440110710843d00730030daef5d3900f5efdc8ffd0a130074ff041300fd1bf5ef1740fddf04130060fd5f1300b1df40ff012800270012102a90ef1700ffcdfe7f1500c8febd044400"
+    },
+    {
+      "char": "T",
+      "glyph_id": 175,
+      "orig_tbl_off": 10989,
+      "orig_vwf": [
+        3,
+        12
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "03d40fc020008300b041ff0a200090ccfccfcc082f001bf21b0f2f00240024000000"
+    },
+    {
+      "char": "U",
+      "glyph_id": 176,
+      "orig_tbl_off": 11018,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        4,
+        11
+      ],
+      "enc_hex": "05ff000082182000830018fa1708290018fd1805200009f90afe04f70d0040ff01f39f01c2bf170090ffdfff3e1500c6fead03240044000000"
+    },
+    {
+      "char": "V",
+      "glyph_id": 177,
+      "orig_tbl_off": 11068,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        4,
+        12
+      ],
+      "enc_hex": "08c90000410000186020008300fb092400e05f2000f60df50ef14ffa09b08ffe0460df0040df1d0010fe03909f1b00fa08e03ff60cf40de12ff908a07ffd0350cfcf17001600fe7ffa2f240024000000"
+    },
+    {
+      "char": "W",
+      "glyph_id": 178,
+      "orig_tbl_off": 11157,
+      "orig_vwf": [
+        1,
+        18
+      ],
+      "new_vwf": [
+        1,
+        18
+      ],
+      "enc_hex": "0d92008040000000000080900260a300b0af2200f62f140020ff0170dff96f60cf100030ff0200fdaf909f1e00fd0630bfdfc05ffa09707ffd02f11ff60db02ffa06f50bf11fe00df60af808c05ff40af20dfc04809ff806d02fee190040cffc02909fbf1700eece170050ef7ffb9f10ff3ff75f1500fc0d24002400"
+    },
+    {
+      "char": "X",
+      "glyph_id": 179,
+      "orig_tbl_off": 11278,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        4,
+        11
+      ],
+      "enc_hex": "09c8801800800002098020008300f45f120000fb0a2000a0df50ef0220fe06c07f19001700f80df60cd17ffd0450efaf130000fd3f60efafe24ffe05fa0af71d50ef02d08fd18f160060ef02f91e1500fc0b440024000000"
+    },
+    {
+      "char": "Y",
+      "glyph_id": 180,
+      "orig_tbl_off": 11368,
+      "orig_vwf": [
+        3,
+        13
+      ],
+      "new_vwf": [
+        4,
+        11
+      ],
+      "enc_hex": "06c884010147c020008300fb0b130030ff022000f33fa09f1000b0aff32e30ff03fa091d00fb2aef02f3af8f1c00b012ff1e3008190015fe1504240024000000"
+    },
+    {
+      "char": "Z",
+      "glyph_id": 181,
+      "orig_tbl_off": 11440,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        4,
+        11
+      ],
+      "enc_hex": "06d4180482006c20008300f341ff032000c2ccccfccf1a00240000f53e10fd07a0cf1700f53e130010fd07a0cf1400f53e20fe07a0cf00f6df31cc1201fb41ff84000000"
+    },
+    {
+      "char": "[",
+      "glyph_id": 45,
+      "orig_tbl_off": 1834,
+      "orig_vwf": [
+        14,
+        5
+      ],
+      "new_vwf": [
+        8,
+        5
+      ],
+      "enc_hex": "02e7904000630010f3de0730001e091e004400de076100"
+    },
+    {
+      "char": "\\",
+      "glyph_id": 78,
+      "orig_tbl_off": 3649,
+      "orig_vwf": [
+        4,
+        13
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "05c80120124230007300ee015600f906f30bb03f608f10ee1b00f9054500f30bc02f608f10de1600f9053600f30a3400c02f608f2200"
+    },
+    {
+      "char": "]",
+      "glyph_id": 46,
+      "orig_tbl_off": 1856,
+      "orig_vwf": [
+        1,
+        5
+      ],
+      "new_vwf": [
+        7,
+        5
+      ],
+      "enc_hex": "02cf903000730070ed103f40001e001e90340070ed7100"
+    },
+    {
+      "char": "^",
+      "glyph_id": 15,
+      "orig_tbl_off": 426,
+      "orig_vwf": [
+        7,
+        6
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "05e44004807020008300150000d9510020ff06440090ae0de1396ff802db10be1c00f4063c00704fc00dd00c506f290029002400"
+    },
+    {
+      "char": "_",
+      "glyph_id": 17,
+      "orig_tbl_off": 467,
+      "orig_vwf": [
+        0,
+        20
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "01fda000340071004111330031ff8f4100"
+    },
+    {
+      "char": "`",
+      "glyph_id": 37,
+      "orig_tbl_off": 1542,
+      "orig_vwf": [
+        17,
+        2
+      ],
+      "new_vwf": [
+        7,
+        5
+      ],
+      "enc_hex": "02c61c3000720010ec0240001000e20a505f2f003400420000"
+    },
+    {
+      "char": "a",
+      "glyph_id": 182,
+      "orig_tbl_off": 11516,
+      "orig_vwf": [
+        4,
+        12
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "05e100104022a7002d00150092edbe023d00e89afc0c1400d02f60cafe164ffbadd840cf1200c050bff420ffabde1500d5dfc54400"
+    },
+    {
+      "char": "b",
+      "glyph_id": 183,
+      "orig_tbl_off": 11588,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "06f88028880040200082001eb0166f6500d7df073400cfbefc5fdf0290cf8f13002012ff6f100229007f40ef1800cf01b0bfefbefd3e7fe9ce047400"
+    },
+    {
+      "char": "c",
+      "glyph_id": 184,
+      "orig_tbl_off": 11654,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "05c202400880a7003d0000a2fe9e3d0030febebbc0bf011500f21f1400f40df31fd09f50ffbdbb1500b4fe8d3400"
+    },
+    {
+      "char": "d",
+      "glyph_id": 185,
+      "orig_tbl_off": 11717,
+      "orig_vwf": [
+        4,
+        10
+      ],
+      "new_vwf": [
+        4,
+        10
+      ],
+      "enc_hex": "05fc008000235700520015901e9f30002d0000c5ef9850ffbceed09f1500e2f31f90f40d80f30ea0e07fe370ffbcce1500d8df9644003200"
+    },
+    {
+      "char": "e",
+      "glyph_id": 186,
+      "orig_tbl_off": 11782,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "05e100445001a7002d00130040ebce053d00f4aee96fed0230cf3031ffef40ef317730ff011200001700fe0945f6cfca5f60fcce174400"
+    },
+    {
+      "char": "f",
+      "glyph_id": 187,
+      "orig_tbl_off": 11860,
+      "orig_vwf": [
+        6,
+        7
+      ],
+      "new_vwf": [
+        6,
+        7
+      ],
+      "enc_hex": "04e61e078030007200130080fd12063000f8befe04130012101bff1200f9ff02a6aa0117102b0054003200"
+    },
+    {
+      "char": "g",
+      "glyph_id": 188,
+      "orig_tbl_off": 11900,
+      "orig_vwf": [
+        4,
+        10
+      ],
+      "new_vwf": [
+        4,
+        10
+      ],
+      "enc_hex": "07c3020000840000a7002d0000c5ef98189f3d0050ffbceed09f1500e2f31f90f40d80f30ea0e07fe380ffbcce1300d8df968f2200c07ff62f80bccaff0860ecef6c00"
+    },
+    {
+      "char": "h",
+      "glyph_id": 189,
+      "orig_tbl_off": 11972,
+      "orig_vwf": [
+        5,
+        9
+      ],
+      "new_vwf": [
+        6,
+        9
+      ],
+      "enc_hex": "04f880a7c0300072001efb1507550077ed3c3200ecebdf2e30ff042b00081a00fc05150715fb150654002400"
+    },
+    {
+      "char": "i",
+      "glyph_id": 190,
+      "orig_tbl_off": 12018,
+      "orig_vwf": [
+        8,
+        2
+      ],
+      "new_vwf": [
+        8,
+        3
+      ],
+      "enc_hex": "02d27c40006200525100fc084000e906220019fb190664004100"
+    },
+    {
+      "char": "j",
+      "glyph_id": 191,
+      "orig_tbl_off": 12040,
+      "orig_vwf": [
+        6,
+        5
+      ],
+      "new_vwf": [
+        6,
+        6
+      ],
+      "enc_hex": "04c87c04004000620020054000c08f906e220019b0196f34001200c04ff32fb7fe094200f79e01"
+    },
+    {
+      "char": "k",
+      "glyph_id": 192,
+      "orig_tbl_off": 12072,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        6,
+        9
+      ],
+      "enc_hex": "04f9010106300072001efb17075500b0bf3800f81d57ef03e94f1300fe0bd88f37fe061207f64f80ef0325008400"
+    },
+    {
+      "char": "l",
+      "glyph_id": 193,
+      "orig_tbl_off": 12136,
+      "orig_vwf": [
+        8,
+        2
+      ],
+      "new_vwf": [
+        8,
+        3
+      ],
+      "enc_hex": "01fe400062001efb1e07400064004200"
+    },
+    {
+      "char": "m",
+      "glyph_id": 194,
+      "orig_tbl_off": 12154,
+      "orig_vwf": [
+        3,
+        14
+      ],
+      "new_vwf": [
+        3,
+        14
+      ],
+      "enc_hex": "05e0300447f8a7001d0019b06fe8be31eb8d001d0012dfbdffdbccff0601f6af1b00fa0a8f1a00f14ff6160c156f15f0152f15f5240024002400"
+    },
+    {
+      "char": "n",
+      "glyph_id": 195,
+      "orig_tbl_off": 12212,
+      "orig_vwf": [
+        5,
+        9
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "03e1005fa7002d0019b07fd7ce033d00cfbefe0ddf01f24f8f1a00c0166f157f15b024002400"
+    },
+    {
+      "char": "o",
+      "glyph_id": 196,
+      "orig_tbl_off": 12248,
+      "orig_vwf": [
+        4,
+        11
+      ],
+      "new_vwf": [
+        4,
+        10
+      ],
+      "enc_hex": "06c10100000108a7002d0000a3feae033d0040febdfd3ed09f1500b1aff31f50eff40d30fff31f40efd09fb19f50ffbdfd2d1500b4fe9d024400"
+    },
+    {
+      "char": "p",
+      "glyph_id": 197,
+      "orig_tbl_off": 12319,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "06e100511000c0a7002d001db06fd7df073400cfbefc5fdf0290cf8f13002012ff6f100229007f40ef1800cf01b0bfdfadfd3e7fe9ce04146f3400"
+    },
+    {
+      "char": "q",
+      "glyph_id": 198,
+      "orig_tbl_off": 12378,
+      "orig_vwf": [
+        4,
+        10
+      ],
+      "new_vwf": [
+        4,
+        10
+      ],
+      "enc_hex": "05c30200008ca7002d0000c5ef991d9f3d0050ffbceed09f1500e2f31f90f40d80f30ea0e07fe370ffbcce1500d8df9624001490"
+    },
+    {
+      "char": "r",
+      "glyph_id": 199,
+      "orig_tbl_off": 12439,
+      "orig_vwf": [
+        7,
+        6
+      ],
+      "new_vwf": [
+        7,
+        6
+      ],
+      "enc_hex": "03e20ac0a7003d0019b06fe8083d00bfff09ff161b00af1a007f146f2400"
+    },
+    {
+      "char": "s",
+      "glyph_id": 200,
+      "orig_tbl_off": 12468,
+      "orig_vwf": [
+        5,
+        9
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "05c200000001a7003d0020daef083d00d1bfc90bf40d0003e1af040040fdcf030040fb0e2200e02fe49bfb0cb3fe9d024400"
+    },
+    {
+      "char": "t",
+      "glyph_id": 201,
+      "orig_tbl_off": 12534,
+      "orig_vwf": [
+        6,
+        7
+      ],
+      "new_vwf": [
+        6,
+        7
+      ],
+      "enc_hex": "04ce91c2063000740010c95300123012effa12ffff023d00a6aa01143014ef240020ff01001600febc02d5df0134003400"
+    },
+    {
+      "char": "u",
+      "glyph_id": 202,
+      "orig_tbl_off": 12578,
+      "orig_vwf": [
+        5,
+        9
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "03ff0088a7002d0016d0164f170015d0193f3d00e0b09ff660ffbcee1500d8cfd44400"
+    },
+    {
+      "char": "v",
+      "glyph_id": 203,
+      "orig_tbl_off": 12619,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "06c90040004480a7002d00c08f120040df3d0060cf908f10fe02e02f1a00fa07f40bf50bf906e02fed01909f9f170030ef3f1500fc0c2400"
+    },
+    {
+      "char": "w",
+      "glyph_id": 204,
+      "orig_tbl_off": 12680,
+      "orig_vwf": [
+        2,
+        16
+      ],
+      "new_vwf": [
+        3,
+        14
+      ],
+      "enc_hex": "08c920018000002018a7001d00b07f1300f22f1200fa051d0070bff76fed0120efdbaf20bf1b001a00fc038edd607ff8474ff9a22ff48b0ef5d60de0ce0af1fb09a012ff06c0ff04600180ef15005400"
+    },
+    {
+      "char": "x",
+      "glyph_id": 205,
+      "orig_tbl_off": 12769,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        5,
+        9
+      ],
+      "enc_hex": "06c180080004c0a7002d0070ef01b09f3d001700fc08f41df32efc0480cf9f130010fe1f70df8ff32efe03fc06f70c80cf1500d08f24002400"
+    },
+    {
+      "char": "y",
+      "glyph_id": 206,
+      "orig_tbl_off": 12835,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        5,
+        10
+      ],
+      "enc_hex": "07c8841000110120a7002d00c08f120020ef012d0060cf809f1c0010fe03c03f1800f908f30cf30cf807c02fed0160afaf170010fe4f1200f90dfa0730ef021280eb6f1200df06"
+    },
+    {
+      "char": "z",
+      "glyph_id": 207,
+      "orig_tbl_off": 12906,
+      "orig_vwf": [
+        5,
+        10
+      ],
+      "new_vwf": [
+        6,
+        8
+      ],
+      "enc_hex": "05d840200080a7003d00f531ff3d00a3aafa8f140000f80c40ef02d25f1300fb0980cf00f4bfaa9afbffffef4400"
+    },
+    {
+      "char": "{",
+      "glyph_id": 47,
+      "orig_tbl_off": 1878,
+      "orig_vwf": [
+        13,
+        6
+      ],
+      "new_vwf": [
+        7,
+        6
+      ],
+      "enc_hex": "05e26802701030007300170010d9053000905f1e0013c00f130ed0f50a30bf0110f9071800e00d13c0130e3400b00f805f10d9056100"
+    },
+    {
+      "char": "|",
+      "glyph_id": 34,
+      "orig_tbl_off": 1464,
+      "orig_vwf": [
+        10,
+        1
+      ],
+      "new_vwf": [
+        8,
+        3
+      ],
+      "enc_hex": "02ff804000620010f610064000440012f612064200"
+    },
+    {
+      "char": "}",
+      "glyph_id": 48,
+      "orig_tbl_off": 1939,
+      "orig_vwf": [
+        1,
+        6
+      ],
+      "new_vwf": [
+        7,
+        6
+      ],
+      "enc_hex": "05c61820f02030007300509d0147001e00f508f00b13e0130ca05f10fb033a00709f01d00d180013e0130c3400f00bf508509d12000000"
+    },
+    {
+      "char": "~",
+      "glyph_id": 32,
+      "orig_tbl_off": 1400,
+      "orig_vwf": [
+        2,
+        16
+      ],
+      "new_vwf": [
+        4,
+        10
+      ],
+      "enc_hex": "03c10020a9002b0050ed8c22ae3b00e18dfbff4f82032076035800"
+    }
+  ]
+}
