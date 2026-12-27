@@ -21,7 +21,7 @@
   },
   "1619": {
     "jp": "爆裂砕",
-    "en": "Explosive Crush",
+    "en": "Burst Crusher",
     "skip": false
   },
   "1620": {
@@ -171,7 +171,7 @@
   },
   "1649": {
     "jp": "禁伝・牙突",
-    "en": "Forbidden: Fang",
+    "en": "Forbidden: Fang Thrust",
     "skip": false
   },
   "1650": {
@@ -196,7 +196,7 @@
   },
   "1654": {
     "jp": "強者との経験",
-    "en": "Tough Rival Exp.",
+    "en": "Facing the Strong",
     "skip": false
   },
   "1655": {
@@ -226,7 +226,7 @@
   },
   "1660": {
     "jp": "模倣",
-    "en": "Mimicry",
+    "en": "Copy",
     "skip": false
   },
   "1661": {
@@ -261,17 +261,17 @@
   },
   "1667": {
     "jp": "奥伝・壁添",
-    "en": "Secret: Wall Hug",
+    "en": "Secret Art: Wall Hug",
     "skip": false
   },
   "1668": {
     "jp": "奥伝・信夫",
-    "en": "Secret: Stealth",
+    "en": "Secret Art: Stealth",
     "skip": false
   },
   "1669": {
     "jp": "奥伝・受流",
-    "en": "Secret: Parry",
+    "en": "Secret Art: Parry",
     "skip": false
   },
   "1670": {
@@ -291,7 +291,7 @@
   },
   "1673": {
     "jp": "ルナランダー",
-    "en": "Luna Lander",
+    "en": "Lunar Lander",
     "skip": false
   },
   "1674": {
@@ -446,17 +446,17 @@
   },
   "1834": {
     "jp": "網渡り",
-    "en": "Net Crossing",
+    "en": "Net Tightrope",
     "skip": false
   },
   "1835": {
     "jp": "後の先",
-    "en": "Counter-Initiative",
+    "en": "Go no Sen",
     "skip": false
   },
   "1836": {
     "jp": "オーストラリアンF",
-    "en": "Australian F",
+    "en": "Australian Formation",
     "skip": false
   },
   "1837": {
@@ -466,7 +466,7 @@
   },
   "1838": {
     "jp": "馬耳東風",
-    "en": "Deaf Ears",
+    "en": "Baji Tofu",
     "skip": false
   },
   "1839": {
@@ -566,7 +566,7 @@
   },
   "1858": {
     "jp": "ダダダダァーン",
-    "en": "Dadadadaan!",
+    "en": "Da-da-da-DAN!",
     "skip": false
   },
   "1859": {
@@ -606,7 +606,7 @@
   },
   "1866": {
     "jp": "圓波",
-    "en": "Enpa",
+    "en": "Enha",
     "skip": false
   },
   "1867": {
@@ -631,7 +631,7 @@
   },
   "1871": {
     "jp": "銀華散華",
-    "en": "Ginka Scatter",
+    "en": "Ginka Sange",
     "skip": false
   },
   "1872": {
@@ -651,7 +651,7 @@
   },
   "1875": {
     "jp": "謀られた間合い",
-    "en": "Deceptive Spacing",
+    "en": "Calculated Spacing",
     "skip": false
   },
   "1876": {
@@ -711,7 +711,7 @@
   },
   "1887": {
     "jp": "ほれほれアタック",
-    "en": "Hey-Hey Attack",
+    "en": "Hore-Hore Attack",
     "skip": false
   },
   "1888": {
@@ -741,7 +741,7 @@
   },
   "1893": {
     "jp": "豹眼",
-    "en": "Panther Eye",
+    "en": "Leopard Eye",
     "skip": false
   },
   "1894": {
@@ -761,7 +761,7 @@
   },
   "1897": {
     "jp": "慈愛と礼節のドロップ",
-    "en": "Gentle & Polite Drop",
+    "en": "Mercy & Courtesy Drop",
     "skip": false
   },
   "1898": {
@@ -791,7 +791,7 @@
   },
   "1903": {
     "jp": "片足スプリットステップ",
-    "en": "1-Foot Split Step",
+    "en": "One-Foot Split Step",
     "skip": false
   },
   "1904": {
@@ -836,7 +836,7 @@
   },
   "1912": {
     "jp": "古今無双",
-    "en": "Peerless Skill",
+    "en": "Peerless",
     "skip": false
   },
   "1913": {
@@ -866,7 +866,7 @@
   },
   "1918": {
     "jp": "学び舎",
-    "en": "Schoolhouse",
+    "en": "Academy",
     "skip": false
   },
   "1919": {
@@ -891,7 +891,7 @@
   },
   "1923": {
     "jp": "見つけました",
-    "en": "Found You",
+    "en": "Found It",
     "skip": false
   },
   "1924": {
@@ -911,7 +911,7 @@
   },
   "1927": {
     "jp": "妙技・鉄柱当て",
-    "en": "Trick: Pole Hit",
+    "en": "Trick: Iron Post",
     "skip": false
   },
   "1928": {
@@ -941,12 +941,12 @@
   },
   "1933": {
     "jp": "オラオラカモーン",
-    "en": "Come On, Come On!",
+    "en": "Ora Ora Come On!",
     "skip": false
   },
   "1934": {
     "jp": "俺様の手足",
-    "en": "My Arms & Legs",
+    "en": "My Hands and Feet",
     "skip": false
   },
   "1935": {
@@ -956,12 +956,12 @@
   },
   "1936": {
     "jp": "パワーアンクル外し",
-    "en": "Ankle Weights Off",
+    "en": "Remove Ankle Weights",
     "skip": false
   },
   "1937": {
     "jp": "パワーリスト外し",
-    "en": "Wrist Weights Off",
+    "en": "Remove Wrist Weights",
     "skip": false
   },
   "1938": {
@@ -996,7 +996,7 @@
   },
   "1944": {
     "jp": "レギュラー外し",
-    "en": "Cut from Regulars",
+    "en": "Off the Roster",
     "skip": false
   },
   "1945": {
@@ -1021,7 +1021,7 @@
   },
   "1949": {
     "jp": "先の先",
-    "en": "Preemptive Strike",
+    "en": "Sen no Sen",
     "skip": false
   },
   "1950": {
@@ -1056,7 +1056,7 @@
   },
   "1956": {
     "jp": "諸行無常",
-    "en": "Impermanence",
+    "en": "Shogyo Mujo",
     "skip": false
   },
   "1957": {
@@ -1066,7 +1066,7 @@
   },
   "1958": {
     "jp": "ショットしましょっと",
-    "en": "Let's Hit a Shot!",
+    "en": "Give It a Shot!",
     "skip": false
   },
   "1959": {
@@ -1081,7 +1081,7 @@
   },
   "1961": {
     "jp": "スマッシュしまっす",
-    "en": "Time to Smash!",
+    "en": "Smash-ssu!",
     "skip": false
   },
   "1962": {
@@ -1146,12 +1146,12 @@
   },
   "1974": {
     "jp": "天衣無縫",
-    "en": "Flawless Perfection",
+    "en": "Ten'i Muho",
     "skip": false
   },
   "1975": {
     "jp": "天高く馬肥ゆ",
-    "en": "High Sky, Hearty Steed",
+    "en": "High Autumn Skies",
     "skip": false
   },
   "1976": {
@@ -1161,7 +1161,7 @@
   },
   "1977": {
     "jp": "特訓の成果",
-    "en": "Training Results",
+    "en": "Fruits of Training",
     "skip": false
   },
   "1978": {
@@ -1186,7 +1186,7 @@
   },
   "1982": {
     "jp": "強くなれる体",
-    "en": "Body to Grow Stronger",
+    "en": "Ever-Stronger Body",
     "skip": false
   },
   "1983": {
@@ -1196,7 +1196,7 @@
   },
   "1984": {
     "jp": "馬眠り",
-    "en": "Horse Nap",
+    "en": "Standing Nap",
     "skip": false
   },
   "1985": {
@@ -1241,7 +1241,7 @@
   },
   "1993": {
     "jp": "呼び水",
-    "en": "Catalyst",
+    "en": "Priming Lure",
     "skip": false
   },
   "1994": {
@@ -1256,7 +1256,7 @@
   },
   "1996": {
     "jp": "前衛キラー",
-    "en": "Net Player Killer",
+    "en": "Net Killer",
     "skip": false
   },
   "1997": {
@@ -1271,7 +1271,7 @@
   },
   "1999": {
     "jp": "ぼやき返し",
-    "en": "Grumble Return",
+    "en": "Grumble Counter",
     "skip": false
   },
   "2000": {
@@ -1291,12 +1291,12 @@
   },
   "2003": {
     "jp": "銀華三昧",
-    "en": "All-Out Ginka",
+    "en": "Ginka Feast",
     "skip": false
   },
   "2004": {
     "jp": "暴君への交響曲",
-    "en": "Symphony for a Tyrant",
+    "en": "Tyrant's Symphony",
     "skip": false
   },
   "2005": {
@@ -1306,7 +1306,7 @@
   },
   "2006": {
     "jp": "つっこみ",
-    "en": "Snappy Retort",
+    "en": "Sharp Retort",
     "skip": false
   },
   "2007": {
@@ -1351,7 +1351,7 @@
   },
   "2015": {
     "jp": "弱点指示",
-    "en": "Point Out Weakness",
+    "en": "Target Weakness",
     "skip": false
   },
   "2016": {
@@ -1366,7 +1366,7 @@
   },
   "2018": {
     "jp": "チーム特訓の成果",
-    "en": "Team Training Results",
+    "en": "Fruits of Team Training",
     "skip": false
   },
   "2019": {
@@ -1406,7 +1406,7 @@
   },
   "2026": {
     "jp": "知識と洞察のスピーチ",
-    "en": "Wisdom & Insight Speech",
+    "en": "Insightful Speech",
     "skip": false
   },
   "2027": {
@@ -1416,7 +1416,7 @@
   },
   "2028": {
     "jp": "大いなる誤解",
-    "en": "Huge Misunderstanding",
+    "en": "Grand Misunderstanding",
     "skip": false
   },
   "2029": {
@@ -1486,7 +1486,7 @@
   },
   "2042": {
     "jp": "くせ者",
-    "en": "Tricky Customer",
+    "en": "Wild Card",
     "skip": false
   },
   "2043": {
@@ -1496,7 +1496,7 @@
   },
   "2044": {
     "jp": "声援",
-    "en": "Cheers",
+    "en": "Cheer",
     "skip": false
   },
   "2045": {
@@ -1526,7 +1526,7 @@
   },
   "2050": {
     "jp": "メモ帳",
-    "en": "Notepad",
+    "en": "Notebook",
     "skip": false
   },
   "2051": {

@@ -5,17 +5,24 @@ parity on ELF SJIS strings, and graphics JSON schemas. Writes build/translation_
 and exits with code 1 if any required check fails.
 """
 import argparse
+from collections import defaultdict
 import datetime
 import json
 import os
 import re
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common
 
 JP_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]")
 FMT_RE = re.compile(r"%[-+0-9.*]*[sdxXufc%]")
+MOVE_FURI_RE = re.compile(r"（(?!未完成）)[^）]+）")
+
+
+def _norm_move_jp(s: str) -> str:
+    return unicodedata.normalize("NFKC", MOVE_FURI_RE.sub("", s)).replace(" ", "").replace("\u3000", "").strip()
 # Intentional Japanese particle-space / suffix-omission entries verified against ELF assembly
 INTENTIONAL_EMPTY_ELF = {"ELF_0511", "ELF_0512", "ELF_0520", "ELF_1109"}
 # Concise leader-skill overrides originally applied during u16 merge (tracked for transparency)
@@ -222,12 +229,15 @@ def validate_translations(report_path: str = None) -> dict:
             gfx_bad.append(f"profiles.json:{k}: expected 11 non-empty lines")
     gfx_counts["profiles"] = len(profiles)
 
+    ui_jpfl_items = []
     for fname in ("ui_txdt.json", "ui_jpfl.json"):
         with open(os.path.join(gfx_dir, fname), "r", encoding="utf-8") as f:
             items = json.load(f)
         if not isinstance(items, list):
             gfx_bad.append(f"{fname}: expected list")
             continue
+        if fname == "ui_jpfl.json":
+            ui_jpfl_items = items
         for idx, it in enumerate(items):
             if not isinstance(it, dict) or "fid" not in it or "sub" not in it:
                 gfx_bad.append(f"{fname}[{idx}]: missing fid/sub")
@@ -237,6 +247,42 @@ def validate_translations(report_path: str = None) -> dict:
 
     if gfx_bad:
         errors.append(f"Graphics JSON validation errors: {len(gfx_bad)} (e.g. {gfx_bad[:5]})")
+
+    # 5. Cross-source move-name consistency (moves.json vs U16, ELF SJIS, and ui_jpfl transparent_text)
+    u16_by_norm = defaultdict(list)
+    for rec in u16_strs:
+        uid = rec["id"]
+        if uid in u16_tr:
+            u16_by_norm[_norm_move_jp(rec.get("jp", ""))].append((uid, u16_tr[uid]["en"]))
+    elf_by_norm = defaultdict(list)
+    for rec in elf_strs:
+        eid = rec["id"]
+        if eid in elf_tr:
+            elf_by_norm[_norm_move_jp(rec.get("orig_jp", ""))].append((eid, elf_tr[eid]["en"]))
+    jpfl_by_norm = defaultdict(list)
+    for it in ui_jpfl_items:
+        if isinstance(it, dict) and it.get("kind") == "transparent_text" and not it.get("skip") and "jp" in it:
+            jpfl_by_norm[_norm_move_jp(it["jp"])].append((f"JPFL[{it['fid']}:{it['sub']}]", str(it.get("en", ""))))
+
+    move_name_mismatches = []
+    for fid, info in moves.items():
+        if not isinstance(info, dict) or info.get("skip") or "jp" not in info:
+            continue
+        n = _norm_move_jp(info["jp"])
+        en = str(info.get("en", ""))
+        vals = {en}
+        sources = {f"MOVES[{fid}]": en}
+        for sid, sen in u16_by_norm.get(n, []) + elf_by_norm.get(n, []) + jpfl_by_norm.get(n, []):
+            vals.add(sen)
+            sources[sid] = sen
+        if len(vals) > 1:
+            move_name_mismatches.append({"fid": fid, "jp": info["jp"], "sources": sources})
+
+    if move_name_mismatches:
+        errors.append(
+            f"Move name mismatches across menu/match sources: {len(move_name_mismatches)} "
+            f"(e.g. {move_name_mismatches[:5]})"
+        )
 
     manual_overrides = {
         "leader_skill_concise_overrides": list(LEADER_SKILL_CONCISE_OVERRIDE_IDS),
@@ -283,6 +329,7 @@ def validate_translations(report_path: str = None) -> dict:
             "counts": gfx_counts,
             "errors": gfx_bad,
         },
+        "move_name_mismatches": move_name_mismatches,
     }
 
     os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
@@ -295,7 +342,7 @@ def validate_translations(report_path: str = None) -> dict:
         f"ELF_U16={len(u16_strs)} (miss={len(u16_missing)}, empty={len(u16_empty)}, jp={len(u16_jp)}) | "
         f"KSTS={len(ksts_uniq)} (miss={len(ksts_missing)}, empty={len(ksts_empty)}, jp={len(ksts_jp)}) | "
         f"KSTS_CHOICES={choices_total} (empty={len(choices_empty)}, jp={len(choices_jp)}) | "
-        f"GFX={gfx_counts} (bad={len(gfx_bad)}) | "
+        f"GFX={gfx_counts} (bad={len(gfx_bad)}, move_mismatch={len(move_name_mismatches)}) | "
         f"overrides={len(manual_overrides['leader_skill_concise_overrides'])}"
     )
     print(f"[TR-VALIDATE] Report written -> {report_path}")
