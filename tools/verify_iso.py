@@ -372,6 +372,10 @@ def verify_iso(
     non_patched_checked = 0
     total_sec7 = 0
     total_bc = 0
+    total_sec1_strings = 0
+    total_bc_sec1_refs = 0
+    total_sec6_refs = 0
+    sec1_jp_leftover = 0
     unmapped_glyphs = 0
     jp_leftover_lines = 0
     jp_allowed_lines = 0
@@ -410,6 +414,34 @@ def verify_iso(
                     pos += parsed["rec_sz"]
                 # Verify bytecode 0x03 refs
                 total_bc += len(parsed["bc_refs"])
+                # Verify sec[0] and sec[1] typed pools, sec[4]/sec[6] 0x01 refs, and zero JP in sec[0]/sec[1]
+                sec0_bytes = edata[parsed["offs"][0]:parsed["offs"][1]]
+                sec1_bytes = edata[parsed["offs"][1]:parsed["offs"][2]]
+                sec4_bytes = edata[parsed["offs"][4]:parsed["offs"][5]]
+                sec0_entries = common.parse_ksts_sec1(sec0_bytes)
+                sec1_entries = common.parse_ksts_sec1(sec1_bytes)
+                valid_sec1_offs = {rel for rel, _, _ in sec1_entries}
+                total_bc_sec1_refs += len(common.walk_ksts_sec4_sec1_refs(sec4_bytes, valid_sec1_offs))
+                total_sec6_refs += len(common.walk_ksts_sec6_sec1_refs(parsed["sec67"], valid_sec1_offs))
+                for s_idx, pool_entries in ((0, sec0_entries), (1, sec1_entries)):
+                    for rel_off, t, payload in pool_entries:
+                        if t != 3:
+                            continue
+                        if s_idx == 1:
+                            total_sec1_strings += 1
+                        for g in payload[:-1]:
+                            if g not in (common.GLYPH_NEWLINE, common.GLYPH_HALF_ON, common.GLYPH_HALF_OFF, 0xFFFF):
+                                if g not in tables["glyph_to_sjis"] and g not in tables["glyph_to_ascii"]:
+                                    unmapped_glyphs += 1
+                        stxt = "".join(
+                            "\n" if g == common.GLYPH_NEWLINE
+                            else ("$H" if g == common.GLYPH_HALF_ON
+                                  else ("$h" if g == common.GLYPH_HALF_OFF
+                                        else tables["glyph_to_ascii"].get(g, tables["glyph_to_sjis"].get(g, f"<G:{g:04X}>"))))
+                            for g in payload[:-1]
+                        )
+                        if JP_RE.search(stxt):
+                            sec1_jp_leftover += 1
                 for li, (rel_off, gs) in enumerate(parsed["lines"]):
                     common.check(gs[-1] == common.GLYPH_TERM, f"fid={efid} line {li} missing terminator")
                     for g in gs[:-1]:
@@ -481,12 +513,14 @@ def verify_iso(
 
     common.check(unmapped_glyphs == 0, f"Unmapped glyphs found: {unmapped_glyphs}")
     common.check(jp_leftover_lines == 0, f"Untranslated Japanese KSTS lines: {jp_leftover_lines}")
+    common.check(sec1_jp_leftover == 0, f"Untranslated Japanese KSTS sec[0]/sec[1] strings: {sec1_jp_leftover}")
     expected_untouched = 2679 - len(ksts_fids) - len(gfx_patched_files)
     common.check(txdt_checked + jpfl_checked == len(gfx_patched_files), "Not all patched graphics verified!")
     common.check(non_patched_checked == expected_untouched, f"Expected {expected_untouched} untouched files, got {non_patched_checked}")
     log(
         f"[PASS] PROJECT.BIN verified: {ksts_checked}/185 KSTS OK "
-        f"(sec7={total_sec7}, bc_0x03={total_bc}, unmapped={unmapped_glyphs}, jp_leftover={jp_leftover_lines}, allowed={jp_allowed_lines}), "
+        f"(sec7={total_sec7}, bc_0x03={total_bc}, sec1_strs={total_sec1_strings}, bc_0x01={total_bc_sec1_refs}, "
+        f"sec6_0x01={total_sec6_refs}, sec1_jp={sec1_jp_leftover}, unmapped={unmapped_glyphs}, jp_leftover={jp_leftover_lines}, allowed={jp_allowed_lines}), "
         f"{txdt_checked} TXDT + {jpfl_checked} JPFL ({gfx_subs_decoded} sub-textures decoded), "
         f"{non_patched_checked}/{expected_untouched} untouched files SHA-256 identical!"
     )
@@ -533,6 +567,10 @@ def verify_iso(
             "ksts_files": ksts_checked,
             "ksts_sec7_refs": total_sec7,
             "ksts_bc_refs": total_bc,
+            "ksts_sec1_strings": total_sec1_strings,
+            "ksts_sec1_jp_leftover": sec1_jp_leftover,
+            "ksts_bc_sec1_refs": total_bc_sec1_refs,
+            "ksts_sec6_refs": total_sec6_refs,
             "ksts_unmapped_glyphs": unmapped_glyphs,
             "ksts_jp_leftover_lines": jp_leftover_lines,
             "ksts_jp_allowed_lines": jp_allowed_lines,

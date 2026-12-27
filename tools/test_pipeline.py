@@ -216,9 +216,114 @@ def _test_project_bin_and_gfx_manifest() -> None:
     print("[TEST-PIPE] PROJECT.BIN parser & expected GFX set (684): PASS")
 
 
+def _test_ksts_sec1_choices_and_vm_remap() -> None:
+    # sec[0]: one type-2 int entry (8 B)
+    sec0 = struct.pack("<II", 2, 0x00000042)
+    # sec[1]:
+    #   +0x00: type=2 int (8 B)
+    #   +0x08: type=3 odd len=2 (6 + 4 = 10 B -> +2 B 0x7FFF pad = 12 B)
+    #   +0x14: type=3 even len=3 (6 + 6 = 12 B, no pad)
+    #   +0x20: type=1 float (8 B)
+    s1_a_orig = (0x00C1, common.GLYPH_TERM)
+    s1_b_orig = (0x00C2, 0x00C3, common.GLYPH_TERM)
+    sec1 = (
+        struct.pack("<II", 2, 7)
+        + struct.pack("<IH", 3, len(s1_a_orig)) + struct.pack(f"<{len(s1_a_orig)}H", *s1_a_orig) + b"\xff\x7f"
+        + struct.pack("<IH", 3, len(s1_b_orig)) + struct.pack(f"<{len(s1_b_orig)}H", *s1_b_orig)
+        + struct.pack("<II", 1, 0x3F800000)
+    )
+    common.check(len(sec1) == 0x28, f"Unexpected synthetic sec1 len: 0x{len(sec1):X}")
+
+    # sec[4]: exercise op 0x0A (2 args), op 0x1D (1 arg), op 0x25 (1 arg -> sec[5]), op 0x18 (1 arg -> sec[6]), op 0x17 (0 args)
+    sec4 = struct.pack(
+        "<IIIIIIIIIII",
+        0x0000000A, 0x01000008, 0x01000020,
+        0x0100001D, 0x01000014,
+        0x01000025, 0x03000008,
+        0x00000018, 0x06000000,
+        0x01000017,
+        0x00000000,
+    )
+    # sec[5]: 2 lines at rel offs 0x00 (8 B) and 0x08 (6 B) + 2 B pad -> 16 B
+    l0 = (0x00B6, 0x00B7, common.GLYPH_TERM)
+    l1 = (0x00B8, common.GLYPH_TERM)
+    text_pool = (
+        struct.pack(f"<{len(l0) + 1}H", len(l0), *l0)
+        + struct.pack(f"<{len(l1) + 1}H", len(l1), *l1)
+        + b"\x00\x00"
+    )
+    # sec[6]: 1 choice block with 2 entries referencing +0x08 and +0x14 (cond=0x01000000 and 0x01000020)
+    sec6 = struct.pack("<IIIIIII", 2, 0x01000008, 0x01000000, 0x10, 0x01000014, 0x01000020, 0x20)
+    sec7 = struct.pack("<III", 1, 0x08, 0) + struct.pack("<II", 0xFFFFFFFF, 0xFFFFFFFF)
+    sec8 = b"TAIL"
+
+    n_offs = 9
+    o0 = 12 + n_offs * 4
+    o1 = o0 + len(sec0)
+    o2 = o1 + len(sec1)
+    o5 = o2 + len(sec4)
+    o6 = o5 + len(text_pool)
+    o7 = o6 + len(sec6)
+    o8 = o7 + len(sec7)
+    offs = [o0, o1, o2, o2, o2, o5, o6, o7, o8]
+    raw = struct.pack("<4sII", b"KSTS", n_offs, 0) + b"".join(struct.pack("<I", o | 0x80000000) for o in offs)
+    raw += sec0 + sec1 + sec4 + text_pool + sec6 + sec7 + sec8
+
+    p = common.parse_ksts(raw)
+    # Replace:
+    #   +0x08 (len=2, 12 B) -> len=5 (6 + 10 = 16 B, no pad -> delta +4)
+    #   +0x14 (len=3, 12 B) -> len=4 (6 + 8 = 14 B + 2 B 0x7FFF pad = 16 B -> delta +4)
+    #   float shifts from +0x20 -> +0x28; total delta1 = +8
+    # Replace text pool line 0 (8 B -> 12 B, delta5 = +4; line 1 moves 0x08 -> 0x0C)
+    new_lines = [
+        (0x00A1, 0x00A2, 0x00A3, 0x00A4, common.GLYPH_TERM),
+        (0x00B8, common.GLYPH_TERM),
+    ]
+    new_sec1 = {
+        0x08: (0x00D1, 0x00D2, 0x00D3, 0x00D4, common.GLYPH_TERM),
+        0x14: (0x00E1, 0x00E2, 0x00E3, common.GLYPH_TERM),
+    }
+    rebuilt = common.rebuild_ksts(p, new_lines, new_sec1_strings=new_sec1)
+    p2 = common.parse_ksts(rebuilt)
+
+    # Dual-delta offset checks: offs[2..5] += delta1 (+8); offs[6..8] += delta1 + delta5 (+12)
+    for i in range(2, 6):
+        common.check(p2["offs"][i] == p["offs"][i] + 8, f"offs[{i}] expected +8, got {p2['offs'][i] - p['offs'][i]}")
+    for i in range(6, 9):
+        common.check(p2["offs"][i] == p["offs"][i] + 12, f"offs[{i}] expected +12, got {p2['offs'][i] - p['offs'][i]}")
+
+    # Verify sec[1] entries & 0x7FFF padding
+    s1_bytes = rebuilt[p2["offs"][1]:p2["offs"][2]]
+    common.check(s1_bytes[0x26:0x28] == b"\xff\x7f", f"Expected 0x7FFF pad on odd sec[1] entry, got {s1_bytes[0x26:0x28].hex()}")
+    s1_parsed = common.parse_ksts_sec1(s1_bytes)
+    common.check([r for r, _, _ in s1_parsed] == [0x00, 0x08, 0x18, 0x28], f"Unexpected remapped sec[1] offs: {s1_parsed}")
+
+    # Verify sec[4] 0x01xxxxxx and 0x03xxxxxx remapping
+    s4_bytes = rebuilt[p2["offs"][4]:p2["offs"][5]]
+    s4_words = struct.unpack("<11I", s4_bytes)
+    expected_s4 = (
+        0x0000000A, 0x01000008, 0x01000028,
+        0x0100001D, 0x01000018,
+        0x01000025, 0x0300000C,
+        0x00000018, 0x06000000,
+        0x01000017,
+        0x00000000,
+    )
+    common.check(s4_words == expected_s4, f"Bad remapped sec[4]: {tuple(hex(w) for w in s4_words)}")
+    common.check(len(common.walk_ksts_sec4_sec1_refs(s4_bytes, {0x00, 0x08, 0x18, 0x28})) == 3, "Expected 3 sec[4] 0x01 refs")
+
+    # Verify sec[6] remapping
+    s6_words = struct.unpack("<7I", p2["sec67"])
+    expected_s6 = (2, 0x01000008, 0x01000000, 0x10, 0x01000018, 0x01000028, 0x20)
+    common.check(s6_words == expected_s6, f"Bad remapped sec[6]: {tuple(hex(w) for w in s6_words)}")
+    common.check(len(common.walk_ksts_sec6_sec1_refs(p2["sec67"], {0x00, 0x08, 0x18, 0x28})) == 4, "Expected 4 sec[6] 0x01 refs")
+    print("[TEST-PIPE] KSTS sec[1] choices & VM/sec[6] remapping: PASS")
+
+
 def main() -> None:
     _test_elf_relocation()
     _test_ksts_heuristic_and_rebuild()
+    _test_ksts_sec1_choices_and_vm_remap()
     _test_project_bin_and_gfx_manifest()
     print("[TEST-PIPE] ALL SYNTHETIC PIPELINE TESTS PASSED!")
 

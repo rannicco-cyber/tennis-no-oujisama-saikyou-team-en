@@ -20022,5 +20022,405 @@
       "0x3C1CD0"
     ],
     "jp": "破滅への輪舞曲（ロンド）"
+  },
+  {
+    "id": "U16_2001",
+    "vaddr": "0x004145E0",
+    "file_off": 3229280,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314B38"
+    ],
+    "jp": "激突アジアカップ"
+  },
+  {
+    "id": "U16_2002",
+    "vaddr": "0x00414600",
+    "file_off": 3229312,
+    "orig_bytes": 22,
+    "data_ptrs": [
+      "0x314B0C"
+    ],
+    "jp": "よみがえった焼きそば"
+  },
+  {
+    "id": "U16_2003",
+    "vaddr": "0x00414618",
+    "file_off": 3229336,
+    "orig_bytes": 14,
+    "data_ptrs": [
+      "0x314AE0"
+    ],
+    "jp": "江戸っ走り！"
+  },
+  {
+    "id": "U16_2004",
+    "vaddr": "0x00414628",
+    "file_off": 3229352,
+    "orig_bytes": 12,
+    "data_ptrs": [
+      "0x314AB4"
+    ],
+    "jp": "理科室にて"
+  },
+  {
+    "id": "U16_2005",
+    "vaddr": "0x00414640",
+    "file_off": 3229376,
+    "orig_bytes": 24,
+    "data_ptrs": [
+      "0x314A88"
+    ],
+    "jp": "時を越えた純愛について"
+  },
+  {
+    "id": "U16_2006",
+    "vaddr": "0x00414660",
+    "file_off": 3229408,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314B3C"
+    ],
+    "jp": "よろしくサッカー"
+  },
+  {
+    "id": "U16_2007",
+    "vaddr": "0x00414678",
+    "file_off": 3229432,
+    "orig_bytes": 12,
+    "data_ptrs": [
+      "0x314B10"
+    ],
+    "jp": "密室に夢中"
+  },
+  {
+    "id": "U16_2008",
+    "vaddr": "0x00414688",
+    "file_off": 3229448,
+    "orig_bytes": 14,
+    "data_ptrs": [
+      "0x314AE4"
+    ],
+    "jp": "蝦夷に畏まり"
+  },
+  {
+    "id": "U16_2009",
+    "vaddr": "0x004146A0",
+    "file_off": 3229472,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314AB8"
+    ],
+    "jp": "ホラー学園卒業式"
+  },
+  {
+    "id": "U16_2010",
+    "vaddr": "0x004146C0",
+    "file_off": 3229504,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314A8C"
+    ],
+    "jp": "みつめられたい☆"
+  },
+  {
+    "id": "U16_2011",
+    "vaddr": "0x004146E0",
+    "file_off": 3229536,
+    "orig_bytes": 24,
+    "data_ptrs": [
+      "0x314B40"
+    ],
+    "jp": "スポーツ中継マニュアル"
+  },
+  {
+    "id": "U16_2012",
+    "vaddr": "0x004146F8",
+    "file_off": 3229560,
+    "orig_bytes": 14,
+    "data_ptrs": [
+      "0x314B14"
+    ],
+    "jp": "犯人は誰一人"
+  },
+  {
+    "id": "U16_2013",
+    "vaddr": "0x00414710",
+    "file_off": 3229584,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314AE8"
+    ],
+    "jp": "裏・日本史・紐と帯"
+  },
+  {
+    "id": "U16_2014",
+    "vaddr": "0x00414730",
+    "file_off": 3229616,
+    "orig_bytes": 16,
+    "data_ptrs": [
+      "0x314ABC"
+    ],
+    "jp": "廃校舎の鏡の中"
+  },
+  {
+    "id": "U16_2015",
+    "vaddr": "0x00414740",
+    "file_off": 3229632,
+    "orig_bytes": 16,
+    "data_ptrs": [
+      "0x314B44"
+    ],
+    "jp": "審判入門ビデオ"
+  },
+  {
+    "id": "U16_2016",
+    "vaddr": "0x00414750",
+    "file_off": 3229648,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314B18"
+    ],
+    "jp": "赤ん坊が見ていた"
+  },
+  {
+    "id": "U16_2017",
+    "vaddr": "0x00414770",
+    "file_off": 3229680,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314AEC"
+    ],
+    "jp": "ナポレオンの瀬戸際"
+  },
+  {
+    "id": "U16_2018",
+    "vaddr": "0x00414790",
+    "file_off": 3229712,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314B48"
+    ],
+    "jp": "勝どきベースボール"
+  },
+  {
+    "id": "U16_2019",
+    "vaddr": "0x004147B0",
+    "file_off": 3229744,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314B1C"
+    ],
+    "jp": "警察猫ニャンパン"
+  },
+  {
+    "id": "U16_2020",
+    "vaddr": "0x004147C8",
+    "file_off": 3229768,
+    "orig_bytes": 14,
+    "data_ptrs": [
+      "0x314B4C"
+    ],
+    "jp": "振り逃げ祭り"
+  },
+  {
+    "id": "U16_2021",
+    "vaddr": "0x004147E0",
+    "file_off": 3229792,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314A70"
+    ],
+    "jp": "恋に恋して恋がくれ"
+  },
+  {
+    "id": "U16_2022",
+    "vaddr": "0x00414800",
+    "file_off": 3229824,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314AA0"
+    ],
+    "jp": "校長室に住むカラス"
+  },
+  {
+    "id": "U16_2023",
+    "vaddr": "0x00414820",
+    "file_off": 3229856,
+    "orig_bytes": 26,
+    "data_ptrs": [
+      "0x314A74"
+    ],
+    "jp": "アカシアの花・ラブゲーム"
+  },
+  {
+    "id": "U16_2024",
+    "vaddr": "0x00414840",
+    "file_off": 3229888,
+    "orig_bytes": 12,
+    "data_ptrs": [
+      "0x314AD0"
+    ],
+    "jp": "利家の真実"
+  },
+  {
+    "id": "U16_2025",
+    "vaddr": "0x00414850",
+    "file_off": 3229904,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314AA4"
+    ],
+    "jp": "真夜中の生徒会長"
+  },
+  {
+    "id": "U16_2026",
+    "vaddr": "0x00414870",
+    "file_off": 3229936,
+    "orig_bytes": 36,
+    "data_ptrs": [
+      "0x314A78"
+    ],
+    "jp": "それでも僕からいつまでも愛しい君へ"
+  },
+  {
+    "id": "U16_2027",
+    "vaddr": "0x004148A0",
+    "file_off": 3229984,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314B00"
+    ],
+    "jp": "御神楽奉納殺人事件"
+  },
+  {
+    "id": "U16_2028",
+    "vaddr": "0x004148C0",
+    "file_off": 3230016,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314AD4"
+    ],
+    "jp": "北条家のお庭番３９"
+  },
+  {
+    "id": "U16_2029",
+    "vaddr": "0x004148D8",
+    "file_off": 3230040,
+    "orig_bytes": 14,
+    "data_ptrs": [
+      "0x314AA8"
+    ],
+    "jp": "二つの図書室"
+  },
+  {
+    "id": "U16_2030",
+    "vaddr": "0x004148F0",
+    "file_off": 3230064,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314A7C"
+    ],
+    "jp": "愛は世界を巡って"
+  },
+  {
+    "id": "U16_2031",
+    "vaddr": "0x00414910",
+    "file_off": 3230096,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314B30"
+    ],
+    "jp": "バレーボールアワー"
+  },
+  {
+    "id": "U16_2032",
+    "vaddr": "0x00414930",
+    "file_off": 3230128,
+    "orig_bytes": 20,
+    "data_ptrs": [
+      "0x314B04"
+    ],
+    "jp": "奇縁・蟹石と海老石"
+  },
+  {
+    "id": "U16_2033",
+    "vaddr": "0x00414948",
+    "file_off": 3230152,
+    "orig_bytes": 10,
+    "data_ptrs": [
+      "0x314AD8"
+    ],
+    "jp": "峠の合戦"
+  },
+  {
+    "id": "U16_2034",
+    "vaddr": "0x00414960",
+    "file_off": 3230176,
+    "orig_bytes": 16,
+    "data_ptrs": [
+      "0x314AAC"
+    ],
+    "jp": "ささやくトイレ"
+  },
+  {
+    "id": "U16_2035",
+    "vaddr": "0x00414970",
+    "file_off": 3230192,
+    "orig_bytes": 12,
+    "data_ptrs": [
+      "0x314A80"
+    ],
+    "jp": "恋愛弁護人"
+  },
+  {
+    "id": "U16_2036",
+    "vaddr": "0x00414980",
+    "file_off": 3230208,
+    "orig_bytes": 10,
+    "data_ptrs": [
+      "0x314B34"
+    ],
+    "jp": "野球人生"
+  },
+  {
+    "id": "U16_2037",
+    "vaddr": "0x00414990",
+    "file_off": 3230224,
+    "orig_bytes": 10,
+    "data_ptrs": [
+      "0x314B08"
+    ],
+    "jp": "明日の涙"
+  },
+  {
+    "id": "U16_2038",
+    "vaddr": "0x004149A0",
+    "file_off": 3230240,
+    "orig_bytes": 6,
+    "data_ptrs": [
+      "0x314ADC"
+    ],
+    "jp": "鬼刀"
+  },
+  {
+    "id": "U16_2039",
+    "vaddr": "0x004149B0",
+    "file_off": 3230256,
+    "orig_bytes": 18,
+    "data_ptrs": [
+      "0x314AB0"
+    ],
+    "jp": "帰ってきた同級生"
+  },
+  {
+    "id": "U16_2040",
+    "vaddr": "0x004149D0",
+    "file_off": 3230288,
+    "orig_bytes": 24,
+    "data_ptrs": [
+      "0x314A84"
+    ],
+    "jp": "ヤマトナデシコさん北へ"
   }
 ]

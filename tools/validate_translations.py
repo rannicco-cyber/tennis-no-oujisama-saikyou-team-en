@@ -133,6 +133,59 @@ def validate_translations(report_path: str = None) -> dict:
     if ksts_jp:
         errors.append(f"KSTS non-allowlisted Japanese leftovers: {len(ksts_jp)}")
 
+    # 3b. KSTS Section 1 choice strings
+    choices_path = os.path.join(common.TRANS_DIR, "ksts_choices.json")
+    choices_errors = []
+    choices_empty = []
+    choices_nl = []
+    choices_jp = []
+    choices_jp_allowed = []
+    choices_total = 0
+    if not os.path.isfile(choices_path):
+        choices_errors.append(f"Missing {choices_path}")
+    else:
+        with open(choices_path, "r", encoding="utf-8") as f:
+            ksts_choices = json.load(f)
+        if not isinstance(ksts_choices, list) or not ksts_choices:
+            choices_errors.append("ksts_choices.json must be a non-empty list")
+        else:
+            choices_total = len(ksts_choices)
+            seen_ids = set()
+            seen_locs = set()
+            allow_choices = allow.get("ksts_choices", set())
+            for idx, rec in enumerate(ksts_choices):
+                cid = rec.get("id")
+                fid = rec.get("fid")
+                sec1_off = rec.get("sec1_off")
+                en = str(rec.get("en", ""))
+                if not cid or cid in seen_ids:
+                    choices_errors.append(f"ksts_choices[{idx}]: missing/duplicate id {cid!r}")
+                else:
+                    seen_ids.add(cid)
+                loc = (fid, sec1_off)
+                if fid is None or sec1_off is None or loc in seen_locs:
+                    choices_errors.append(f"ksts_choices[{idx}]: missing/duplicate (fid, sec1_off) {loc!r}")
+                else:
+                    seen_locs.add(loc)
+                if not en.strip():
+                    choices_empty.append(cid or f"[{idx}]")
+                if "\n" in en:
+                    choices_nl.append(cid or f"[{idx}]")
+                if JP_RE.search(en):
+                    if cid in allow_choices:
+                        choices_jp_allowed.append(cid)
+                    else:
+                        choices_jp.append({"id": cid, "fid": fid, "en": en})
+
+    if choices_errors:
+        errors.append(f"KSTS choices schema errors: {len(choices_errors)} (e.g. {choices_errors[:5]})")
+    if choices_empty:
+        errors.append(f"KSTS choices empty translations: {len(choices_empty)}")
+    if choices_nl:
+        errors.append(f"KSTS choices contain newlines: {len(choices_nl)}")
+    if choices_jp:
+        errors.append(f"KSTS choices non-allowlisted Japanese leftovers: {len(choices_jp)}")
+
     # 4. Graphics JSON files
     gfx_dir = os.path.join(common.TRANS_DIR, "gfx")
     gfx_bad = []
@@ -218,6 +271,14 @@ def validate_translations(report_path: str = None) -> dict:
             "jp_leftover": ksts_jp,
             "jp_allowed": ksts_jp_allowed,
         },
+        "ksts_choices": {
+            "total": choices_total,
+            "empty": choices_empty,
+            "newlines": choices_nl,
+            "jp_leftover": choices_jp,
+            "jp_allowed": choices_jp_allowed,
+            "schema_errors": choices_errors,
+        },
         "gfx": {
             "counts": gfx_counts,
             "errors": gfx_bad,
@@ -233,6 +294,7 @@ def validate_translations(report_path: str = None) -> dict:
         f"ELF_SJIS={len(elf_strs)} (miss={len(elf_missing)}, empty={len(elf_empty)}, jp={len(elf_jp)}, fmt_bad={len(elf_fmt_bad)}) | "
         f"ELF_U16={len(u16_strs)} (miss={len(u16_missing)}, empty={len(u16_empty)}, jp={len(u16_jp)}) | "
         f"KSTS={len(ksts_uniq)} (miss={len(ksts_missing)}, empty={len(ksts_empty)}, jp={len(ksts_jp)}) | "
+        f"KSTS_CHOICES={choices_total} (empty={len(choices_empty)}, jp={len(choices_jp)}) | "
         f"GFX={gfx_counts} (bad={len(gfx_bad)}) | "
         f"overrides={len(manual_overrides['leader_skill_concise_overrides'])}"
     )

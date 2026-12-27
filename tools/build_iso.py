@@ -20,6 +20,7 @@ ELF_TR_PATH = os.path.join(common.TRANS_DIR, "elf_translations.json")
 ELF_U16_STRS_PATH = os.path.join(common.TRANS_DIR, "elf_u16_strings.json")
 ELF_U16_TR_PATH = os.path.join(common.TRANS_DIR, "elf_u16_translations.json")
 KSTS_TR_PATH = os.path.join(common.TRANS_DIR, "ksts_translations.json")
+KSTS_CHOICES_PATH = os.path.join(common.TRANS_DIR, "ksts_choices.json")
 KSTS_MANIFEST_PATH = os.path.join(common.TRANS_DIR, "ksts_manifest.json")
 GFX_PATCHED_DIR = os.path.join(common.TRANS_DIR, "gfx_patched")
 GFX_NAME_RE = re.compile(r"^(TXDT|JPFL)_(\d+)\.bin$")
@@ -375,9 +376,21 @@ def patch_elf(orig_elf: bytes, tables: dict) -> bytes:
 def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_path: str) -> dict:
     with open(KSTS_TR_PATH, encoding="utf-8") as f:
         ksts_tr = json.load(f)
+    with open(KSTS_CHOICES_PATH, encoding="utf-8") as f:
+        ksts_choices = json.load(f)
     with open(KSTS_MANIFEST_PATH, encoding="utf-8") as f:
         manifest = json.load(f)
     manifest_by_fid = {m["fid"]: m for m in manifest}
+    choices_by_fid = defaultdict(dict)
+    for rec in ksts_choices:
+        cfid = int(rec["fid"])
+        coff = int(rec["sec1_off"])
+        common.check(cfid in manifest_by_fid, f"ksts_choices fid={cfid} not in ksts_manifest.json")
+        common.check(coff not in choices_by_fid[cfid], f"Duplicate ksts_choices entry fid={cfid} sec1_off=0x{coff:X}")
+        choices_by_fid[cfid][coff] = tuple(
+            common.encode_text_to_glyphs(rec["en"], tables, prefer_ascii=True, add_term=True)
+        )
+    choices_applied = 0
 
     gfx_by_fid = {}
     if os.path.isdir(GFX_PATCHED_DIR):
@@ -439,7 +452,11 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
                         en = ksts_tr[uid]
                         gs = tuple(common.encode_text_to_glyphs(en, tables, prefer_ascii=True, add_term=True))
                         new_glyph_lines.append(gs)
-                    out_data = common.rebuild_ksts(parsed, new_glyph_lines, preserve_pad=None)
+                    fid_choices = choices_by_fid.get(fid, {})
+                    out_data = common.rebuild_ksts(
+                        parsed, new_glyph_lines, preserve_pad=None, new_sec1_strings=fid_choices
+                    )
+                    choices_applied += len(fid_choices)
                     rebuilt_ksts_sizes.append((fid, len(data), len(out_data)))
                     if len(out_data) > 8 * 1024 * 1024:
                         raise RuntimeError(f"Rebuilt KSTS fid={fid} exceeded 8 MB safety cap: {len(out_data)} bytes!")
@@ -498,7 +515,7 @@ def rebuild_project_bin(orig_iso_path: str, entries: dict, tables: dict, out_pb_
     gfx_orig_tot = sum(osz for _, _, osz, _ in patched_gfx_stats)
     gfx_new_tot = sum(nsz for _, _, _, nsz in patched_gfx_stats)
     print(
-        f"[PB-REPACK] Rebuilt {len(rebuilt_ksts_sizes)} KSTS files. "
+        f"[PB-REPACK] Rebuilt {len(rebuilt_ksts_sizes)} KSTS files ({choices_applied} choices translated). "
         f"Injected {len(patched_gfx_stats)} patched graphics ({n_txdt} TXDT, {n_jpfl} JPFL): "
         f"{gfx_orig_tot} -> {gfx_new_tot} bytes (delta {gfx_new_tot - gfx_orig_tot:+d} bytes). "
         f"PROJECT.BIN: {pb_entry['size']} -> {new_pb_bytes} bytes ({pb_entry['size']//2048} -> {new_pb_sectors} sectors)"

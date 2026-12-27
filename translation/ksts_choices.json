@@ -1,0 +1,1262 @@
+[
+  {
+    "id": "KC_000",
+    "fid": 312,
+    "sec1_off": 32,
+    "orig_jp": "約束する",
+    "en": "Make a promise"
+  },
+  {
+    "id": "KC_001",
+    "fid": 312,
+    "sec1_off": 56,
+    "orig_jp": "約束しない",
+    "en": "Don't promise"
+  },
+  {
+    "id": "KC_002",
+    "fid": 313,
+    "sec1_off": 8,
+    "orig_jp": "無視する",
+    "en": "Ignore them"
+  },
+  {
+    "id": "KC_003",
+    "fid": 313,
+    "sec1_off": 232,
+    "orig_jp": "勝負を受ける",
+    "en": "Accept the challenge"
+  },
+  {
+    "id": "KC_004",
+    "fid": 318,
+    "sec1_off": 104,
+    "orig_jp": "練習を許可する",
+    "en": "Allow the practice"
+  },
+  {
+    "id": "KC_005",
+    "fid": 318,
+    "sec1_off": 136,
+    "orig_jp": "練習を受け付けない",
+    "en": "Decline the practice"
+  },
+  {
+    "id": "KC_006",
+    "fid": 319,
+    "sec1_off": 104,
+    "orig_jp": "練習を許可する",
+    "en": "Allow the practice"
+  },
+  {
+    "id": "KC_007",
+    "fid": 319,
+    "sec1_off": 136,
+    "orig_jp": "練習を受け付けない",
+    "en": "Decline the practice"
+  },
+  {
+    "id": "KC_008",
+    "fid": 321,
+    "sec1_off": 72,
+    "orig_jp": "後を追わせる",
+    "en": "Have a teammate follow"
+  },
+  {
+    "id": "KC_009",
+    "fid": 321,
+    "sec1_off": 116,
+    "orig_jp": "後を追う",
+    "en": "Go after them"
+  },
+  {
+    "id": "KC_010",
+    "fid": 321,
+    "sec1_off": 156,
+    "orig_jp": "後を追わせない",
+    "en": "Don't send anyone"
+  },
+  {
+    "id": "KC_011",
+    "fid": 322,
+    "sec1_off": 56,
+    "orig_jp": "右によける",
+    "en": "Dodge right"
+  },
+  {
+    "id": "KC_012",
+    "fid": 322,
+    "sec1_off": 84,
+    "orig_jp": "じっとしている",
+    "en": "Stay still"
+  },
+  {
+    "id": "KC_013",
+    "fid": 322,
+    "sec1_off": 116,
+    "orig_jp": "左によける",
+    "en": "Dodge left"
+  },
+  {
+    "id": "KC_014",
+    "fid": 322,
+    "sec1_off": 144,
+    "orig_jp": "よけ損なう",
+    "en": "Fail to dodge"
+  },
+  {
+    "id": "KC_015",
+    "fid": 326,
+    "sec1_off": 8,
+    "orig_jp": "無視する",
+    "en": "Ignore them"
+  },
+  {
+    "id": "KC_016",
+    "fid": 326,
+    "sec1_off": 192,
+    "orig_jp": "試合させる",
+    "en": "Have them play a match"
+  },
+  {
+    "id": "KC_017",
+    "fid": 329,
+    "sec1_off": 48,
+    "orig_jp": "ダブルスを組む約束をする",
+    "en": "Promise to play doubles"
+  },
+  {
+    "id": "KC_018",
+    "fid": 329,
+    "sec1_off": 88,
+    "orig_jp": "約束できないと断る",
+    "en": "Say you can't promise"
+  },
+  {
+    "id": "KC_019",
+    "fid": 333,
+    "sec1_off": 128,
+    "orig_jp": "いさめる",
+    "en": "Reprimand them"
+  },
+  {
+    "id": "KC_020",
+    "fid": 333,
+    "sec1_off": 152,
+    "orig_jp": "気にしない",
+    "en": "Let it slide"
+  },
+  {
+    "id": "KC_021",
+    "fid": 333,
+    "sec1_off": 204,
+    "orig_jp": "待つ",
+    "en": "Wait"
+  },
+  {
+    "id": "KC_022",
+    "fid": 333,
+    "sec1_off": 224,
+    "orig_jp": "待たない",
+    "en": "Don't wait"
+  },
+  {
+    "id": "KC_023",
+    "fid": 335,
+    "sec1_off": 8,
+    "orig_jp": "興味を示さない",
+    "en": "Show no interest"
+  },
+  {
+    "id": "KC_024",
+    "fid": 335,
+    "sec1_off": 200,
+    "orig_jp": "占いしてみる",
+    "en": "Try fortune-telling"
+  },
+  {
+    "id": "KC_025",
+    "fid": 336,
+    "sec1_off": 232,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_026",
+    "fid": 336,
+    "sec1_off": 276,
+    "orig_jp": "気にしない",
+    "en": "Never mind"
+  },
+  {
+    "id": "KC_027",
+    "fid": 337,
+    "sec1_off": 128,
+    "orig_jp": "ストリートテニスをしてみる",
+    "en": "Try some street tennis"
+  },
+  {
+    "id": "KC_028",
+    "fid": 337,
+    "sec1_off": 180,
+    "orig_jp": "ストリートテニスには興味ない",
+    "en": "Not interested in street tennis"
+  },
+  {
+    "id": "KC_029",
+    "fid": 338,
+    "sec1_off": 136,
+    "orig_jp": "後を追う",
+    "en": "Go after them"
+  },
+  {
+    "id": "KC_030",
+    "fid": 338,
+    "sec1_off": 160,
+    "orig_jp": "気にしない",
+    "en": "Never mind"
+  },
+  {
+    "id": "KC_031",
+    "fid": 340,
+    "sec1_off": 120,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_032",
+    "fid": 340,
+    "sec1_off": 140,
+    "orig_jp": "声をかけない",
+    "en": "Don't call out"
+  },
+  {
+    "id": "KC_033",
+    "fid": 343,
+    "sec1_off": 176,
+    "orig_jp": "飲む",
+    "en": "Drink it"
+  },
+  {
+    "id": "KC_034",
+    "fid": 343,
+    "sec1_off": 204,
+    "orig_jp": "飲まない",
+    "en": "Don't drink it"
+  },
+  {
+    "id": "KC_035",
+    "fid": 343,
+    "sec1_off": 236,
+    "orig_jp": "誰かに飲んでもらう",
+    "en": "Have someone else drink it"
+  },
+  {
+    "id": "KC_036",
+    "fid": 347,
+    "sec1_off": 104,
+    "orig_jp": "一緒に遊ぶ",
+    "en": "Play together"
+  },
+  {
+    "id": "KC_037",
+    "fid": 347,
+    "sec1_off": 132,
+    "orig_jp": "ダッシュで帰る",
+    "en": "Dash back home"
+  },
+  {
+    "id": "KC_038",
+    "fid": 350,
+    "sec1_off": 136,
+    "orig_jp": "マッサージを頼む",
+    "en": "Ask for a massage"
+  },
+  {
+    "id": "KC_039",
+    "fid": 350,
+    "sec1_off": 168,
+    "orig_jp": "マッサージを断る",
+    "en": "Decline the massage"
+  },
+  {
+    "id": "KC_040",
+    "fid": 351,
+    "sec1_off": 0,
+    "orig_jp": "遠慮する",
+    "en": "Pass this time"
+  },
+  {
+    "id": "KC_041",
+    "fid": 351,
+    "sec1_off": 168,
+    "orig_jp": "手を挙げる",
+    "en": "Raise your hand"
+  },
+  {
+    "id": "KC_042",
+    "fid": 352,
+    "sec1_off": 136,
+    "orig_jp": "本当のテニスに興味がある",
+    "en": "Interested in 'real tennis'"
+  },
+  {
+    "id": "KC_043",
+    "fid": 352,
+    "sec1_off": 168,
+    "orig_jp": "本当のテニスに興味がない",
+    "en": "Not interested in 'real tennis'"
+  },
+  {
+    "id": "KC_044",
+    "fid": 355,
+    "sec1_off": 80,
+    "orig_jp": "チーム員を賭ける",
+    "en": "Bet a teammate"
+  },
+  {
+    "id": "KC_045",
+    "fid": 355,
+    "sec1_off": 112,
+    "orig_jp": "チーム名を賭ける",
+    "en": "Bet our team name"
+  },
+  {
+    "id": "KC_046",
+    "fid": 355,
+    "sec1_off": 144,
+    "orig_jp": "賭などしない",
+    "en": "Refuse to bet"
+  },
+  {
+    "id": "KC_047",
+    "fid": 362,
+    "sec1_off": 112,
+    "orig_jp": "是非入ってもらう",
+    "en": "Gladly have them join"
+  },
+  {
+    "id": "KC_048",
+    "fid": 362,
+    "sec1_off": 136,
+    "orig_jp": "断る",
+    "en": "Decline"
+  },
+  {
+    "id": "KC_049",
+    "fid": 363,
+    "sec1_off": 112,
+    "orig_jp": "今こそ入ってもらう",
+    "en": "Have them join right now"
+  },
+  {
+    "id": "KC_050",
+    "fid": 363,
+    "sec1_off": 140,
+    "orig_jp": "断る",
+    "en": "Decline"
+  },
+  {
+    "id": "KC_051",
+    "fid": 367,
+    "sec1_off": 104,
+    "orig_jp": "チーム員を一人外す",
+    "en": "Drop one teammate"
+  },
+  {
+    "id": "KC_052",
+    "fid": 367,
+    "sec1_off": 140,
+    "orig_jp": "やはりこの人の参加を見合わせる",
+    "en": "Pass on adding them after all"
+  },
+  {
+    "id": "KC_053",
+    "fid": 388,
+    "sec1_off": 48,
+    "orig_jp": "フットワーク強化",
+    "en": "Boost Footwork"
+  },
+  {
+    "id": "KC_054",
+    "fid": 388,
+    "sec1_off": 88,
+    "orig_jp": "テクニック強化",
+    "en": "Boost Technique"
+  },
+  {
+    "id": "KC_055",
+    "fid": 388,
+    "sec1_off": 128,
+    "orig_jp": "パワー強化",
+    "en": "Boost Power"
+  },
+  {
+    "id": "KC_056",
+    "fid": 388,
+    "sec1_off": 164,
+    "orig_jp": "スタミナ強化",
+    "en": "Boost Stamina"
+  },
+  {
+    "id": "KC_057",
+    "fid": 388,
+    "sec1_off": 224,
+    "orig_jp": "メンタル強化",
+    "en": "Boost Mental"
+  },
+  {
+    "id": "KC_058",
+    "fid": 391,
+    "sec1_off": 88,
+    "orig_jp": "一緒に練習する",
+    "en": "Practice together"
+  },
+  {
+    "id": "KC_059",
+    "fid": 391,
+    "sec1_off": 112,
+    "orig_jp": "断る",
+    "en": "Decline"
+  },
+  {
+    "id": "KC_060",
+    "fid": 392,
+    "sec1_off": 48,
+    "orig_jp": "休みの約束をする",
+    "en": "Make plans for the day off"
+  },
+  {
+    "id": "KC_061",
+    "fid": 392,
+    "sec1_off": 72,
+    "orig_jp": "約束できない",
+    "en": "Can't promise"
+  },
+  {
+    "id": "KC_062",
+    "fid": 394,
+    "sec1_off": 48,
+    "orig_jp": "続ける",
+    "en": "Continue"
+  },
+  {
+    "id": "KC_063",
+    "fid": 394,
+    "sec1_off": 64,
+    "orig_jp": "続けない",
+    "en": "Don't continue"
+  },
+  {
+    "id": "KC_064",
+    "fid": 397,
+    "sec1_off": 8,
+    "orig_jp": "爆裂バーガー",
+    "en": "Blast Burger"
+  },
+  {
+    "id": "KC_065",
+    "fid": 397,
+    "sec1_off": 44,
+    "orig_jp": "ピロリンピッツァ",
+    "en": "Pirorin Pizza"
+  },
+  {
+    "id": "KC_066",
+    "fid": 397,
+    "sec1_off": 84,
+    "orig_jp": "牛丼のちょび牛",
+    "en": "Chobi-Gyu Beef Bowls"
+  },
+  {
+    "id": "KC_067",
+    "fid": 402,
+    "sec1_off": 8,
+    "orig_jp": "声をかけない",
+    "en": "Don't call out"
+  },
+  {
+    "id": "KC_068",
+    "fid": 402,
+    "sec1_off": 220,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_069",
+    "fid": 404,
+    "sec1_off": 104,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_070",
+    "fid": 404,
+    "sec1_off": 124,
+    "orig_jp": "声をかけない",
+    "en": "Don't call out"
+  },
+  {
+    "id": "KC_071",
+    "fid": 405,
+    "sec1_off": 136,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_072",
+    "fid": 405,
+    "sec1_off": 156,
+    "orig_jp": "声をかけない",
+    "en": "Don't call out"
+  },
+  {
+    "id": "KC_073",
+    "fid": 406,
+    "sec1_off": 120,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_074",
+    "fid": 406,
+    "sec1_off": 140,
+    "orig_jp": "声をかけない",
+    "en": "Don't call out"
+  },
+  {
+    "id": "KC_075",
+    "fid": 408,
+    "sec1_off": 88,
+    "orig_jp": "チームに入ってもらう",
+    "en": "Let them join the team"
+  },
+  {
+    "id": "KC_076",
+    "fid": 408,
+    "sec1_off": 116,
+    "orig_jp": "売り込みを断る",
+    "en": "Turn down the offer"
+  },
+  {
+    "id": "KC_077",
+    "fid": 409,
+    "sec1_off": 160,
+    "orig_jp": "調査に行かせる",
+    "en": "Send them to scout"
+  },
+  {
+    "id": "KC_078",
+    "fid": 409,
+    "sec1_off": 200,
+    "orig_jp": "調査に行かせない",
+    "en": "Don't send them to scout"
+  },
+  {
+    "id": "KC_079",
+    "fid": 412,
+    "sec1_off": 280,
+    "orig_jp": "頑張って起こす",
+    "en": "Try hard to wake him up"
+  },
+  {
+    "id": "KC_080",
+    "fid": 412,
+    "sec1_off": 328,
+    "orig_jp": "ほっとく",
+    "en": "Leave him alone"
+  },
+  {
+    "id": "KC_081",
+    "fid": 413,
+    "sec1_off": 32,
+    "orig_jp": "大きい箱をとる",
+    "en": "Take the large box"
+  },
+  {
+    "id": "KC_082",
+    "fid": 413,
+    "sec1_off": 72,
+    "orig_jp": "普通の箱をとる",
+    "en": "Take the regular box"
+  },
+  {
+    "id": "KC_083",
+    "fid": 413,
+    "sec1_off": 136,
+    "orig_jp": "小さい箱をとる",
+    "en": "Take the small box"
+  },
+  {
+    "id": "KC_084",
+    "fid": 413,
+    "sec1_off": 176,
+    "orig_jp": "先に選ばせる",
+    "en": "Let them pick first"
+  },
+  {
+    "id": "KC_085",
+    "fid": 417,
+    "sec1_off": 8,
+    "orig_jp": "嫌な気がするので誘わない",
+    "en": "Bad feeling, so don't invite them"
+  },
+  {
+    "id": "KC_086",
+    "fid": 417,
+    "sec1_off": 288,
+    "orig_jp": "確かめに行こうと誘う",
+    "en": "Suggest going to check it out"
+  },
+  {
+    "id": "KC_087",
+    "fid": 422,
+    "sec1_off": 184,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_088",
+    "fid": 422,
+    "sec1_off": 220,
+    "orig_jp": "声をかけない",
+    "en": "Don't call out"
+  },
+  {
+    "id": "KC_089",
+    "fid": 423,
+    "sec1_off": 96,
+    "orig_jp": "喜んで迎え入れる",
+    "en": "Gladly welcome them"
+  },
+  {
+    "id": "KC_090",
+    "fid": 423,
+    "sec1_off": 120,
+    "orig_jp": "断る",
+    "en": "Decline"
+  },
+  {
+    "id": "KC_091",
+    "fid": 427,
+    "sec1_off": 16,
+    "orig_jp": "喜んで迎え入れる",
+    "en": "Gladly welcome them"
+  },
+  {
+    "id": "KC_092",
+    "fid": 427,
+    "sec1_off": 48,
+    "orig_jp": "迎え入れない",
+    "en": "Don't take them in"
+  },
+  {
+    "id": "KC_093",
+    "fid": 431,
+    "sec1_off": 200,
+    "orig_jp": "競争を受けて立つ",
+    "en": "Take on the race"
+  },
+  {
+    "id": "KC_094",
+    "fid": 431,
+    "sec1_off": 232,
+    "orig_jp": "競争をしない",
+    "en": "Don't race"
+  },
+  {
+    "id": "KC_095",
+    "fid": 431,
+    "sec1_off": 268,
+    "orig_jp": "ほかのチーム員にやらせる",
+    "en": "Let another teammate race"
+  },
+  {
+    "id": "KC_096",
+    "fid": 432,
+    "sec1_off": 0,
+    "orig_jp": "自分で買いに行く",
+    "en": "Go buy them yourself"
+  },
+  {
+    "id": "KC_097",
+    "fid": 432,
+    "sec1_off": 32,
+    "orig_jp": "誰か二人に買いに行ってもらう",
+    "en": "Send two teammates to buy them"
+  },
+  {
+    "id": "KC_098",
+    "fid": 433,
+    "sec1_off": 112,
+    "orig_jp": "集中練習に応じる",
+    "en": "Help with intensive practice"
+  },
+  {
+    "id": "KC_099",
+    "fid": 433,
+    "sec1_off": 144,
+    "orig_jp": "応じない",
+    "en": "Decline"
+  },
+  {
+    "id": "KC_100",
+    "fid": 439,
+    "sec1_off": 88,
+    "orig_jp": "桜乃に声をかける",
+    "en": "Call out to Sakuno"
+  },
+  {
+    "id": "KC_101",
+    "fid": 439,
+    "sec1_off": 112,
+    "orig_jp": "声をかけずに帰る",
+    "en": "Head home without calling out"
+  },
+  {
+    "id": "KC_102",
+    "fid": 442,
+    "sec1_off": 16,
+    "orig_jp": "あげる",
+    "en": "Give them some"
+  },
+  {
+    "id": "KC_103",
+    "fid": 442,
+    "sec1_off": 40,
+    "orig_jp": "あげない",
+    "en": "Don't give them any"
+  },
+  {
+    "id": "KC_104",
+    "fid": 443,
+    "sec1_off": 56,
+    "orig_jp": "話を聞く",
+    "en": "Listen in"
+  },
+  {
+    "id": "KC_105",
+    "fid": 443,
+    "sec1_off": 88,
+    "orig_jp": "話を聞かない",
+    "en": "Don't listen in"
+  },
+  {
+    "id": "KC_106",
+    "fid": 444,
+    "sec1_off": 32,
+    "orig_jp": "声をかける",
+    "en": "Call out"
+  },
+  {
+    "id": "KC_107",
+    "fid": 444,
+    "sec1_off": 52,
+    "orig_jp": "声をかけない",
+    "en": "Don't call out"
+  },
+  {
+    "id": "KC_108",
+    "fid": 971,
+    "sec1_off": 80,
+    "orig_jp": "裕太を不二と当たらせる",
+    "en": "Match Yuta against Fuji"
+  },
+  {
+    "id": "KC_109",
+    "fid": 971,
+    "sec1_off": 112,
+    "orig_jp": "裕太を不二と当たらせない",
+    "en": "Don't match Yuta against Fuji"
+  },
+  {
+    "id": "KC_110",
+    "fid": 1698,
+    "sec1_off": 48,
+    "orig_jp": "一緒に練習する",
+    "en": "Practice together"
+  },
+  {
+    "id": "KC_111",
+    "fid": 1698,
+    "sec1_off": 104,
+    "orig_jp": "断る",
+    "en": "Decline"
+  },
+  {
+    "id": "KC_112",
+    "fid": 1698,
+    "sec1_off": 140,
+    "orig_jp": "打つ！",
+    "en": "Hit it!"
+  },
+  {
+    "id": "KC_113",
+    "fid": 1698,
+    "sec1_off": 220,
+    "orig_jp": "オーダー当てクイズに挑戦する",
+    "en": "Try the Order Guessing Quiz"
+  },
+  {
+    "id": "KC_114",
+    "fid": 1698,
+    "sec1_off": 296,
+    "orig_jp": "挑戦しない",
+    "en": "Don't try it"
+  },
+  {
+    "id": "KC_115",
+    "fid": 1698,
+    "sec1_off": 324,
+    "orig_jp": "始める",
+    "en": "Start"
+  },
+  {
+    "id": "KC_116",
+    "fid": 1698,
+    "sec1_off": 372,
+    "orig_jp": "よくわからないのでやめる",
+    "en": "Not sure, so skip it"
+  },
+  {
+    "id": "KC_117",
+    "fid": 1698,
+    "sec1_off": 428,
+    "orig_jp": "続けない",
+    "en": "Don't continue"
+  },
+  {
+    "id": "KC_118",
+    "fid": 1698,
+    "sec1_off": 452,
+    "orig_jp": "続ける",
+    "en": "Continue"
+  },
+  {
+    "id": "KC_119",
+    "fid": 1698,
+    "sec1_off": 636,
+    "orig_jp": "あきらめる",
+    "en": "Give up"
+  },
+  {
+    "id": "KC_120",
+    "fid": 1698,
+    "sec1_off": 784,
+    "orig_jp": "左サイドを狙う",
+    "en": "Aim for the left side"
+  },
+  {
+    "id": "KC_121",
+    "fid": 1698,
+    "sec1_off": 1040,
+    "orig_jp": "センターを狙う",
+    "en": "Aim for the center"
+  },
+  {
+    "id": "KC_122",
+    "fid": 1698,
+    "sec1_off": 1104,
+    "orig_jp": "右サイドを狙う",
+    "en": "Aim for the right side"
+  },
+  {
+    "id": "KC_123",
+    "fid": 1698,
+    "sec1_off": 1176,
+    "orig_jp": "左へ打つ",
+    "en": "Hit left"
+  },
+  {
+    "id": "KC_124",
+    "fid": 1698,
+    "sec1_off": 1232,
+    "orig_jp": "右へ打つ",
+    "en": "Hit right"
+  },
+  {
+    "id": "KC_125",
+    "fid": 1698,
+    "sec1_off": 1296,
+    "orig_jp": "練習を続ける",
+    "en": "Keep practicing"
+  },
+  {
+    "id": "KC_126",
+    "fid": 1698,
+    "sec1_off": 1340,
+    "orig_jp": "左を狙う",
+    "en": "Aim left"
+  },
+  {
+    "id": "KC_127",
+    "fid": 1698,
+    "sec1_off": 1396,
+    "orig_jp": "休みの約束をする",
+    "en": "Make plans for the day off"
+  },
+  {
+    "id": "KC_128",
+    "fid": 1698,
+    "sec1_off": 1444,
+    "orig_jp": "石を狙う",
+    "en": "Aim at the stone"
+  },
+  {
+    "id": "KC_129",
+    "fid": 1698,
+    "sec1_off": 1500,
+    "orig_jp": "ここでやめる",
+    "en": "Stop here"
+  },
+  {
+    "id": "KC_130",
+    "fid": 1698,
+    "sec1_off": 1560,
+    "orig_jp": "フットワーク練習",
+    "en": "Footwork Practice"
+  },
+  {
+    "id": "KC_131",
+    "fid": 1698,
+    "sec1_off": 1600,
+    "orig_jp": "約束できない",
+    "en": "Can't promise"
+  },
+  {
+    "id": "KC_132",
+    "fid": 1698,
+    "sec1_off": 1628,
+    "orig_jp": "ショットターゲット",
+    "en": "Shot Target"
+  },
+  {
+    "id": "KC_133",
+    "fid": 1698,
+    "sec1_off": 1696,
+    "orig_jp": "パワーストローク",
+    "en": "Power Stroke"
+  },
+  {
+    "id": "KC_134",
+    "fid": 1698,
+    "sec1_off": 1728,
+    "orig_jp": "タイムアウト",
+    "en": "Time Out"
+  },
+  {
+    "id": "KC_135",
+    "fid": 1698,
+    "sec1_off": 1764,
+    "orig_jp": "その他",
+    "en": "Other"
+  },
+  {
+    "id": "KC_136",
+    "fid": 1698,
+    "sec1_off": 1788,
+    "orig_jp": "トップスピン",
+    "en": "Topspin"
+  },
+  {
+    "id": "KC_137",
+    "fid": 1698,
+    "sec1_off": 1832,
+    "orig_jp": "シングルス練習",
+    "en": "Singles Practice"
+  },
+  {
+    "id": "KC_138",
+    "fid": 1698,
+    "sec1_off": 1856,
+    "orig_jp": "スライス",
+    "en": "Slice"
+  },
+  {
+    "id": "KC_139",
+    "fid": 1698,
+    "sec1_off": 1872,
+    "orig_jp": "石へ打つ",
+    "en": "Hit at the stone"
+  },
+  {
+    "id": "KC_140",
+    "fid": 1698,
+    "sec1_off": 1912,
+    "orig_jp": "スマッシュレシーブ",
+    "en": "Smash Receive"
+  },
+  {
+    "id": "KC_141",
+    "fid": 1698,
+    "sec1_off": 1940,
+    "orig_jp": "ロブ",
+    "en": "Lob"
+  },
+  {
+    "id": "KC_142",
+    "fid": 1698,
+    "sec1_off": 1952,
+    "orig_jp": "右を狙う",
+    "en": "Aim right"
+  },
+  {
+    "id": "KC_143",
+    "fid": 1698,
+    "sec1_off": 1992,
+    "orig_jp": "メンタルトレーニング",
+    "en": "Mental Training"
+  },
+  {
+    "id": "KC_144",
+    "fid": 1698,
+    "sec1_off": 2036,
+    "orig_jp": "フラット",
+    "en": "Flat"
+  },
+  {
+    "id": "KC_145",
+    "fid": 1700,
+    "sec1_off": 40,
+    "orig_jp": "一緒に練習する",
+    "en": "Practice together"
+  },
+  {
+    "id": "KC_146",
+    "fid": 1700,
+    "sec1_off": 96,
+    "orig_jp": "断る",
+    "en": "Decline"
+  },
+  {
+    "id": "KC_147",
+    "fid": 1700,
+    "sec1_off": 132,
+    "orig_jp": "打つ！",
+    "en": "Hit it!"
+  },
+  {
+    "id": "KC_148",
+    "fid": 1700,
+    "sec1_off": 212,
+    "orig_jp": "オーダー当てクイズに挑戦する",
+    "en": "Try the Order Guessing Quiz"
+  },
+  {
+    "id": "KC_149",
+    "fid": 1700,
+    "sec1_off": 288,
+    "orig_jp": "挑戦しない",
+    "en": "Don't try it"
+  },
+  {
+    "id": "KC_150",
+    "fid": 1700,
+    "sec1_off": 316,
+    "orig_jp": "始める",
+    "en": "Start"
+  },
+  {
+    "id": "KC_151",
+    "fid": 1700,
+    "sec1_off": 364,
+    "orig_jp": "よくわからないのでやめる",
+    "en": "Not sure, so skip it"
+  },
+  {
+    "id": "KC_152",
+    "fid": 1700,
+    "sec1_off": 420,
+    "orig_jp": "続けない",
+    "en": "Don't continue"
+  },
+  {
+    "id": "KC_153",
+    "fid": 1700,
+    "sec1_off": 444,
+    "orig_jp": "続ける",
+    "en": "Continue"
+  },
+  {
+    "id": "KC_154",
+    "fid": 1700,
+    "sec1_off": 628,
+    "orig_jp": "あきらめる",
+    "en": "Give up"
+  },
+  {
+    "id": "KC_155",
+    "fid": 1700,
+    "sec1_off": 776,
+    "orig_jp": "左サイドを狙う",
+    "en": "Aim for the left side"
+  },
+  {
+    "id": "KC_156",
+    "fid": 1700,
+    "sec1_off": 1032,
+    "orig_jp": "センターを狙う",
+    "en": "Aim for the center"
+  },
+  {
+    "id": "KC_157",
+    "fid": 1700,
+    "sec1_off": 1096,
+    "orig_jp": "右サイドを狙う",
+    "en": "Aim for the right side"
+  },
+  {
+    "id": "KC_158",
+    "fid": 1700,
+    "sec1_off": 1168,
+    "orig_jp": "左へ打つ",
+    "en": "Hit left"
+  },
+  {
+    "id": "KC_159",
+    "fid": 1700,
+    "sec1_off": 1224,
+    "orig_jp": "右へ打つ",
+    "en": "Hit right"
+  },
+  {
+    "id": "KC_160",
+    "fid": 1700,
+    "sec1_off": 1280,
+    "orig_jp": "練習を続ける",
+    "en": "Keep practicing"
+  },
+  {
+    "id": "KC_161",
+    "fid": 1700,
+    "sec1_off": 1324,
+    "orig_jp": "左を狙う",
+    "en": "Aim left"
+  },
+  {
+    "id": "KC_162",
+    "fid": 1700,
+    "sec1_off": 1396,
+    "orig_jp": "石を狙う",
+    "en": "Aim at the stone"
+  },
+  {
+    "id": "KC_163",
+    "fid": 1700,
+    "sec1_off": 1452,
+    "orig_jp": "ここでやめる",
+    "en": "Stop here"
+  },
+  {
+    "id": "KC_164",
+    "fid": 1700,
+    "sec1_off": 1512,
+    "orig_jp": "フットワーク練習",
+    "en": "Footwork Practice"
+  },
+  {
+    "id": "KC_165",
+    "fid": 1700,
+    "sec1_off": 1560,
+    "orig_jp": "ショットターゲット",
+    "en": "Shot Target"
+  },
+  {
+    "id": "KC_166",
+    "fid": 1700,
+    "sec1_off": 1620,
+    "orig_jp": "パワーストローク",
+    "en": "Power Stroke"
+  },
+  {
+    "id": "KC_167",
+    "fid": 1700,
+    "sec1_off": 1652,
+    "orig_jp": "タイムアウト",
+    "en": "Time Out"
+  },
+  {
+    "id": "KC_168",
+    "fid": 1700,
+    "sec1_off": 1680,
+    "orig_jp": "その他",
+    "en": "Other"
+  },
+  {
+    "id": "KC_169",
+    "fid": 1700,
+    "sec1_off": 1704,
+    "orig_jp": "トップスピン",
+    "en": "Topspin"
+  },
+  {
+    "id": "KC_170",
+    "fid": 1700,
+    "sec1_off": 1740,
+    "orig_jp": "シングルス練習",
+    "en": "Singles Practice"
+  },
+  {
+    "id": "KC_171",
+    "fid": 1700,
+    "sec1_off": 1764,
+    "orig_jp": "スライス",
+    "en": "Slice"
+  },
+  {
+    "id": "KC_172",
+    "fid": 1700,
+    "sec1_off": 1780,
+    "orig_jp": "石へ打つ",
+    "en": "Hit at the stone"
+  },
+  {
+    "id": "KC_173",
+    "fid": 1700,
+    "sec1_off": 1812,
+    "orig_jp": "スマッシュレシーブ",
+    "en": "Smash Receive"
+  },
+  {
+    "id": "KC_174",
+    "fid": 1700,
+    "sec1_off": 1840,
+    "orig_jp": "ロブ",
+    "en": "Lob"
+  },
+  {
+    "id": "KC_175",
+    "fid": 1700,
+    "sec1_off": 1852,
+    "orig_jp": "右を狙う",
+    "en": "Aim right"
+  },
+  {
+    "id": "KC_176",
+    "fid": 1700,
+    "sec1_off": 1884,
+    "orig_jp": "メンタルトレーニング",
+    "en": "Mental Training"
+  },
+  {
+    "id": "KC_177",
+    "fid": 1700,
+    "sec1_off": 1928,
+    "orig_jp": "フラット",
+    "en": "Flat"
+  },
+  {
+    "id": "KC_178",
+    "fid": 2391,
+    "sec1_off": 136,
+    "orig_jp": "チーム員を一人外す",
+    "en": "Drop one teammate"
+  },
+  {
+    "id": "KC_179",
+    "fid": 2391,
+    "sec1_off": 188,
+    "orig_jp": "やはりよそのチーム員はいらない",
+    "en": "Don't take their player after all"
+  }
+]

@@ -297,13 +297,14 @@ def verify_gfx_render_manifest(patched_dir: str, gfx_dir: Optional[str] = None) 
 
 def load_jp_allowlist() -> Dict[str, set]:
     if not os.path.exists(JP_ALLOWLIST_PATH):
-        return {"elf_sjis": set(), "elf_u16": set(), "ksts": set()}
+        return {"elf_sjis": set(), "elf_u16": set(), "ksts": set(), "ksts_choices": set()}
     with open(JP_ALLOWLIST_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
     return {
         "elf_sjis": set(data.get("elf_sjis", [])),
         "elf_u16": set(data.get("elf_u16", [])),
         "ksts": set(data.get("ksts", [])),
+        "ksts_choices": set(data.get("ksts_choices", [])),
     }
 
 
@@ -990,10 +991,94 @@ def parse_ksts(data: bytes) -> dict:
     }
 
 
-def rebuild_ksts(parsed: dict, new_glyph_lines: List[Tuple[int, ...]], preserve_pad: Optional[bytes] = None) -> bytes:
+def parse_ksts_sec1(sec1_bytes: bytes) -> List[Tuple[int, int, object]]:
+    """Parse typed KSTS constant pool (sec[0] or sec[1]).
+
+    Returns list of (rel_off, entry_type, payload), where payload is u32 for types 0/1/2
+    and tuple of u16 glyphs (ending in GLYPH_TERM) for type 3.
+    """
+    entries: List[Tuple[int, int, object]] = []
+    pos = 0
+    total = len(sec1_bytes)
+    while pos < total:
+        check(pos + 6 <= total, f"Truncated KSTS sec[1] header at +0x{pos:X}", ValueError)
+        t = struct.unpack_from("<I", sec1_bytes, pos)[0]
+        if t in (0, 1, 2):
+            check(pos + 8 <= total, f"Truncated KSTS sec[1] scalar entry at +0x{pos:X}", ValueError)
+            val = struct.unpack_from("<I", sec1_bytes, pos + 4)[0]
+            entries.append((pos, t, val))
+            pos += 8
+        elif t == 3:
+            ln = struct.unpack_from("<H", sec1_bytes, pos + 4)[0]
+            blen = 6 + ln * 2 + (2 if (6 + ln * 2) % 4 else 0)
+            check(ln >= 1 and pos + blen <= total, f"Truncated/empty KSTS sec[1] string at +0x{pos:X} (ln={ln})", ValueError)
+            gs = struct.unpack_from(f"<{ln}H", sec1_bytes, pos + 6)
+            check(gs[-1] == GLYPH_TERM, f"KSTS sec[1] string at +0x{pos:X} missing 0x7FFF terminator", ValueError)
+            entries.append((pos, 3, gs))
+            pos += blen
+        else:
+            raise ValueError(f"Unknown KSTS sec[1] entry type {t} at +0x{pos:X}")
+    check(pos == total, f"KSTS sec[1] walk ended at +0x{pos:X} != +0x{total:X}", ValueError)
+    return entries
+
+
+def walk_ksts_sec4_sec1_refs(sec4: bytes, valid_sec1_offs: set) -> List[int]:
+    """Walk KSTS sec[4] VM bytecode and return byte offsets of all 0x01xxxxxx sec[1] refs."""
+    refs: List[int] = []
+    bp = 0
+    total = len(sec4)
+    while bp < total:
+        check(bp + 4 <= total, f"Truncated KSTS VM opcode at bc+0x{bp:X}", ValueError)
+        ins = struct.unpack_from("<I", sec4, bp)[0]
+        op = ins & 0xFFFF
+        hi = (ins >> 24) & 0xFF
+        check(op < 39, f"Unexpected KSTS VM opcode 0x{op:X} at bc+0x{bp:X}", ValueError)
+        argc = 0 if op == 0x17 else (1 if op == 0x18 else (2 if op == 0x0A else hi))
+        check(bp + 4 * (1 + argc) <= total, f"Truncated KSTS VM instruction at bc+0x{bp:X}", ValueError)
+        for k in range(argc):
+            arg_off = bp + 4 * (k + 1)
+            arg = struct.unpack_from("<I", sec4, arg_off)[0]
+            if (arg >> 24) == 0x01:
+                target = arg & 0x00FFFFFF
+                check(target in valid_sec1_offs, f"KSTS sec[4] 0x01 ref 0x{target:X} not in sec[1]", ValueError)
+                refs.append(arg_off)
+        bp += 4 * (1 + argc)
+    check(bp == total, f"KSTS sec[4] walk ended at +0x{bp:X} != +0x{total:X}", ValueError)
+    return refs
+
+
+def walk_ksts_sec6_sec1_refs(sec6: bytes, valid_sec1_offs: set) -> List[int]:
+    """Walk KSTS sec[6] choice blocks and return byte offsets of all 0x01xxxxxx sec[1] refs."""
+    refs: List[int] = []
+    p6 = 0
+    total = len(sec6)
+    while p6 < total:
+        check(p6 + 4 <= total, "Truncated KSTS sec[6] block header", ValueError)
+        cnt = struct.unpack_from("<I", sec6, p6)[0]
+        check(p6 + 4 + cnt * 12 <= total, f"Truncated KSTS sec[6] choice block (cnt={cnt})", ValueError)
+        for k in range(cnt):
+            for foff in (p6 + 4 + k * 12, p6 + 8 + k * 12):
+                w = struct.unpack_from("<I", sec6, foff)[0]
+                if (w >> 24) == 0x01:
+                    target = w & 0x00FFFFFF
+                    check(target in valid_sec1_offs, f"KSTS sec[6] 0x01 ref 0x{target:X} not in sec[1]", ValueError)
+                    refs.append(foff)
+        p6 += 4 + cnt * 12
+    check(p6 == total, f"KSTS sec[6] walk ended at +0x{p6:X} != +0x{total:X}", ValueError)
+    return refs
+
+
+def rebuild_ksts(
+    parsed: dict,
+    new_glyph_lines: List[Tuple[int, ...]],
+    preserve_pad: Optional[bytes] = None,
+    new_sec1_strings: Optional[Dict[int, Tuple[int, ...]]] = None,
+) -> bytes:
     """Rebuild KSTS binary with replacement glyph sequences (each ending with 0x7FFF).
 
     new_glyph_lines corresponds 1-to-1 with parsed['lines'].
+    When new_sec1_strings is provided, maps orig sec[1] rel_off -> replacement u16 glyph tuple
+    and remaps all 0x01xxxxxx references in sec[4] and sec[6] plus header offsets.
     """
     lines = parsed["lines"]
     if len(new_glyph_lines) != len(lines):
@@ -1022,13 +1107,9 @@ def rebuild_ksts(parsed: dict, new_glyph_lines: List[Tuple[int, ...]], preserve_
             new_text.extend(b"\x00" * (4 - rem))
 
     old_text_len = offs[6] - offs[5]
-    delta = len(new_text) - old_text_len
+    delta5 = len(new_text) - old_text_len
 
-    new_offs = list(offs)
-    for i in range(6, n_offs):
-        new_offs[i] = offs[i] + delta
-
-    # Remap bytecode 0x03xxxxxx operands
+    # Remap bytecode 0x03xxxxxx operands first (relative to offs[0])
     pre_text = bytearray(parsed["pre_text"])
     for rel_bp in parsed["bc_refs"]:
         old_w = struct.unpack_from("<I", pre_text, rel_bp)[0]
@@ -1050,11 +1131,72 @@ def rebuild_ksts(parsed: dict, new_glyph_lines: List[Tuple[int, ...]], preserve_
         struct.pack_into("<I", sec7, pos + 4, off_map[b])
         pos += rec_sz
 
-    # Build header
+    if new_sec1_strings is None:
+        new_offs = list(offs)
+        for i in range(6, n_offs):
+            new_offs[i] = offs[i] + delta5
+        hdr = bytearray()
+        hdr.extend(struct.pack("<III", parsed["w0"], parsed["w1"], parsed["w2"]))
+        for o in new_offs:
+            hdr.extend(struct.pack("<I", o | 0x80000000))
+        hdr.extend(parsed["hdr_extra"])
+        return bytes(hdr) + bytes(pre_text) + bytes(new_text) + parsed["sec67"] + bytes(sec7) + parsed["sec8_tail"]
+
+    # Slice pre_text into sec[0], sec[1], sec[2..3], sec[4]
+    s1_rel = offs[1] - offs[0]
+    s2_rel = offs[2] - offs[0]
+    s4_rel = offs[4] - offs[0]
+    sec0 = bytes(pre_text[0:s1_rel])
+    orig_sec1 = bytes(pre_text[s1_rel:s2_rel])
+    sec23 = bytes(pre_text[s2_rel:s4_rel])
+    sec4 = bytearray(pre_text[s4_rel:])
+
+    sec1_entries = parse_ksts_sec1(orig_sec1)
+    str_offs = {rel for rel, t, _ in sec1_entries if t == 3}
+    bad_keys = sorted(set(new_sec1_strings) - str_offs)
+    check(not bad_keys, f"new_sec1_strings keys not type-3 entries in sec[1]: {[hex(k) for k in bad_keys[:5]]}", ValueError)
+
+    new_sec1 = bytearray()
+    sec1_off_map: Dict[int, int] = {}
+    for orig_rel, t, payload in sec1_entries:
+        new_rel = len(new_sec1)
+        if new_rel > 0x00FFFFFF:
+            raise ValueError(f"KSTS sec[1] offset overflow: 0x{new_rel:X}")
+        sec1_off_map[orig_rel] = new_rel
+        if t in (0, 1, 2):
+            new_sec1.extend(struct.pack("<II", t, payload))
+        else:
+            gs = new_sec1_strings.get(orig_rel, payload)
+            if not gs or gs[-1] != GLYPH_TERM:
+                gs = tuple(gs) + (GLYPH_TERM,)
+            new_sec1.extend(struct.pack("<IH", 3, len(gs)))
+            new_sec1.extend(struct.pack(f"<{len(gs)}H", *gs))
+            if len(new_sec1) % 4 != 0:
+                new_sec1.extend(b"\xff\x7f")
+
+    valid_sec1_offs = set(sec1_off_map)
+    for arg_off in walk_ksts_sec4_sec1_refs(bytes(sec4), valid_sec1_offs):
+        old_w = struct.unpack_from("<I", sec4, arg_off)[0]
+        old_off = old_w & 0x00FFFFFF
+        struct.pack_into("<I", sec4, arg_off, 0x01000000 | sec1_off_map[old_off])
+
+    sec6 = bytearray(parsed["sec67"])
+    for foff in walk_ksts_sec6_sec1_refs(bytes(sec6), valid_sec1_offs):
+        old_w = struct.unpack_from("<I", sec6, foff)[0]
+        old_off = old_w & 0x00FFFFFF
+        struct.pack_into("<I", sec6, foff, 0x01000000 | sec1_off_map[old_off])
+
+    delta1 = len(new_sec1) - len(orig_sec1)
+    new_offs = list(offs)
+    for i in range(2, 6):
+        new_offs[i] = offs[i] + delta1
+    for i in range(6, n_offs):
+        new_offs[i] = offs[i] + delta1 + delta5
+
     hdr = bytearray()
     hdr.extend(struct.pack("<III", parsed["w0"], parsed["w1"], parsed["w2"]))
     for o in new_offs:
         hdr.extend(struct.pack("<I", o | 0x80000000))
     hdr.extend(parsed["hdr_extra"])
 
-    return bytes(hdr) + bytes(pre_text) + bytes(new_text) + parsed["sec67"] + bytes(sec7) + parsed["sec8_tail"]
+    return bytes(hdr) + sec0 + bytes(new_sec1) + sec23 + bytes(sec4) + bytes(new_text) + bytes(sec6) + bytes(sec7) + parsed["sec8_tail"]
