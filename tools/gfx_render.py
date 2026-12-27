@@ -732,35 +732,29 @@ def render_t855_hub_button(templates: Dict[str, Image.Image], entry: dict) -> Im
 
 
 def render_week_bar_sprite(orig_im: Image.Image, entry: dict) -> Image.Image:
-    """Render crisp, properly spaced top-bar week sprites for JPFL_1614[2,3,6,7] & JPFL_2198[3,4,7,8]."""
+    """Render consistent, baseline-aligned top-bar week sprites for JPFL_1614 & JPFL_2198."""
     key = (entry["fid"], entry["sub"])
     if key in ((1614, 3), (2198, 4)):
         return Image.new("RGBA", orig_im.size, (0, 0, 0, 0))
     text = entry["en"]
-    if key in ((1614, 7), (2198, 8)):
-        font, tbb = fit_font(text, FONT_COND, 24, 20, start_size=18, min_size=12, stroke_w=1)
-        th = tbb[3] - tbb[1]
-        tx = 1 - tbb[0]
-        ty = 13 - th // 2 - tbb[1]
-        return draw_glow_text(
-            orig_im.size, text, font, (tx, ty),
-            fill=(248, 252, 255, 255), glow_rgb=(55, 130, 255),
-            radius=1.5, glow_strength=2, stroke_w=1, stroke_fill=(12, 34, 88, 220),
-        )
-    if key in ((1614, 6), (2198, 7)):
-        font, tbb = fit_font(text, FONT_BOLD, 112, 18, start_size=16, min_size=11, stroke_w=1)
-        tw, th = tbb[2] - tbb[0], tbb[3] - tbb[1]
-        tx = 114 - tw - tbb[0]
-        ty = 11 - th // 2 - tbb[1]
-    else:  # (1614, 2) / (2198, 3) -> "wks"
-        font, tbb = fit_font(text, FONT_BOLD, 48, 18, start_size=16, min_size=11, stroke_w=1)
-        th = tbb[3] - tbb[1]
+    font = get_font(FONT_BOLD, 16)
+    dummy = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    cap_bb = dummy.textbbox((0, 0), "Wk", font=font, stroke_width=1)
+    tbb = dummy.textbbox((0, 0), text, font=font, stroke_width=1)
+    tw = tbb[2] - tbb[0]
+    if key in ((1614, 7), (2198, 8)):  # "Wk" (64x32)
+        tx = 2 - tbb[0]
+        ty = 21 - cap_bb[3]
+    elif key in ((1614, 6), (2198, 7)):  # "Tourney in" (128x32)
+        tx = (orig_im.size[0] - tw) // 2 - tbb[0]
+        ty = 17 - cap_bb[3]
+    else:  # (1614, 2) / (2198, 3) -> "wks" (64x32)
         tx = 7 - tbb[0]
-        ty = 11 - th // 2 - tbb[1]
+        ty = 17 - cap_bb[3]
     return draw_glow_text(
         orig_im.size, text, font, (tx, ty),
-        fill=(244, 248, 255, 255), glow_rgb=(65, 140, 255),
-        radius=1.4, glow_strength=1, stroke_w=1, stroke_fill=(10, 24, 68, 200),
+        fill=(246, 250, 255, 255), glow_rgb=(65, 140, 255),
+        radius=1.4, glow_strength=1, stroke_w=1, stroke_fill=(10, 24, 68, 220),
     )
 
 
@@ -824,37 +818,46 @@ def render_gradient_pill_button(
 
 
 def render_t2145_circle_badge(orig_im: Image.Image, entry: dict) -> Image.Image:
-    """Render readable outlined Light/Med/Heavy labels on small TXDT_2145[0..2] circles."""
+    """Reconstruct smooth 3D sphere shading and draw crisp Light/Med/Heavy labels on TXDT_2145[0..2]."""
     arr = np.asarray(orig_im).copy()
-    bb = vis_bbox(arr, alpha_thresh=100)
-    if bb is None:
-        return render_button_ui(orig_im, entry)
-    bx0, by0, bx1, by1 = bb
-    inner_x0, inner_x1 = bx0 + 6, bx1 - 6
-    inner_y0, inner_y1 = by0 + 6, by1 - 6
-    inner = arr[inner_y0:inner_y1 + 1, inner_x0:inner_x1 + 1]
-    for ry in range(inner.shape[0]):
-        row = inner[ry]
-        op = row[:, 3] > 180
-        if not np.any(op):
-            continue
-        edges = np.concatenate([row[:3], row[-3:]], axis=0)
-        e_op = edges[edges[:, 3] > 180][:, :3].astype(np.float32)
-        if len(e_op) > 0:
-            bg_est = np.median(e_op, axis=0)
-            dist = np.abs(row[:, :3].astype(np.float32) - bg_est).sum(axis=1)
-            clean = op & (dist < 48)
-            fill_bg = np.median(row[clean][:, :3], axis=0) if clean.sum() >= 3 else bg_est
-            row[op, :3] = np.clip(fill_bg, 0, 255).astype(np.uint8)
-    arr[inner_y0:inner_y1 + 1, inner_x0:inner_x1 + 1] = inner
+    h, w = arr.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    cx, cy = 21.5, 20.0
+    r_inner2 = (xx - cx) ** 2 + (yy - cy) ** 2
+    ell2 = ((xx - cx) / 21.0) ** 2 + ((yy - cy) / 19.5) ** 2
+    bad = (arr[:, :, 3] > 200) & (r_inner2 <= 17.6 ** 2)
+    clean = (arr[:, :, 3] >= 250) & (r_inner2 > 17.6 ** 2) & (ell2 < 0.92)
+    if clean.sum() >= 10 and bad.any():
+        dist = np.hypot(xx - 14.5, yy - 13.5)
+        d_clean = dist[clean]
+        bins = np.arange(0.0, float(dist.max()) + 2.0, 2.0)
+        b_centers = []
+        rgb_bins = [[], [], []]
+        for b0, b1 in zip(bins[:-1], bins[1:]):
+            sel = (d_clean >= b0) & (d_clean < b1)
+            if sel.any():
+                b_centers.append(float(d_clean[sel].mean()))
+                for c in range(3):
+                    rgb_bins[c].append(float(np.median(arr[:, :, c][clean][sel])))
+        out_rgb = arr[:, :, :3].astype(np.float32)
+        for c in range(3):
+            init_vals = np.interp(dist[bad], b_centers, rgb_bins[c])
+            u = out_rgb[:, :, c].copy()
+            u[bad] = init_vals
+            for _ in range(24):
+                avg = 0.25 * (np.roll(u, 1, 0) + np.roll(u, -1, 0) + np.roll(u, 1, 1) + np.roll(u, -1, 1))
+                u[bad] = avg[bad]
+            out_rgb[:, :, c] = u
+        arr[:, :, :3] = np.clip(np.rint(out_rgb), 0, 255).astype(np.uint8)
+
     out = Image.fromarray(arr, mode="RGBA")
     d = ImageDraw.Draw(out)
     text = entry["en"]
-    font, tbb = fit_font(text, FONT_BOLD, max(18, (bx1 - bx0) - 6), 18, start_size=13, min_size=9, stroke_w=1)
+    font, tbb = fit_font(text, FONT_COND, 32, 16, start_size=12, min_size=9, stroke_w=1)
     tw, th = tbb[2] - tbb[0], tbb[3] - tbb[1]
-    tx = (bx0 + bx1 + 1 - tw) // 2 - tbb[0]
-    ty = (by0 + by1 + 1 - th) // 2 - tbb[1]
-    d.text((tx, ty), text, font=font, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(10, 14, 28, 240))
+    tx = int(round(cx)) - tw // 2 - tbb[0]
+    ty = int(round(cy)) - th // 2 - tbb[1]
+    d.text((tx, ty), text, font=font, fill=(255, 255, 255, 255), stroke_width=1, stroke_fill=(10, 14, 28, 245))
     return out
 
 
@@ -886,7 +889,7 @@ def render_txdt_ui_entry(orig_im: Image.Image, entry: dict) -> Image.Image:
     if fid == 2712 and sub in range(8):
         return render_gradient_pill_button(orig_im, entry, 5, 5, 4, 4, start_size=20)
     if fid == 793 and kind == "tab":
-        return render_gradient_pill_button(orig_im, entry, 3, 3, 2, 2, start_size=14)
+        return render_gradient_pill_button(orig_im, entry, 3, 3, 2, 1, start_size=14)
     if fid == 851 and kind == "button":
         return render_gradient_pill_button(orig_im, entry, 4, 4, 3, 3, start_size=15)
     if kind in ("button", "tab", "badge", "bar_overlay"):
@@ -1231,6 +1234,11 @@ def render_strip_overlay(orig_im: Image.Image, payload: dict) -> Image.Image:
             c_r = arr_b[y0:y1, x1, :3].astype(np.float32)
             t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
             arr_b[y0:y1, x0:x1, :3] = np.clip(c_l[:, None, :] * (1.0 - t) + c_r[:, None, :] * t, 0, 255).astype(np.uint8)
+        elif mode == "lerp_rgba":
+            c_l = arr_b[y0:y1, x0, :].astype(np.float32)
+            c_r = arr_b[y0:y1, x1, :].astype(np.float32)
+            t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
+            arr_b[y0:y1, x0:x1, :] = np.clip(np.rint(c_l[:, None, :] * (1.0 - t) + c_r[:, None, :] * t), 0, 255).astype(np.uint8)
         elif mode == "solid":
             r, g, b, a = op_spec["rgba"]
             arr_b[y0:y1, x0:x1, :3] = (r, g, b)
@@ -1254,8 +1262,9 @@ def render_strip_overlay(orig_im: Image.Image, payload: dict) -> Image.Image:
         if not txt:
             continue
         sw = lbl.get("stroke_w", 0)
+        font_path = FONT_COND if lbl.get("font") == "condensed" else FONT_BOLD
         f_l, bb_l = fit_font(
-            txt, FONT_BOLD, lbl["max_w"], lbl["max_h"],
+            txt, font_path, lbl["max_w"], lbl["max_h"],
             start_size=lbl["start_size"], min_size=lbl["min_size"], stroke_w=sw,
         )
         tw = bb_l[2] - bb_l[0]
@@ -1387,7 +1396,7 @@ def render_jpfl_entry(orig_im: Image.Image, payload: dict) -> Image.Image:
     if payload["fid"] == 2070 and payload["sub"] in range(8, 15):
         return render_naming_curved_tab(orig_im, payload)
     if payload["fid"] == 790 and payload["sub"] in (12, 13, 14):
-        return render_gradient_pill_button(orig_im, payload, 3, 3, 2, 2, start_size=14)
+        return render_gradient_pill_button(orig_im, payload, 3, 3, 2, 1, start_size=14)
     if key == (791, 8):
         return render_gradient_pill_button(orig_im, payload, 4, 4, 3, 3, start_size=15)
     if key == (1482, 22):

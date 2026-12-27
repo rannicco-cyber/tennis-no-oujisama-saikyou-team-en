@@ -1085,34 +1085,41 @@
     "strip_overlay": {
       "erases": [
         {
-          "mode": "col",
+          "mode": "lerp_rgba",
           "rect": [
             6,
             0,
             196,
             24
-          ],
-          "src_x": 200
+          ]
+        },
+        {
+          "mode": "lerp_rgba",
+          "rect": [
+            10,
+            32,
+            128,
+            48
+          ]
         },
         {
           "mode": "col",
           "rect": [
-            12,
-            33,
-            120,
-            46
+            261,
+            32,
+            310,
+            47
           ],
-          "src_x": 150
+          "src_x": 310
         },
         {
-          "mode": "col",
+          "mode": "lerp_rgba",
           "rect": [
-            244,
-            33,
+            258,
+            47,
             311,
-            46
-          ],
-          "src_x": 150
+            49
+          ]
         }
       ],
       "labels": [
@@ -1157,12 +1164,12 @@
         },
         {
           "text": "Cost",
-          "max_w": 56,
+          "max_w": 46,
           "max_h": 12,
           "start_size": 11,
           "min_size": 8,
           "align": "center",
-          "x": 279,
+          "x": 283,
           "cy": 39,
           "fill": [
             248,
@@ -1186,34 +1193,31 @@
     "strip_overlay": {
       "erases": [
         {
-          "mode": "col_opaque",
-          "rect": [
-            22,
-            6,
-            268,
-            23
-          ],
-          "src_x": 280,
-          "alpha_gt": 180
-        },
-        {
           "mode": "zero",
           "rect": [
-            22,
+            20,
             0,
-            268,
+            225,
             6
           ]
         },
         {
-          "mode": "col",
+          "mode": "lerp_rgba",
+          "rect": [
+            20,
+            6,
+            225,
+            24
+          ]
+        },
+        {
+          "mode": "lerp_rgba",
           "rect": [
             14,
             34,
-            289,
+            286,
             53
-          ],
-          "src_x": 286
+          ]
         }
       ],
       "labels": [
@@ -1237,29 +1241,6 @@
             0,
             12,
             48,
-            235
-          ]
-        },
-        {
-          "text": "pt",
-          "max_w": 24,
-          "max_h": 14,
-          "start_size": 12,
-          "min_size": 9,
-          "align": "left",
-          "x": 246,
-          "cy": 17,
-          "fill": [
-            255,
-            165,
-            45,
-            255
-          ],
-          "stroke_w": 1,
-          "stroke_fill": [
-            45,
-            15,
-            0,
             235
           ]
         },
@@ -1414,12 +1395,12 @@
         {
           "mode": "col",
           "rect": [
-            34,
-            3,
-            128,
+            35,
+            2,
+            129,
             21
           ],
-          "src_x": 129
+          "src_x": 34
         }
       ],
       "labels": [
@@ -1430,9 +1411,9 @@
           "start_size": 14,
           "min_size": 9,
           "align": "center_box",
-          "box_x0": 34,
+          "box_x0": 35,
           "box_w": 93,
-          "cy": 12,
+          "cy": 11,
           "fill": [
             45,
             205,
@@ -1464,15 +1445,15 @@
         {
           "mode": "solid",
           "rect": [
-            31,
-            47,
-            102,
-            62
+            35,
+            49,
+            98,
+            63
           ],
           "rgba": [
-            6,
-            6,
-            13,
+            7,
+            15,
+            65,
             255
           ]
         }
@@ -1480,18 +1461,26 @@
       "labels": [
         {
           "text": "Switch Ball",
-          "max_w": 68,
+          "font": "condensed",
+          "max_w": 60,
           "max_h": 12,
           "start_size": 11,
           "min_size": 8,
           "align": "center_box",
-          "box_x0": 31,
-          "box_w": 71,
-          "cy": 54,
+          "box_x0": 35,
+          "box_w": 63,
+          "cy": 55,
           "fill": [
-            242,
-            246,
+            245,
+            248,
             255,
+            255
+          ],
+          "stroke_w": 1,
+          "stroke_fill": [
+            6,
+            6,
+            13,
             255
           ]
         }
@@ -2396,14 +2385,24 @@
     "strip_overlay": {
       "erases": [
         {
-          "mode": "col_opaque",
+          "mode": "col",
           "rect": [
-            18,
+            31,
             0,
             120,
             26
           ],
-          "src_x": 180,
+          "src_x": 200
+        },
+        {
+          "mode": "col_opaque",
+          "rect": [
+            25,
+            2,
+            31,
+            18
+          ],
+          "src_x": 200,
           "alpha_gt": 240
         }
       ],
@@ -2663,33 +2662,28 @@
     "strip_overlay": {
       "erases": [
         {
-          "mode": "median_opaque",
-          "rect": [
-            28,
-            7,
-            242,
-            24
-          ],
-          "src_x_range": [
-            245,
-            262
-          ],
-          "alpha_gt": 180
-        },
-        {
           "mode": "zero",
           "rect": [
-            28,
+            24,
             0,
-            242,
+            195,
             7
+          ]
+        },
+        {
+          "mode": "lerp_rgba",
+          "rect": [
+            24,
+            7,
+            195,
+            25
           ]
         }
       ],
       "labels": [
         {
           "text": "Leader Points",
-          "max_w": 174,
+          "max_w": 170,
           "max_h": 16,
           "start_size": 14,
           "min_size": 10,
@@ -2709,29 +2703,6 @@
             48,
             235
           ]
-        },
-        {
-          "text": "pt",
-          "max_w": 24,
-          "max_h": 14,
-          "start_size": 12,
-          "min_size": 9,
-          "align": "left",
-          "x": 216,
-          "cy": 18,
-          "fill": [
-            255,
-            165,
-            45,
-            255
-          ],
-          "stroke_w": 1,
-          "stroke_fill": [
-            45,
-            15,
-            0,
-            235
-          ]
         }
       ]
     }
@@ -2748,34 +2719,41 @@
     "strip_overlay": {
       "erases": [
         {
-          "mode": "col",
+          "mode": "lerp_rgba",
           "rect": [
             6,
             2,
-            142,
+            150,
             25
-          ],
-          "src_x": 150
+          ]
+        },
+        {
+          "mode": "lerp_rgba",
+          "rect": [
+            10,
+            30,
+            128,
+            47
+          ]
         },
         {
           "mode": "col",
           "rect": [
-            12,
-            31,
-            120,
-            43
+            250,
+            30,
+            296,
+            46
           ],
-          "src_x": 150
+          "src_x": 296
         },
         {
-          "mode": "col",
+          "mode": "lerp_rgba",
           "rect": [
-            236,
-            31,
-            298,
-            43
-          ],
-          "src_x": 150
+            245,
+            46,
+            297,
+            48
+          ]
         }
       ],
       "labels": [
@@ -2810,7 +2788,7 @@
           "min_size": 8,
           "align": "left",
           "x": 14,
-          "cy": 37,
+          "cy": 38,
           "fill": [
             248,
             252,
@@ -2820,13 +2798,13 @@
         },
         {
           "text": "Cost",
-          "max_w": 54,
+          "max_w": 46,
           "max_h": 12,
           "start_size": 11,
           "min_size": 8,
           "align": "center",
-          "x": 268,
-          "cy": 37,
+          "x": 271,
+          "cy": 38,
           "fill": [
             248,
             252,
