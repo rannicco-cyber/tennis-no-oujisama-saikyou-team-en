@@ -861,11 +861,29 @@ def render_t2145_circle_badge(orig_im: Image.Image, entry: dict) -> Image.Image:
     return out
 
 
+def render_t951_school_label(orig_im: Image.Image, entry: dict) -> Image.Image:
+    """Render Scout Menu school label centered inside x=0..43, y=0..20 to fit the purple column box."""
+    w, h = orig_im.size
+    text = entry["en"]
+    font, tbb = fit_font(text, FONT_COND, max_w=43, max_h=18, start_size=15, min_size=8, stroke_w=0)
+    tw = tbb[2] - tbb[0]
+    th = tbb[3] - tbb[1]
+    x = max(0, 21 - tw // 2) - tbb[0]
+    y = max(0, 10 - th // 2) - tbb[1]
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    d.text((x + 1, y + 1), text, font=font, fill=(0, 0, 0, 175))
+    d.text((x, y), text, font=font, fill=(255, 255, 255, 255))
+    return out
+
+
 def render_txdt_ui_entry(orig_im: Image.Image, entry: dict) -> Image.Image:
     """Dispatch TXDT UI entry to its bespoke helper or generic style renderer."""
     fid = entry["fid"]
     sub = entry["sub"]
     kind = entry.get("kind", "transparent_text")
+    if fid == 951:
+        return render_t951_school_label(orig_im, entry)
     if fid == 2072 and sub in range(14):
         return render_naming_curved_tab(orig_im, entry)
     if fid == 2278:
