@@ -2,6 +2,8 @@
 
 English translation and visual/animation polish for the PS2 game *Tennis no Oujisama - Saikyou Team o Kessei seyo!* (`SLPM_656.80`, Japan, v2.01).
 
+> **Note:** This project—including its reverse engineering, tooling, English translation, graphics rendering, and engine patches—was created with the help of AI, with human direction, review, and PCSX2 testing.
+
 ## Implemented Features
 - **Text Translation (100% LLM-localized, zero Google Translate)**:
   - `1,214/1,214` `SLPM_656.80` Shift-JIS strings (natural English UI/labels/database entries; `ELF_0420` autosave screen and 4 intentional particle/suffix entries preserved)
