@@ -118,6 +118,7 @@ def validate_translations(report_path: str = None) -> dict:
     ksts_empty = []
     ksts_jp = []
     ksts_jp_allowed = []
+    ksts_over4 = []
     for rec in ksts_uniq:
         kid = rec["id"]
         orig_jp = rec.get("orig_jp", "")
@@ -127,6 +128,9 @@ def validate_translations(report_path: str = None) -> dict:
         en = ksts_tr[kid]
         if orig_jp.strip() and not str(en).strip():
             ksts_empty.append(kid)
+        row_count = len(str(en).split("\n"))
+        if row_count > 4:
+            ksts_over4.append({"id": kid, "rows": row_count, "en": str(en)})
         if JP_RE.search(str(en)):
             if kid in allow["ksts"]:
                 ksts_jp_allowed.append(kid)
@@ -137,6 +141,8 @@ def validate_translations(report_path: str = None) -> dict:
         errors.append(f"KSTS missing translations: {len(ksts_missing)}")
     if ksts_empty:
         errors.append(f"KSTS empty translations: {len(ksts_empty)}")
+    if ksts_over4:
+        errors.append(f"KSTS lines exceeding 4 rows: {len(ksts_over4)} (e.g. {[x['id'] for x in ksts_over4[:5]]})")
     if ksts_jp:
         errors.append(f"KSTS non-allowlisted Japanese leftovers: {len(ksts_jp)}")
 
@@ -314,6 +320,7 @@ def validate_translations(report_path: str = None) -> dict:
             "total": len(ksts_uniq),
             "missing": ksts_missing,
             "empty": ksts_empty,
+            "over_4_rows": ksts_over4,
             "jp_leftover": ksts_jp,
             "jp_allowed": ksts_jp_allowed,
         },
@@ -340,7 +347,7 @@ def validate_translations(report_path: str = None) -> dict:
         f"[TR-VALIDATE] {report['status']} | "
         f"ELF_SJIS={len(elf_strs)} (miss={len(elf_missing)}, empty={len(elf_empty)}, jp={len(elf_jp)}, fmt_bad={len(elf_fmt_bad)}) | "
         f"ELF_U16={len(u16_strs)} (miss={len(u16_missing)}, empty={len(u16_empty)}, jp={len(u16_jp)}) | "
-        f"KSTS={len(ksts_uniq)} (miss={len(ksts_missing)}, empty={len(ksts_empty)}, jp={len(ksts_jp)}) | "
+        f"KSTS={len(ksts_uniq)} (miss={len(ksts_missing)}, empty={len(ksts_empty)}, over4={len(ksts_over4)}, jp={len(ksts_jp)}) | "
         f"KSTS_CHOICES={choices_total} (empty={len(choices_empty)}, jp={len(choices_jp)}) | "
         f"GFX={gfx_counts} (bad={len(gfx_bad)}, move_mismatch={len(move_name_mismatches)}) | "
         f"overrides={len(manual_overrides['leader_skill_concise_overrides'])}"

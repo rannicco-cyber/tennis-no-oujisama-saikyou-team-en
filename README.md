@@ -7,15 +7,18 @@ English translation and visual/animation polish for the PS2 game *Tennis no Ouji
 ## Implemented Features
 - **Text Translation (100% LLM-localized, zero Google Translate)**:
   - `1,214/1,214` `SLPM_656.80` Shift-JIS strings (natural English UI/labels/database entries; `ELF_0420` autosave screen and 4 intentional particle/suffix entries preserved)
-  - `2,001/2,001` pointer-referenced `u16` ELF glyph strings relocated into repurposed `PH[1]` (`0x005C0000`, heap shifted to `0x00640000`)
-  - `185/185` `KSTS` scripts (`24,917/24,917` unique dialogue lines, `0` MT artifacts like `Temee`/`da-ne`/`Thank you for your hard work`, `99.96%` fitting `<= 4` VWF rows)
+  - `2,041/2,041` pointer-referenced `u16` ELF glyph strings (including `40` Cinema/DVD movie titles and `55/55` Scout Menu bios) relocated into repurposed `PH[1]` (`0x005C0000`, heap shifted to `0x00640000`)
+  - `185/185` `KSTS` scripts (`24,917/24,917` unique dialogue lines, `100%` fitting `<= 4` VWF rows, plus `180` translated `sec[1]` dialogue choices; exact `sec[4]` VM bytecode walker verifies all `277` `0x03xxxxxx` line refs)
+  - Canonical move/skill names unified across `translation/gfx/moves.json`, `translation/gfx/ui_jpfl.json`, and `translation/elf_u16_translations.json` (all `96` prior inconsistencies reconciled, enforced by CI)
 - **Graphics Translation & UI Fixes**:
-  - `1,197` rendered textures across `642 TXDT` + `42 JPFL` files
-  - Leader Select, Options, and Status screen alignment fixes (`J2287[10]` row-aligned profile labels, all 6 `512x448` Status watermark panels, 3 rotated vertical side-tabs, and profile card copy fixes)
+  - `1,200` rendered textures across `642 TXDT` + `43 JPFL` files
+  - Leader Select, Options, Scout Menu, Bowling Result (`○ Next`), and Status screen alignment fixes (`J2287[10]` row-aligned profile labels, centered `TXDT_949` names, enlarged bold `TXDT_951` school labels shifted via `JPFL_790` matrix `0x1584C`, all 6 `512x448` Status watermark panels, 3 rotated vertical side-tabs, and profile card copy fixes)
   - Original Konami title-screen `最強` flame mask CLUT bug fix (`0x7F -> 0x80` alpha entries in `J459[19]` and `J728[19]`)
 - **Font Engine & Animation Patches**:
   - 9 MIPS font-engine patches (default VWF + drop shadow, `1 px` tracking, `21 px` row height, `EN_SPACE_WIDTH = 9`)
-  - Runtime 60 FPS `JPFL` sub-frame interpolator (`tools/jpfl_interp_patch.py`): `1,584 B` MIPS R5900 code cave @ `0x00610000` + `32 KB` sprite table @ `0x00612000` with 13 hooks covering `Sprite`, `MovieClip`, and `Button` (`PlaceObject` + `BuildMat`)
+  - Pre-rendered **Segoe UI Semibold** 94-glyph printable ASCII font (`0x0061A000..0x0061C000`, narrowed `-`, distinct `,` vs `.`)
+  - 14-char save-compatible Name Entry expansion (`tools/name14_patch.py`) and `0.85×` Scout bio scaling helper
+  - Runtime 60 FPS `JPFL` sub-frame interpolator (`tools/jpfl_interp_patch.py`): `1,584 B` MIPS R5900 code cave @ `0x00610000` + `32 KB` static sprite table @ `0x00612000` (`<= 8`-probe cap) with 13 hooks covering `Sprite`, `MovieClip`, and `Button` (`PlaceObject` + `BuildMat`)
 
 ## Supported Source Image
 Place your unmodified Japan v2.01 ISO in the repo root (or pass `--orig-iso` / set `TENNIS_ORIG_ISO`). Both `tools/build_iso.py` and `tools/verify_iso.py` validate these exact identifiers before building:
@@ -56,16 +59,28 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 ### Stage 3: Verification & Release
 - `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); writes `build/translation_report.json` and exits nonzero on any missing, empty, format-mismatched, or non-allowlisted Japanese entries
 - `tools/verify_iso.py` — verifies ISO9660 tree, UDF 1.02 CRCs/checksums, source hashes, ELF/PH[1] pointers & hooks, strict zero Japanese leftovers across ELF SJIS / `u16` / `KSTS`, all patched graphics, and SHA-256 identity of all untouched files
-- `tools/test_pipeline.py` — offline synthetic unit tests for ELF SJIS relocation (8-byte slot cap, `data_ptrs`, shared `lui`), `parse_ksts`/`rebuild_ksts` (`0x03xxxxxx` bytecode ref heuristic, 8- and 9-offset formats), and `parse_project_bin`
+- `tools/test_pipeline.py` — offline synthetic unit tests for ELF SJIS relocation (8-byte slot cap, `data_ptrs`, shared `lui`), `parse_ksts`/`rebuild_ksts` (exact `sec[4]` VM `0x03xxxxxx` walker, 8- and 9-offset formats, decoy rejection), and `parse_project_bin`
 - `tools/test_jpfl_interp.py` — offline MIPS R5900 emulator unit tests exercising the real assembled 60 FPS `JPFL` interpolator (step/lerp math, guards, linked-list walk, hash-collision probing, slot reuse/eviction, ABI preservation)
-- `tools/run_tests.py` — single-command test runner invoking Stage 3 checks (GitHub Actions CI runs `validate_translations.py`, `jpfl_interp_patch.py --no-iso`, `gfx_codec.py --no-iso`, `test_pipeline.py`, `test_jpfl_interp.py`, and `run_tests.py` on every push/PR without requiring the ISO)
+- `tools/run_tests.py` — single-command test runner invoking Stage 3 checks (GitHub Actions CI runs `validate_translations.py`, `jpfl_interp_patch.py --no-iso`, `name14_patch.py --no-iso`, `gfx_codec.py --no-iso`, `test_pipeline.py`, `test_jpfl_interp.py`, and `run_tests.py` on every push/PR without requiring the ISO)
 - `tools/make_xdelta.py` — builds (verifying the full source ISO SHA-256 by default) and zero-flag round-trip verifies an `xdelta3` release patch + `SHA256SUMS.txt`
-- [`docs/PCSX2_TEST_REPORT.md`](docs/PCSX2_TEST_REPORT.md) — recorded PCSX2 gameplay and visual verification results
+- [`docs/PCSX2_TEST_REPORT.md`](docs/PCSX2_TEST_REPORT.md) — PCSX2 gameplay/visual test report, static `PH[1]`/`.bss`/heap/probe safety audit, and cross-platform compatibility matrix (PCSX2, NetherSX2/ARMSX2, real PS2 + OPL)
 
 ## Applying a Release Patch (`.xdelta`)
+Download the latest patch (`Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.5.xdelta`), `SHA256SUMS.txt`, and `build_manifest.json` directly from [GitHub Releases](https://github.com/rannicco-cyber/tennis-no-oujisama-saikyou-team-en/releases/latest).
+
 Use [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or `xdelta3`:
 ```powershell
-xdelta3 -d -s "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso" Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.2.xdelta "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
+xdelta3 -d -s "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso" Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.5.xdelta "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
+```
+
+## Docker (Deterministic Builds & Offline CI)
+To avoid local Python 3.9 setup (pinned `Pillow==8.4.0` and `numpy==1.21.5`):
+```powershell
+docker build -t tennis-en .
+# Run the offline validation and emulator test suite (no ISO required):
+docker run --rm tennis-en
+# Build from local ISOs (mount optional Windows TTF fonts via TENNIS_FONT_DIR for byte-identical textures):
+docker run --rm -v "${PWD}:/work" -e TENNIS_PROJECT_ROOT=/work tennis-en sh -c "python tools/gfx_render.py && python tools/build_iso.py"
 ```
 
 ## Build & Verify
@@ -86,3 +101,30 @@ py tools\run_tests.py --require-iso
 ```
 
 The original ISO is never modified (`build_iso.py` rejects `--en-iso` if it resolves to the same file as `--orig-iso`). Generated relocation maps (`build/elf_reloc_map.json`, `build/elf_u16_reloc_map.json`), ISOs (`*.iso`, `*.iso.tmp`), release patches (`*.xdelta`), generated binaries (`translation/gfx_patched/`), and build reports/artifacts (`build/`) are excluded by `.gitignore`.
+
+## Contributing & Community Proofreading
+No coding, Python, or ISO is required to submit phrasing, typo, character-voice, or glossary fixes! Every pull request is automatically checked by GitHub Actions CI (`tools/validate_translations.py`).
+
+### Where Text Lives
+| File | What It Controls |
+| --- | --- |
+| `translation/ksts_translations.json` | All dialogue lines (`24,917` entries; match original Japanese tone/voice) |
+| `translation/ksts_choices.json` | On-screen dialogue choice prompts (`180` entries; single line only) |
+| `translation/elf_u16_translations.json` | Move/skill names, skill descriptions, Leader Skills, Scout bios, DVD titles |
+| `translation/elf_translations.json` | System messages, menus, labels, and default team names |
+| `translation/gfx/moves.json` | In-match move banner graphics (must match `elf_u16_translations.json`) |
+| `translation/gfx/characters.json` / `profiles.json` | Character nameplates, schools, and profile cards |
+| `translation/gfx/ui_txdt.json` / `ui_jpfl.json` | UI buttons, headers, tabs, and overlays |
+
+### How to Submit a Fix (Browser Only)
+1. Open the file you want to edit on GitHub and click the **pencil icon** (*Edit this file*). GitHub automatically creates a fork for you if needed.
+2. Search with `Ctrl+F` for the line or term to fix and edit **only** the English `"en"` value (or string value in `ksts_translations.json`).
+3. Keep these rules so CI passes cleanly:
+   - Keep line breaks written as `\n` and keep dialogue lines in `ksts_translations.json` at **`<= 4` rows** (choices in `ksts_choices.json` must be `1` row with no `\n`).
+   - Preserve formatting/control tags exactly (e.g., `%s`, `%d`, `$C:FFFF`, `$C:DEFF`, `<G:FFFF>`).
+   - Keep move/skill names identical across `translation/gfx/moves.json`, `translation/gfx/ui_jpfl.json`, and `translation/elf_u16_translations.json` (CI checks this automatically).
+   - Do not leave stray Japanese characters unless the ID is intentionally listed in `translation/jp_allowlist.json`.
+4. Commit your edit to a new branch and click **Create pull request**. Wait for the green **Offline Validation** checkmark—if it turns red, open the job log to see the exact entry ID and reason.
+
+## License
+Repository tooling, patches, and English localization files are released under the [MIT License](LICENSE). No copyrighted game assets, ROMs, or ISOs are distributed in this repository.

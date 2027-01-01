@@ -105,7 +105,7 @@ def _test_elf_relocation() -> None:
     print("[TEST-PIPE] ELF relocation & 8-byte slot cap: PASS")
 
 
-def _build_synthetic_ksts(n_offs: int):
+def _build_synthetic_ksts(n_offs: int, bad_vm_ref: bool = False):
     # Text pool with 3 lines: rel offs 0x00, 0x08, 0x12
     l0 = (0x00B6, 0x00B7, common.GLYPH_TERM)            # 2 + 6 = 8 B -> next at 0x08
     l1 = (0x00B8, 0x00B9, 0x00BA, common.GLYPH_TERM)    # 2 + 8 = 10 B -> next at 0x12
@@ -113,8 +113,17 @@ def _build_synthetic_ksts(n_offs: int):
     text_pool = b"".join(struct.pack(f"<{len(g) + 1}H", len(g), *g) for g in (l0, l1, l2))
 
     sec01 = b"\x11\x22\x33\x44" * 2  # 8 B
-    # Bytecode: real refs to 0x00 and 0x12, decoy 0x03FFFFFF, non-0x03 word 0x12345678
-    bytecode = struct.pack("<IIII", 0x03000000, 0x12345678, 0x03FFFFFF, 0x03000012)
+    # sec[2..3] decoy word 0x03000000 (must NOT be treated as a VM line ref)
+    sec23 = struct.pack("<I", 0x03000000)
+    # sec[4] real KSTS VM instructions covering both 0x01000025 and 0x01000023
+    ref0 = 0x03FFFFFF if bad_vm_ref else 0x03000000
+    sec4 = struct.pack(
+        "<IIIIIII",
+        0x01000025, ref0,
+        0x01000014, 0x12345678,
+        0x01000023, 0x03000012,
+        0x00000021,
+    )
     sec67 = b"\x55\x66\x77\x88"
 
     if n_offs == 9:
@@ -128,15 +137,16 @@ def _build_synthetic_ksts(n_offs: int):
     o0 = hdr_sz
     o1 = o0 + 4
     o2 = o0 + len(sec01)
-    o5 = o2 + len(bytecode)
+    o4 = o2 + len(sec23)
+    o5 = o4 + len(sec4)
     o6 = o5 + len(text_pool)
     o7 = o6 + len(sec67)
-    offs = [o0, o1, o2, o2, o2, o5, o6, o7]
+    offs = [o0, o1, o2, o2, o4, o5, o6, o7]
     if n_offs == 9:
         offs.append(o7 + len(sec7))
 
     hdr = struct.pack("<4sII", b"KSTS", n_offs, 0) + b"".join(struct.pack("<I", o | 0x80000000) for o in offs)
-    return hdr + sec01 + bytecode + text_pool + sec67 + sec7 + sec8
+    return hdr + sec01 + sec23 + sec4 + text_pool + sec67 + sec7 + sec8
 
 
 def _test_ksts_heuristic_and_rebuild() -> None:
@@ -145,8 +155,8 @@ def _test_ksts_heuristic_and_rebuild() -> None:
         p = common.parse_ksts(raw)
         common.check(p["n_offs"] == n_offs, f"Expected n_offs={n_offs}, got {p['n_offs']}")
         common.check(len(p["lines"]) == 3, f"Expected 3 KSTS lines, got {len(p['lines'])}")
-        # Only 0x03000000 (rel 8 in pre_text) and 0x03000012 (rel 20 in pre_text) match valid_offs; decoy 0x03FFFFFF ignored
-        common.check(p["bc_refs"] == [8, 20], f"Unexpected bc_refs for {n_offs}-off KSTS: {p['bc_refs']}")
+        # Only the 2 real sec[4] VM operands (rel 16 and 32 in pre_text); decoy 0x03000000 in sec[2..3] ignored
+        common.check(p["bc_refs"] == [16, 32], f"Unexpected bc_refs for {n_offs}-off KSTS: {p['bc_refs']}")
 
         # Rebuild with expanded line 0 (auto-terminated!), shrunk line 1, and odd-sized total text pool needing 2B pad
         new_lines = [
@@ -164,9 +174,20 @@ def _test_ksts_heuristic_and_rebuild() -> None:
         for i in range(6, n_offs):
             common.check(p2["offs"][i] == p["offs"][i] + 4, f"Offset[{i}] did not shift by +4")
 
-        # Verify real bc_refs remapped, decoy and non-0x03 words untouched
-        bc_words = struct.unpack_from("<IIII", p2["pre_text"], p2["offs"][2] - p2["offs"][0])
-        common.check(bc_words == (0x03000000, 0x12345678, 0x03FFFFFF, 0x03000014), f"Bad remapped bytecode: {bc_words}")
+        # Verify sec[2..3] decoy is untouched and both sec[4] VM operands (0x25 & 0x23) were remapped
+        decoy_word = struct.unpack_from("<I", p2["pre_text"], p2["offs"][2] - p2["offs"][0])[0]
+        common.check(decoy_word == 0x03000000, f"Decoy in sec[2..3] altered: 0x{decoy_word:08X}")
+        s4_words = struct.unpack_from("<IIIIIII", p2["pre_text"], p2["offs"][4] - p2["offs"][0])
+        expected_s4 = (0x01000025, 0x03000000, 0x01000014, 0x12345678, 0x01000023, 0x03000014, 0x00000021)
+        common.check(s4_words == expected_s4, f"Bad remapped sec[4]: {tuple(hex(w) for w in s4_words)}")
+
+        # Verify invalid 0x03FFFFFF VM operand inside sec[4] raises ValueError
+        bad_raised = False
+        try:
+            common.parse_ksts(_build_synthetic_ksts(n_offs, bad_vm_ref=True))
+        except ValueError:
+            bad_raised = True
+        common.check(bad_raised, f"Expected ValueError for invalid 0x03FFFFFF VM operand ({n_offs}-off)")
 
         # Verify sec7 offsets remapped
         if n_offs == 9:
@@ -190,7 +211,7 @@ def _test_ksts_heuristic_and_rebuild() -> None:
         except ValueError:
             raised = True
         common.check(raised, "Expected ValueError on KSTS line-count mismatch")
-    print("[TEST-PIPE] KSTS parse/rebuild & 0x03 bytecode heuristic (8-off & 9-off): PASS")
+    print("[TEST-PIPE] KSTS parse/rebuild & exact sec[4] VM 0x03 walker (8-off & 9-off): PASS")
 
 
 def _test_project_bin_and_gfx_manifest() -> None:

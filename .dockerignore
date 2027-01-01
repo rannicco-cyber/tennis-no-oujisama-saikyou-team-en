@@ -1,0 +1,7 @@
+.git/
+*.iso
+*.iso.tmp
+*.xdelta
+build/
+translation/gfx_patched/
+**/__pycache__/

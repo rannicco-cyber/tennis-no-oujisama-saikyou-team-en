@@ -1140,19 +1140,10 @@ def parse_ksts(data: bytes) -> dict:
     # Trailing section 8..EOF (lipsync data for n_offs==9)
     sec8_tail = data[offs[8]:] if n_offs == 9 else b""
 
-    # Verify all 0x03xxxxxx operands in bytecode offs[2]..offs[5]
+    # Walk KSTS sec[4] VM bytecode for all 0x03xxxxxx operands referencing sec[5] lines
     valid_offs = {o for o, _ in lines}
-    bc_rel_start = offs[2] - offs[0]
-    bc_rel_end = offs[5] - offs[0]
-    bc_refs: List[int] = []  # byte offsets inside data (from 0)
-    bp = offs[2]
-    while bp + 4 <= offs[5]:
-        w = struct.unpack_from("<I", data, bp)[0]
-        if (w >> 24) == 0x03:
-            target = w & 0x00FFFFFF
-            if target in valid_offs:
-                bc_refs.append(bp - offs[0])  # relative to pre_text
-        bp += 4
+    s4_rel = offs[4] - offs[0]
+    bc_refs = [s4_rel + rel for rel in walk_ksts_sec4_sec5_refs(data[offs[4]:offs[5]], valid_offs)]
 
     return {
         "w0": w0,
@@ -1222,6 +1213,31 @@ def walk_ksts_sec4_sec1_refs(sec4: bytes, valid_sec1_offs: set) -> List[int]:
             if (arg >> 24) == 0x01:
                 target = arg & 0x00FFFFFF
                 check(target in valid_sec1_offs, f"KSTS sec[4] 0x01 ref 0x{target:X} not in sec[1]", ValueError)
+                refs.append(arg_off)
+        bp += 4 * (1 + argc)
+    check(bp == total, f"KSTS sec[4] walk ended at +0x{bp:X} != +0x{total:X}", ValueError)
+    return refs
+
+
+def walk_ksts_sec4_sec5_refs(sec4: bytes, valid_sec5_offs: set) -> List[int]:
+    """Walk KSTS sec[4] VM bytecode and return byte offsets of all 0x03xxxxxx sec[5] refs."""
+    refs: List[int] = []
+    bp = 0
+    total = len(sec4)
+    while bp < total:
+        check(bp + 4 <= total, f"Truncated KSTS VM opcode at bc+0x{bp:X}", ValueError)
+        ins = struct.unpack_from("<I", sec4, bp)[0]
+        op = ins & 0xFFFF
+        hi = (ins >> 24) & 0xFF
+        check(op < 39, f"Unexpected KSTS VM opcode 0x{op:X} at bc+0x{bp:X}", ValueError)
+        argc = 0 if op == 0x17 else (1 if op == 0x18 else (2 if op == 0x0A else hi))
+        check(bp + 4 * (1 + argc) <= total, f"Truncated KSTS VM instruction at bc+0x{bp:X}", ValueError)
+        for k in range(argc):
+            arg_off = bp + 4 * (k + 1)
+            arg = struct.unpack_from("<I", sec4, arg_off)[0]
+            if (arg >> 24) == 0x03:
+                target = arg & 0x00FFFFFF
+                check(target in valid_sec5_offs, f"KSTS sec[4] 0x03 ref 0x{target:X} not in sec[5]", ValueError)
                 refs.append(arg_off)
         bp += 4 * (1 + argc)
     check(bp == total, f"KSTS sec[4] walk ended at +0x{bp:X} != +0x{total:X}", ValueError)
