@@ -1,7 +1,9 @@
 """Standalone validator for repository translation JSON files (requires no ISO).
 
 Checks coverage, non-empty values, non-allowlisted Japanese leftovers, printf format-specifier
-parity on ELF SJIS strings, and graphics JSON schemas. Writes build/translation_report.json
+parity on ELF SJIS strings, explicit KSTS newline-delimited line counts (<= 4), per-line VWF
+advance widths from en_font_glyphs.json (<= 390 px; does not emulate full in-game auto-wrapping),
+cross-source move-name consistency, and graphics JSON schemas. Writes build/translation_report.json
 and exits with code 1 if any required check fails.
 """
 import argparse
@@ -30,6 +32,25 @@ LEADER_SKILL_CONCISE_OVERRIDE_IDS = (
     "U16_0399", "U16_0400", "U16_0402", "U16_0413", "U16_0463", "U16_0467", "U16_0493",
     "U16_0496", "U16_0516", "U16_0523", "U16_0550", "U16_0568", "U16_0580", "U16_0585",
 )
+# Explicit newline-delimited line limit and per-line VWF advance budget (not full auto-wrap simulation)
+KSTS_MAX_EXPLICIT_LINES = 4
+KSTS_MAX_LINE_PX = 390
+
+
+def _load_en_vwf_widths() -> dict:
+    with open(os.path.join(common.TRANS_DIR, "en_font_glyphs.json"), "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return {g["char"]: int(g["new_vwf"][1]) for g in data["glyphs"]}
+
+
+def _measure_en_line_px(line: str, vwf_widths: dict) -> int:
+    total = 0
+    for ch in line:
+        if ch == " ":
+            total += common.EN_SPACE_ADVANCE_PX
+        else:
+            total += vwf_widths.get(ch, 20) + common.VWF_TRACK_PX
+    return total
 
 
 def validate_translations(report_path: str = None) -> dict:
@@ -114,11 +135,14 @@ def validate_translations(report_path: str = None) -> dict:
     with open(os.path.join(common.TRANS_DIR, "ksts_translations.json"), "r", encoding="utf-8") as f:
         ksts_tr = json.load(f)
 
+    vwf_widths = _load_en_vwf_widths()
     ksts_missing = []
     ksts_empty = []
     ksts_jp = []
     ksts_jp_allowed = []
-    ksts_over4 = []
+    ksts_explicit_over4 = []
+    ksts_vwf_over_budget = []
+    ksts_max_px = 0
     for rec in ksts_uniq:
         kid = rec["id"]
         orig_jp = rec.get("orig_jp", "")
@@ -126,12 +150,20 @@ def validate_translations(report_path: str = None) -> dict:
             ksts_missing.append(kid)
             continue
         en = ksts_tr[kid]
-        if orig_jp.strip() and not str(en).strip():
+        en_s = str(en)
+        if orig_jp.strip() and not en_s.strip():
             ksts_empty.append(kid)
-        row_count = len(str(en).split("\n"))
-        if row_count > 4:
-            ksts_over4.append({"id": kid, "rows": row_count, "en": str(en)})
-        if JP_RE.search(str(en)):
+        # Check explicit '\n'-delimited line count and per-line VWF advance width (not full in-game auto-wrapping)
+        en_lines = en_s.split("\n")
+        if len(en_lines) > KSTS_MAX_EXPLICIT_LINES:
+            ksts_explicit_over4.append({"id": kid, "explicit_lines": len(en_lines), "en": en_s})
+        for li, ln in enumerate(en_lines):
+            px = _measure_en_line_px(ln, vwf_widths)
+            if px > ksts_max_px:
+                ksts_max_px = px
+            if px > KSTS_MAX_LINE_PX:
+                ksts_vwf_over_budget.append({"id": kid, "line": li, "px": px, "text": ln})
+        if JP_RE.search(en_s):
             if kid in allow["ksts"]:
                 ksts_jp_allowed.append(kid)
             else:
@@ -141,8 +173,16 @@ def validate_translations(report_path: str = None) -> dict:
         errors.append(f"KSTS missing translations: {len(ksts_missing)}")
     if ksts_empty:
         errors.append(f"KSTS empty translations: {len(ksts_empty)}")
-    if ksts_over4:
-        errors.append(f"KSTS lines exceeding 4 rows: {len(ksts_over4)} (e.g. {[x['id'] for x in ksts_over4[:5]]})")
+    if ksts_explicit_over4:
+        errors.append(
+            f"KSTS entries exceeding {KSTS_MAX_EXPLICIT_LINES} explicit lines: "
+            f"{len(ksts_explicit_over4)} (e.g. {[x['id'] for x in ksts_explicit_over4[:5]]})"
+        )
+    if ksts_vwf_over_budget:
+        errors.append(
+            f"KSTS lines exceeding {KSTS_MAX_LINE_PX} px VWF advance width: "
+            f"{len(ksts_vwf_over_budget)} (e.g. {ksts_vwf_over_budget[:5]})"
+        )
     if ksts_jp:
         errors.append(f"KSTS non-allowlisted Japanese leftovers: {len(ksts_jp)}")
 
@@ -320,7 +360,10 @@ def validate_translations(report_path: str = None) -> dict:
             "total": len(ksts_uniq),
             "missing": ksts_missing,
             "empty": ksts_empty,
-            "over_4_rows": ksts_over4,
+            "explicit_lines_over_4": ksts_explicit_over4,
+            "max_line_px": ksts_max_px,
+            "max_line_px_budget": KSTS_MAX_LINE_PX,
+            "vwf_over_budget": ksts_vwf_over_budget,
             "jp_leftover": ksts_jp,
             "jp_allowed": ksts_jp_allowed,
         },
@@ -347,7 +390,7 @@ def validate_translations(report_path: str = None) -> dict:
         f"[TR-VALIDATE] {report['status']} | "
         f"ELF_SJIS={len(elf_strs)} (miss={len(elf_missing)}, empty={len(elf_empty)}, jp={len(elf_jp)}, fmt_bad={len(elf_fmt_bad)}) | "
         f"ELF_U16={len(u16_strs)} (miss={len(u16_missing)}, empty={len(u16_empty)}, jp={len(u16_jp)}) | "
-        f"KSTS={len(ksts_uniq)} (miss={len(ksts_missing)}, empty={len(ksts_empty)}, over4={len(ksts_over4)}, jp={len(ksts_jp)}) | "
+        f"KSTS={len(ksts_uniq)} (miss={len(ksts_missing)}, empty={len(ksts_empty)}, explicit_over4={len(ksts_explicit_over4)}, max_px={ksts_max_px}/{KSTS_MAX_LINE_PX}, px_over={len(ksts_vwf_over_budget)}, jp={len(ksts_jp)}) | "
         f"KSTS_CHOICES={choices_total} (empty={len(choices_empty)}, jp={len(choices_jp)}) | "
         f"GFX={gfx_counts} (bad={len(gfx_bad)}, move_mismatch={len(move_name_mismatches)}) | "
         f"overrides={len(manual_overrides['leader_skill_concise_overrides'])}"

@@ -8,7 +8,7 @@ English translation and visual/animation polish for the PS2 game *Tennis no Ouji
 - **Text Translation (100% LLM-localized, zero Google Translate)**:
   - `1,214/1,214` `SLPM_656.80` Shift-JIS strings (natural English UI/labels/database entries; `ELF_0420` autosave screen and 4 intentional particle/suffix entries preserved)
   - `2,041/2,041` pointer-referenced `u16` ELF glyph strings (including `40` Cinema/DVD movie titles and `55/55` Scout Menu bios) relocated into repurposed `PH[1]` (`0x005C0000`, heap shifted to `0x00640000`)
-  - `185/185` `KSTS` scripts (`24,917/24,917` unique dialogue lines, `100%` fitting `<= 4` VWF rows, plus `180` translated `sec[1]` dialogue choices; exact `sec[4]` VM bytecode walker verifies all `277` `0x03xxxxxx` line refs)
+  - `185/185` `KSTS` scripts (`24,917/24,917` unique dialogue lines, all `<= 4` explicit `\n`-delimited lines and `<= 390 px` per-line VWF advance width per `translation/en_font_glyphs.json`, max `377 px`, plus `180` translated `sec[1]` dialogue choices; exact `sec[4]` VM bytecode walker verifies all `277` `0x03xxxxxx` line refs)
   - Canonical move/skill names unified across `translation/gfx/moves.json`, `translation/gfx/ui_jpfl.json`, and `translation/elf_u16_translations.json` (all `96` prior inconsistencies reconciled, enforced by CI)
 - **Graphics Translation & UI Fixes**:
   - `1,200` rendered textures across `642 TXDT` + `43 JPFL` files
@@ -57,27 +57,27 @@ Paths, font fallback lists, and optional PCSX2 locations are configured in [`con
 - `tools/build_iso.py` — verifies original ISO identity, guards against overwriting the source ISO, checks that all expected graphics are present and up to date against `_render_manifest.json`, patches `SLPM_656.80` + `PROJECT.BIN`, writes generated relocation maps (`elf_reloc_map.json`, `elf_u16_reloc_map.json`) to `build/`, builds **transactionally** to `<output>.iso.tmp`, runs full structural verification on the temp image before atomic rename, and writes `build/build_manifest.json` (including renderer code hashes, resolved font hashes, and Pillow/NumPy versions)
 
 ### Stage 3: Verification & Release
-- `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); writes `build/translation_report.json` and exits nonzero on any missing, empty, format-mismatched, or non-allowlisted Japanese entries
+- `tools/validate_translations.py` — standalone repo-only translation QA (no ISO needed); checks coverage, non-empty values, format-specifier parity, explicit `\n`-delimited KSTS line counts (`<= 4`), per-line VWF advance widths (`<= 390 px` using `translation/en_font_glyphs.json`; not a full in-game auto-wrap simulation), cross-source move-name consistency, and graphics JSON schemas; writes `build/translation_report.json` and exits nonzero on any failure
 - `tools/verify_iso.py` — verifies ISO9660 tree, UDF 1.02 CRCs/checksums, source hashes, ELF/PH[1] pointers & hooks, strict zero Japanese leftovers across ELF SJIS / `u16` / `KSTS`, all patched graphics, and SHA-256 identity of all untouched files
 - `tools/test_pipeline.py` — offline synthetic unit tests for ELF SJIS relocation (8-byte slot cap, `data_ptrs`, shared `lui`), `parse_ksts`/`rebuild_ksts` (exact `sec[4]` VM `0x03xxxxxx` walker, 8- and 9-offset formats, decoy rejection), and `parse_project_bin`
 - `tools/test_jpfl_interp.py` — offline MIPS R5900 emulator unit tests exercising the real assembled 60 FPS `JPFL` interpolator (step/lerp math, guards, linked-list walk, hash-collision probing, slot reuse/eviction, ABI preservation)
-- `tools/run_tests.py` — single-command test runner invoking Stage 3 checks (GitHub Actions CI runs `validate_translations.py`, `jpfl_interp_patch.py --no-iso`, `name14_patch.py --no-iso`, `gfx_codec.py --no-iso`, `test_pipeline.py`, `test_jpfl_interp.py`, and `run_tests.py` on every push/PR without requiring the ISO)
+- `tools/run_tests.py` — single-command test runner invoking all **6 offline CI checks** (`validate_translations.py`, `jpfl_interp_patch.py --no-iso`, `name14_patch.py --no-iso`, `gfx_codec.py --no-iso`, `test_pipeline.py`, `test_jpfl_interp.py`) unconditionally, plus the **2 ISO checks** (`jpfl_interp_patch.py`, `verify_iso.py`) when ISOs are present (pass `--offline` to skip ISO checks or `--require-iso` to enforce them)
 - `tools/make_xdelta.py` — builds (verifying the full source ISO SHA-256 by default) and zero-flag round-trip verifies an `xdelta3` release patch + `SHA256SUMS.txt`
 - [`docs/PCSX2_TEST_REPORT.md`](docs/PCSX2_TEST_REPORT.md) — PCSX2 gameplay/visual test report, static `PH[1]`/`.bss`/heap/probe safety audit, and cross-platform compatibility matrix (PCSX2, NetherSX2/ARMSX2, real PS2 + OPL)
 
 ## Applying a Release Patch (`.xdelta`)
-Download the latest patch (`Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.5.xdelta`), `SHA256SUMS.txt`, and `build_manifest.json` directly from [GitHub Releases](https://github.com/rannicco-cyber/tennis-no-oujisama-saikyou-team-en/releases/latest).
+Download the latest patch (`Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.5.1.xdelta`), `SHA256SUMS.txt`, and `build_manifest.json` directly from [GitHub Releases](https://github.com/rannicco-cyber/tennis-no-oujisama-saikyou-team-en/releases/latest).
 
 Use [Delta Patcher](https://github.com/marco-calautti/DeltaPatcher) or `xdelta3`:
 ```powershell
-xdelta3 -d -s "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso" Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.5.xdelta "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
+xdelta3 -d -s "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01).iso" Tennis_no_Oujisama_Saikyou_Team_v2.01_EN_v0.5.1.xdelta "Tennis no Oujisama - Saikyou Team o Kessei seyo! (Japan) (v2.01) [EN].iso"
 ```
 
 ## Docker (Deterministic Builds & Offline CI)
 To avoid local Python 3.9 setup (pinned `Pillow==8.4.0` and `numpy==1.21.5`):
 ```powershell
 docker build -t tennis-en .
-# Run the offline validation and emulator test suite (no ISO required):
+# Run all 6 offline CI checks (translation, MIPS blobs, codec, pipeline, emulator; no ISO required):
 docker run --rm tennis-en
 # Build from local ISOs (mount optional Windows TTF fonts via TENNIS_FONT_DIR for byte-identical textures):
 docker run --rm -v "${PWD}:/work" -e TENNIS_PROJECT_ROOT=/work tennis-en sh -c "python tools/gfx_render.py && python tools/build_iso.py"
@@ -120,7 +120,7 @@ No coding, Python, or ISO is required to submit phrasing, typo, character-voice,
 1. Open the file you want to edit on GitHub and click the **pencil icon** (*Edit this file*). GitHub automatically creates a fork for you if needed.
 2. Search with `Ctrl+F` for the line or term to fix and edit **only** the English `"en"` value (or string value in `ksts_translations.json`).
 3. Keep these rules so CI passes cleanly:
-   - Keep line breaks written as `\n` and keep dialogue lines in `ksts_translations.json` at **`<= 4` rows** (choices in `ksts_choices.json` must be `1` row with no `\n`).
+   - Keep line breaks written as `\n`, keep dialogue entries in `ksts_translations.json` at **`<= 4` explicit lines** and within the **`390 px` per-line VWF advance budget** (choices in `ksts_choices.json` must be `1` row with no `\n`). Note that CI checks explicit `\n`-delimited lines and per-line VWF advance widths from `en_font_glyphs.json`, not full in-game auto-wrapping.
    - Preserve formatting/control tags exactly (e.g., `%s`, `%d`, `$C:FFFF`, `$C:DEFF`, `<G:FFFF>`).
    - Keep move/skill names identical across `translation/gfx/moves.json`, `translation/gfx/ui_jpfl.json`, and `translation/elf_u16_translations.json` (CI checks this automatically).
    - Do not leave stray Japanese characters unless the ID is intentionally listed in `translation/jp_allowlist.json`.
